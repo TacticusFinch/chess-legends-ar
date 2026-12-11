@@ -168,8 +168,54 @@
     { num: 'I', title: 'Жертвы', sub: 'Пять позиций, где фигуру нужно отдать' },
     { num: 'II', title: 'Партия', sub: 'Разбор партии чемпиона по шагам' },
     { num: 'III', title: 'Дуэли', sub: 'Три поединка на арене' },
-    { num: 'IV', title: 'Финал', sub: 'Победить себя' }
+    { num: 'IV', title: 'Штурм', sub: 'Шесть матов на время' },
+    { num: 'V', title: 'Финал', sub: 'Победить себя' }
   ];
+
+  /* ==========================================================
+     ТАКТИЧЕСКИЙ ШТУРМ
+     Шесть матов в один ход. На каждый — 25 секунд, за верное
+     решение следующая задача получает +3 секунды форы.
+     ========================================================== */
+  var RUSH = {
+    seconds: 25,
+    bonus: 3,
+    tasks: [
+      { fen: '6k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1', from: 'b1', to: 'b8' },
+      { fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', from: 'a1', to: 'a8' },
+      { fen: '6k1/5ppp/8/8/8/8/5PPP/4Q1K1 w - - 0 1', from: 'e1', to: 'e8' },
+      { fen: '7k/5Kpp/8/8/8/8/8/R7 w - - 0 1', from: 'a1', to: 'a8' },
+      { fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', from: 'd1', to: 'd8' },
+      { fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4', from: 'f3', to: 'f7' }
+    ]
+  };
+
+  /* Зимний слой приветствия: сияние, снежинки-глифы и мелкая крупа */
+  function winterMarkup() {
+    var glyphs = ['❄', '❅', '❆'];
+    var flakes = '';
+    for (var i = 0; i < 14; i++) {
+      var size = 8 + Math.round(Math.random() * 11);
+      flakes += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;' +
+        'font-size:' + size + 'px;' +
+        'animation-delay:' + (Math.random() * 6).toFixed(2) + 's;' +
+        'animation-duration:' + (7 + Math.random() * 6).toFixed(2) + 's;">' +
+        glyphs[i % glyphs.length] + '</i>';
+    }
+
+    var dots = '';
+    for (var j = 0; j < 30; j++) {
+      var d = 2 + Math.round(Math.random() * 3);
+      dots += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;' +
+        'width:' + d + 'px;height:' + d + 'px;' +
+        'animation-delay:' + (Math.random() * 8).toFixed(2) + 's;' +
+        'animation-duration:' + (6 + Math.random() * 7).toFixed(2) + 's;"></i>';
+    }
+
+    return '<div class="bg-aurora"></div>' +
+      '<div class="bg-flakes">' + flakes + '</div>' +
+      '<div class="bg-snowfall">' + dots + '</div>';
+  }
 
   /* ==========================================================
      СОСТОЯНИЕ
@@ -182,6 +228,11 @@
     step: 0,
     lives: CONFIG.maxLives,
     played: 0,
+    rushIdx: 0,
+    rushSolved: 0,
+    rushBonus: 0,
+    rushTime: 0,
+    rushTick: null,
     game: null,
     gameKey: 'legal',
     chess: null,
@@ -358,6 +409,7 @@
   }
 
   function setBody(html) {
+    stopRushTimer();
     if (state.board && typeof state.board.destroy === 'function') {
       try { state.board.destroy(); } catch (e) {}
     }
@@ -420,9 +472,7 @@
 
     setBody(
       '<div class="bg-greet">' +
-        '<div class="bg-snowfall" aria-hidden="true">' +
-          '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>' +
-        '</div>' +
+        '<div class="bg-winter" id="bg-winter-layer" aria-hidden="true"></div>' +
         '<div class="bg-kicker">21–22 ноября · благотворительный</div>' +
         '<h2 class="bg-title">Байкальский<br>гамбит</h2>' +
         '<p class="bg-lead">Добро пожаловать на новогодний турнир «Байкальский гамбит».</p>' +
@@ -455,6 +505,9 @@
           : '') +
       '</div>'
     );
+
+    var winter = dom.body.querySelector('#bg-winter-layer');
+    if (winter) winter.innerHTML = winterMarkup();
 
     dom.body.querySelector('#bg-start').addEventListener('click', function () {
       play('choir');
@@ -500,6 +553,10 @@
       {
         lead: 'Три соперника. Три эпохи. Ни одного проходного.',
         text: 'Механика та же, что в дуэлях: 50 HP, атака, защита и коронный ход. Победа открывает следующий рубеж.'
+      },
+      {
+        lead: 'Шесть матов. Двадцать пять секунд на каждый.',
+        text: 'Тактический штурм: доска, задача и часы, которые не ждут. За верное решение следующая задача получает три секунды форы. За ошибку платишь жизнью — и временем.'
       },
       {
         lead: 'В конце пути ты встретишь себя.',
@@ -571,6 +628,7 @@
     if (index === 0) renderSacrifice();
     else if (index === 1) renderGame();
     else if (index === 2) renderDuel();
+    else if (index === 3) renderRush();
     else renderFinal();
   }
 
@@ -650,6 +708,101 @@
     return null;
   }
 
+  /* ==========================================================
+     ЭТАП IV — ТАКТИЧЕСКИЙ ШТУРМ
+     ========================================================== */
+  function stopRushTimer() {
+    if (state.rushTick) {
+      clearInterval(state.rushTick);
+      state.rushTick = null;
+    }
+  }
+
+  function startRushTimer() {
+    stopRushTimer();
+
+    var fill = dom.body.querySelector('#bg-rush-fill');
+    var sec = dom.body.querySelector('#bg-rush-sec');
+    var total = RUSH.seconds * 1000;
+    var last = Date.now();
+
+    state.rushTick = setInterval(function () {
+      if (!isOpen() || state.screen !== 'rush') { stopRushTimer(); return; }
+
+      var now = Date.now();
+      state.rushTime -= (now - last);
+      last = now;
+
+      if (state.rushTime <= 0) {
+        stopRushTimer();
+        if (fill) fill.style.width = '0%';
+        if (sec) sec.textContent = '0';
+        say('Время вышло. Штурм не прощает пауз.');
+        loseLife('Время вышло в тактическом штурме');
+        if (state.lives > 0) after(450, function () { renderRush(); });
+        return;
+      }
+
+      var pct = Math.max(0, Math.min(100, (state.rushTime / total) * 100));
+      if (fill) {
+        fill.style.width = pct.toFixed(1) + '%';
+        fill.style.background = pct < 30 ? '#e0655f' : (pct < 60 ? '#d4b475' : '#7de3ff');
+      }
+      if (sec) sec.textContent = String(Math.ceil(state.rushTime / 1000));
+    }, 100);
+  }
+
+  function renderRush() {
+    state.screen = 'rush';
+    var task = RUSH.tasks[state.rushIdx];
+    if (!task) { finishStage(3); return; }
+
+    setBody(
+      '<div class="tmq-chapter">' +
+        '<span class="tmq-chapter-num">IV</span>' +
+        '<span class="tmq-chapter-title">Тактический штурм</span>' +
+        '<span class="tmq-chapter-note">' + (state.rushIdx + 1) + ' / ' + RUSH.tasks.length + '</span>' +
+      '</div>' +
+      '<div class="bg-rush-bar">' +
+        '<span class="bg-rush-label">Время</span>' +
+        '<span class="bg-rush-track"><i id="bg-rush-fill"></i></span>' +
+        '<span class="bg-rush-sec" id="bg-rush-sec">' + RUSH.seconds + '</span>' +
+      '</div>' +
+      '<div class="tmq-question">Мат в один ход. Успей.</div>' +
+      '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
+      '<div id="bg-rush-fb"></div>'
+    );
+
+    var host = dom.body.querySelector('#bg-board');
+    state.board = TimeMachineQuest.createBoard(host, task.fen, {
+      orientation: 'white',
+      solution: { from: task.from, to: task.to },
+      onResult: function (ok) {
+        if (!isOpen() || state.screen !== 'rush') return;
+
+        if (ok) {
+          stopRushTimer();
+          play('tacticWin');
+          state.rushSolved++;
+          state.rushIdx++;
+          state.rushBonus = RUSH.bonus * 1000;
+          say('Есть! Следующая задача — с форой.');
+          if (state.rushIdx >= RUSH.tasks.length) { finishStage(3); return; }
+          after(340, function () { renderRush(); });
+          return;
+        }
+
+        say('Мимо. Штурм не прощает пауз.');
+        loseLife('Ошибка в тактическом штурме');
+        if (state.lives > 0) after(450, function () { renderRush(); });
+      }
+    });
+
+    state.rushTime = RUSH.seconds * 1000 + (state.rushBonus || 0);
+    state.rushBonus = 0;
+    startRushTimer();
+  }
+
   function renderGame() {
     state.screen = 'game';
     var g = gameData();
@@ -677,31 +830,45 @@
         '<div class="bg-game-place">' + esc(g.place) + '</div>' +
       '</div>' +
       '<div class="tmq-sides">' + esc(g.subtitle) + '</div>' +
+      '<div class="bg-task" id="bg-task"></div>' +
       '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
       '<div id="bg-game-zone"></div>'
     );
 
     var host = dom.body.querySelector('#bg-board');
-    state.board = TimeMachineQuest.createBoard(host, state.chess.fen(), {});
+    var zone = dom.body.querySelector('#bg-game-zone');
+    var task = dom.body.querySelector('#bg-task');
+
+    /* Доска всегда от белых: играем за главного героя партии,
+       а не за того, чей сейчас ход. */
+    var baseOpts = { orientation: 'white' };
+    state.board = TimeMachineQuest.createBoard(host, state.chess.fen(), baseOpts);
     if (state.board && state.board.setFen) state.board.setFen(state.chess.fen());
 
-    var zone = dom.body.querySelector('#bg-game-zone');
-
     if (cp && cp.type === 'quiz') {
+      if (task) {
+        task.innerHTML =
+          '<div class="bg-stop">Партия остановлена</div>' +
+          '<div class="tmq-question">' + esc(cp.q) + '</div>';
+      }
       renderQuizCheckpoint(zone, cp);
       return;
     }
 
     if (cp && cp.type === 'move') {
-      zone.innerHTML =
-        '<div class="tmq-question">' + esc(cp.task) + '</div>' +
-        '<div class="bg-stop-note">Ход за тобой — дальше партия сама не пойдёт.</div>' +
-        '<div id="bg-move-fb"></div>';
+      if (task) {
+        task.innerHTML =
+          '<div class="bg-stop">Ход за тобой</div>' +
+          '<div class="tmq-question">' + esc(cp.task) + '</div>' +
+          '<div class="bg-stop-note">Дальше партия сама не пойдёт.</div>';
+      }
+      zone.innerHTML = '<div id="bg-move-fb"></div>';
 
       if (state.board) {
         state.board.destroy();
       }
       state.board = TimeMachineQuest.createBoard(host, state.chess.fen(), {
+        orientation: 'white',
         solution: { from: cp.from, to: cp.to },
         onResult: function (ok) {
           var fb = dom.body.querySelector('#bg-move-fb');
@@ -804,10 +971,7 @@
         (chosen.correct ? 'Вперёд' : 'Попробовать снова') + '</button></div></div>';
     }
 
-    zone.innerHTML =
-      '<div class="bg-stop">Партия остановлена</div>' +
-      '<div class="tmq-question">' + esc(cp.q) + '</div>' +
-      '<div class="tmq-options">' + opts + '</div>' + fb;
+    zone.innerHTML = '<div class="tmq-options">' + opts + '</div>' + fb;
 
     Array.prototype.forEach.call(zone.querySelectorAll('[data-bg-opt]'), function (btn) {
       btn.addEventListener('click', function () {
@@ -1170,26 +1334,28 @@
     state.chosen = null;
     saveProgress();
 
-    if (index === 3) { renderVictory(); return; }
-
     play('playFanfare');
 
     var titles = [
       'Этап «Жертвы» пройден',
       'Этап «Партия» пройден',
-      'Этап «Дуэли» пройден'
+      'Этап «Дуэли» пройден',
+      'Штурм выдержан',
+      'Финал пройден'
     ];
 
     var lines = [
       'Пять жертв — и ни одной лишней. Ты понял главное: фигуру отдают, чтобы получить позицию.',
       'Ты прошёл партию чемпиона ход за ходом. Теперь ты видел её изнутри.',
-      'Три соперника позади. Впереди — тот, кто знает тебя лучше всех.'
+      'Три соперника позади. Впереди — штурм на время и тот, кто знает тебя лучше всех.',
+      'Шесть матов, шесть секунд на размышление — и ни одной потерянной жизни. Часы тебя уважают.',
+      'Путь пройден.'
     ];
 
     setBody(
       '<div class="tmq-done">' +
         '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
-        '<div class="tmq-kicker">Этап ' + ROUTE[index].num + ' из IV</div>' +
+        '<div class="tmq-kicker">Этап ' + ROUTE[index].num + ' из V</div>' +
         '<h2 class="tmq-title">' + esc(titles[index] || 'Этап пройден') + '</h2>' +
         '<p class="tmq-done-text">' + esc(lines[index] || '') + '</p>' +
         '<button class="tmq-cta bg-cta" type="button" id="bg-next">Дальше</button>' +

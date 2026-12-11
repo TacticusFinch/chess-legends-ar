@@ -439,3 +439,135 @@
   .bg-confetti i { animation: none; }
   .bg-snowfall { display: none; }
 }
+
+/* ==========================================================
+   ЗИМНИЙ ЭФФЕКТ НА ПРИВЕТСТВИИ
+   Три слоя: полярное сияние, снежинки-глифы, мелкая крупа.
+   Позиции и задержки задаются инлайном из winterMarkup().
+   ========================================================== */
+.bg-winter {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.bg-greet > *:not(.bg-winter) { position: relative; z-index: 2; }
+
+.bg-aurora {
+  position: absolute;
+  top: -40%;
+  left: -20%;
+  width: 140%;
+  height: 120%;
+  background:
+    radial-gradient(45% 40% at 30% 30%, rgba(125, 227, 255, 0.3), transparent 70%),
+    radial-gradient(40% 45% at 70% 20%, rgba(168, 224, 95, 0.16), transparent 72%),
+    radial-gradient(50% 40% at 55% 62%, rgba(184, 158, 201, 0.22), transparent 74%);
+  filter: blur(14px);
+  animation: bgAurora 16s ease-in-out infinite alternate;
+}
+
+@keyframes bgAurora {
+  0% { transform: translate3d(-4%, 0, 0) scale(1); opacity: 0.7; }
+  100% { transform: translate3d(4%, 3%, 0) scale(1.08); opacity: 1; }
+}
+
+.bg-flakes,
+.bg-snowfall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.bg-flakes i {
+  position: absolute;
+  top: -28px;
+  display: block;
+  color: #dff3ff;
+  opacity: 0;
+  text-shadow: 0 0 10px rgba(125, 227, 255, 0.85);
+  animation-name: bgFlakeFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes bgFlakeFall {
+  0% { opacity: 0; transform: translate3d(0, -30px, 0) rotate(0deg); }
+  12% { opacity: 0.95; }
+  88% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate3d(24px, 620px, 0) rotate(320deg); }
+}
+
+.bg-snowfall i {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: #eaf9ff;
+  opacity: 0;
+  box-shadow: 0 0 6px rgba(125, 227, 255, 0.7);
+  animation-name: bgFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+/* ==========================================================
+   ТАКТИЧЕСКИЙ ШТУРМ
+   ========================================================== */
+.bg-rush-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.bg-rush-label {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #677d8e;
+}
+
+.bg-rush-track {
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.bg-rush-track i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 4px;
+  background: #7de3ff;
+  transition: width 0.1s linear, background-color 0.3s ease;
+}
+
+.bg-rush-sec {
+  min-width: 22px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 800;
+  color: #d6f2ff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Слот задания над доской: текст больше не наезжает на фигуры */
+.bg-task {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bg-task:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-aurora,
+  .bg-flakes i,
+  .bg-snowfall i { animation: none; }
+  .bg-flakes,
+  .bg-snowfall { display: none; }
+}
