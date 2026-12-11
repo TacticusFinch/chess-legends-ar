@@ -1,0 +1,441 @@
+/* ==========================================================
+   БАЙКАЛЬСКИЙ ГАМБИТ — оформление
+   Кладётся в css/baikal.css, подключать ПОСЛЕ time-machine.css.
+
+   Здесь только то, чего нет в квесте «Машина времени»:
+   новогодние акценты, карта этапов, остановка партии,
+   финальный двойник. Всё остальное берётся из .tmq-* классов.
+   ========================================================== */
+
+:root {
+  --bg-ice: #7de3ff;
+  --bg-ice-soft: rgba(125, 227, 255, 0.12);
+  --bg-snow: #eaf6ff;
+  --bg-deep: #061018;
+}
+
+/* ---------- Верхняя строка ---------- */
+.bg-snow {
+  color: var(--bg-ice);
+  font-size: 13px;
+  margin-right: 4px;
+}
+
+/* ---------- Приветствие ---------- */
+.bg-greet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 6px 2px 2px;
+  overflow: hidden;
+}
+
+.bg-kicker {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.6px;
+  text-transform: uppercase;
+  color: var(--bg-ice);
+}
+
+.bg-title {
+  margin: 8px 0 0;
+  font-size: clamp(26px, 7vw, 34px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #f4fbff;
+  text-shadow: 0 0 30px rgba(125, 227, 255, 0.35);
+}
+
+.bg-lead {
+  margin: 14px 0 0;
+  max-width: 30ch;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: #d8ecf7;
+}
+
+.bg-text {
+  margin: 10px 0 0;
+  max-width: 36ch;
+  font-size: 13px;
+  line-height: 1.72;
+  color: #a3b5c4;
+  text-align: left;
+}
+
+.bg-plate { margin-top: 16px; }
+
+.bg-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  width: 100%;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: #677d8e;
+}
+.bg-steps b {
+  margin-right: 3px;
+  font-size: 12px;
+  color: var(--bg-ice);
+}
+
+/* Кнопка с ледяным отливом */
+.bg-cta {
+  border-color: rgba(125, 227, 255, 0.55);
+  background: linear-gradient(120deg, #d7f4ff, #7de3ff 52%, #3aa7c8);
+  color: #04141c;
+}
+.bg-cta:hover:not(:disabled) { filter: brightness(1.07); }
+.bg-cta:disabled {
+  background: rgba(125, 227, 255, 0.14);
+  color: #5c7484;
+  border-color: rgba(125, 227, 255, 0.2);
+  filter: none;
+  transform: none;
+}
+
+/* Снег на приветствии: восемь точек, медленно падают */
+.bg-snowfall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bg-snowfall i {
+  position: absolute;
+  top: -10px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #dff3ff;
+  opacity: 0;
+  animation: bgFall 7s linear infinite;
+}
+.bg-snowfall i:nth-child(1) { left: 8%;  animation-delay: 0s; }
+.bg-snowfall i:nth-child(2) { left: 21%; animation-delay: 1.1s; }
+.bg-snowfall i:nth-child(3) { left: 34%; animation-delay: 2.3s; }
+.bg-snowfall i:nth-child(4) { left: 47%; animation-delay: 0.6s; }
+.bg-snowfall i:nth-child(5) { left: 58%; animation-delay: 3.1s; }
+.bg-snowfall i:nth-child(6) { left: 71%; animation-delay: 1.7s; }
+.bg-snowfall i:nth-child(7) { left: 84%; animation-delay: 2.8s; }
+.bg-snowfall i:nth-child(8) { left: 93%; animation-delay: 4.2s; }
+
+@keyframes bgFall {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 0.75; }
+  85% { opacity: 0.5; }
+  100% { opacity: 0; transform: translateY(560px); }
+}
+
+/* ---------- Полоса этапов ---------- */
+.bg-route {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.bg-route-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #5c7484;
+}
+.bg-route-item b {
+  font-size: 10px;
+  color: #7f93a3;
+}
+.bg-route-item.is-now {
+  border-color: rgba(125, 227, 255, 0.6);
+  background: rgba(125, 227, 255, 0.1);
+  color: #d6f2ff;
+}
+.bg-route-item.is-now b { color: var(--bg-ice); }
+.bg-route-item.is-done {
+  border-color: rgba(126, 224, 176, 0.4);
+  color: #8ef0c0;
+}
+.bg-route-item.is-done b { color: #8ef0c0; }
+
+/* ---------- Карта этапов ---------- */
+.bg-map { display: grid; gap: 7px; }
+
+.bg-map-row {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  opacity: 0.55;
+}
+.bg-map-row.now {
+  opacity: 1;
+  border-color: rgba(125, 227, 255, 0.45);
+  background: linear-gradient(140deg, rgba(125, 227, 255, 0.1), rgba(6, 16, 24, 0.9));
+}
+.bg-map-row.done { opacity: 1; }
+
+.bg-map-num {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 10px;
+  font-weight: 700;
+  color: #7f93a3;
+}
+.bg-map-row.now .bg-map-num {
+  border-color: var(--bg-ice);
+  background: rgba(125, 227, 255, 0.16);
+  color: #eaf9ff;
+}
+.bg-map-row.done .bg-map-num {
+  border-color: rgba(126, 224, 176, 0.6);
+  color: #8ef0c0;
+}
+
+.bg-map-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bg-map-title { font-size: 14px; font-weight: 700; color: #e9f1f8; }
+.bg-map-sub { font-size: 10.5px; line-height: 1.45; color: #677d8e; }
+
+.bg-map-status {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #5c7484;
+}
+.bg-map-row.now .bg-map-status { color: var(--bg-ice); }
+.bg-map-row.done .bg-map-status { color: #8ef0c0; }
+
+.bg-fineprint {
+  margin-top: 6px;
+  font-size: 10px;
+  line-height: 1.7;
+  letter-spacing: 0.5px;
+  color: #5c7484;
+}
+
+/* ---------- Партия ---------- */
+.bg-game-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.bg-game-title { font-size: 16px; font-weight: 700; color: #f4f9fd; }
+.bg-game-place {
+  font-size: 9.5px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--bg-ice);
+}
+
+.bg-move-note {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #677d8e;
+}
+
+/* Плашка «партия остановлена» */
+.bg-stop {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid rgba(212, 180, 117, 0.6);
+  border-radius: 20px;
+  background: rgba(212, 180, 117, 0.12);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #f0d8a6;
+}
+
+.bg-stop-note {
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #8fa6b6;
+}
+
+/* ---------- Финал: двойник ---------- */
+.bg-doppel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 15px 18px;
+  overflow: hidden;
+  border: 1px solid rgba(125, 227, 255, 0.28);
+  border-radius: 4px;
+  background:
+    radial-gradient(90% 80% at 50% 0%, rgba(125, 227, 255, 0.16), transparent 70%),
+    linear-gradient(170deg, #08161f 0%, #050e14 60%, #03080c 100%);
+  text-align: center;
+}
+
+.bg-doppel-glow {
+  position: absolute;
+  top: -70px;
+  left: 50%;
+  width: 240px;
+  height: 240px;
+  margin-left: -120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(125, 227, 255, 0.24), transparent 68%);
+  animation: bgPulse 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes bgPulse {
+  0%, 100% { opacity: 0.5; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.bg-doppel-title {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-size: clamp(22px, 6vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #f2fbff;
+  text-shadow: 0 0 26px rgba(125, 227, 255, 0.5);
+}
+
+.bg-doppel-lead {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #a9dcef;
+}
+
+.bg-doppel-text {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #94a9b8;
+  text-align: left;
+}
+
+.bg-doppel-quote {
+  position: relative;
+  z-index: 2;
+  margin-top: 4px;
+  padding: 11px 12px;
+  border-left: 2px solid rgba(125, 227, 255, 0.6);
+  background: rgba(125, 227, 255, 0.07);
+  font-size: 12px;
+  line-height: 1.62;
+  color: #d4eef9;
+  text-align: left;
+}
+
+/* ---------- Знак поражения ---------- */
+.bg-bad-badge {
+  border-color: rgba(224, 101, 95, 0.7) !important;
+  background: radial-gradient(circle at 50% 40%, #2a1518 0%, #150a0c 70%, #0a0507 100%) !important;
+  box-shadow: 0 0 0 4px rgba(224, 101, 95, 0.08), 0 0 24px -6px rgba(224, 101, 95, 0.8) !important;
+}
+
+.bg-cross {
+  position: relative;
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.bg-cross::before,
+.bg-cross::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 2px;
+  background: #e0655f;
+  border-radius: 1px;
+  box-shadow: 0 0 8px rgba(224, 101, 95, 0.7);
+}
+.bg-cross::before { transform: translate(-50%, -50%) rotate(45deg); }
+.bg-cross::after { transform: translate(-50%, -50%) rotate(-45deg); }
+
+/* ---------- Финал: снегопад победы ---------- */
+.bg-triumph .tmq-triumph-crown {
+  color: #cdefff;
+  text-shadow: 0 0 30px rgba(125, 227, 255, 0.9), 0 0 70px rgba(125, 227, 255, 0.45);
+}
+
+.bg-confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.bg-confetti i {
+  position: absolute;
+  top: -18px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #dff3ff;
+  box-shadow: 0 0 8px rgba(125, 227, 255, 0.8);
+  opacity: 0;
+  animation-name: bgConfettiFall;
+  animation-timing-function: cubic-bezier(0.32, 0.08, 0.62, 1);
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes bgConfettiFall {
+  0% { opacity: 0; transform: translate3d(0, -18px, 0) scale(0.6); }
+  12% { opacity: 1; }
+  80% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(var(--drift, 0px), 420px, 0) scale(1); }
+}
+
+/* ---------- Мобильные ---------- */
+@media (max-width: 480px) {
+  .bg-title { font-size: 27px; }
+  .bg-lead { font-size: 13px; }
+  .bg-map-row { padding: 10px 11px; gap: 9px; }
+  .bg-map-title { font-size: 13px; }
+  .bg-route-item { font-size: 8px; padding: 3px 7px; }
+}
+
+/* ---------- Меньше движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .bg-snowfall i,
+  .bg-doppel-glow,
+  .bg-confetti i { animation: none; }
+  .bg-snowfall { display: none; }
+}

@@ -827,8 +827,8 @@ function showChampionUI() {
     <button class="dock-btn" onclick="startTimeMachine()" style="border-color: rgba(212, 180, 117, 0.6); box-shadow: 0 0 16px rgba(212, 180, 117, 0.3);">
       <span style="color: #d4b475; font-weight: 800;">Машина времени</span>
     </button>
-    <button class="dock-btn" onclick="if(typeof openAIChatModal==='function')openAIChatModal()" style="border-color: rgba(143, 184, 168, 0.4); box-shadow: 0 0 15px rgba(143, 184, 168, 0.15);">
-      <span style="color: #8fb8a8;">Диалог</span>
+    <button class="dock-btn" onclick="if(typeof BaikalGambit!=='undefined')BaikalGambit.start(getActiveHeroId())" style="border-color: rgba(125, 227, 255, 0.4); box-shadow: 0 0 15px   rgba(125, 227, 255, 0.15);">
+      <span style="color: #7de3ff;">Байкальский гамбит</span>
     </button>
     <button class="dock-btn" onclick="NetDuel.openLobby()" style="border-color: rgba(212, 180, 117, 0.4); box-shadow: 0 0 15px rgba(212, 180, 117, 0.15);">
       <span style="color: var(--accent-gold);">Дуэль</span>
