@@ -1,11 +1,16 @@
 /* ==========================================================
    БАЙКАЛЬСКИЙ ГАМБИТ — оформление
-   Кладётся в css/baikal.css, подключать ПОСЛЕ time-machine.css.
+   Кладётся в css/baikal.css.
 
-   Здесь только то, чего нет в квесте «Машина времени»:
-   новогодние акценты, карта этапов, остановка партии,
-   финальный двойник. Всё остальное берётся из .tmq-* классов.
+   Общие примитивы интерфейса берутся из css/ui.css — он
+   подключается импортом ниже. Поэтому гамбит больше НЕ зависит
+   от css/time-machine.css: правка чужого квеста не нужна.
+
+   Здесь только новогоднее: снегопад, полярное сияние, карта
+   этапов, штурм на время, финальный двойник.
    ========================================================== */
+
+@import url('ui.css');
 
 :root {
   --bg-ice: #7de3ff;
@@ -241,19 +246,49 @@
 }
 
 /* ---------- Партия ---------- */
+/* Шапка в одну строку: название и место рядом, без третьей строки */
 .bg-game-head {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-bottom: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  padding-bottom: 6px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
-.bg-game-title { font-size: 16px; font-weight: 700; color: #f4f9fd; }
+.bg-game-title { font-size: 14.5px; font-weight: 700; color: #f4f9fd; }
 .bg-game-place {
-  font-size: 9.5px;
-  letter-spacing: 1.6px;
+  font-size: 9px;
+  letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--bg-ice);
+}
+
+/* ==========================================================
+   КОМПАКТНЫЙ РЕЖИМ ДЛЯ ИГРОВЫХ ЭКРАНОВ
+   В «Жертвах» и «Партии» важно видеть доску и кнопку сразу,
+   без прокрутки. Поэтому убираем воздух сверху: полоса реплики
+   ниже, заголовок главы плотнее, отступы в теле меньше.
+   ========================================================== */
+.bg-overlay .tmq-beat {
+  min-height: 34px;
+  padding: 7px 14px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.bg-overlay .tmq-body { gap: 10px; padding-top: 12px; }
+.bg-overlay .tmq-chapter { padding-bottom: 6px; }
+.bg-overlay .tmq-question { font-size: 15px; line-height: 1.4; }
+.bg-overlay .tmq-feedback { padding: 10px 12px; font-size: 12.5px; line-height: 1.55; }
+.bg-overlay .tmq-board-host { max-width: 300px; }
+
+/* Закреплённая панель: кнопка «Дальше» всегда в кадре */
+.bg-overlay .tmq-foot { padding-top: 10px; }
+.bg-overlay .tmq-foot-cta { padding: 14px 16px; }
+
+@media (max-width: 480px) {
+  .bg-overlay .tmq-body { padding: 10px 12px 20px; gap: 9px; }
+  .bg-overlay .tmq-board-host { max-width: 100%; }
+  .bg-overlay .tmq-foot { padding: 9px 12px calc(20px + env(safe-area-inset-bottom, 0px)); }
 }
 
 .bg-move-note {

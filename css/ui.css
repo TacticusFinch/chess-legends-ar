@@ -1,0 +1,816 @@
+/* ==========================================================
+   UI — общие примитивы интерфейса квестов
+   Один набор классов для «Машины времени», «Байкальского
+   гамбита» и любых будущих квестов.
+
+   Подключать ПЕРВЫМ среди стилей квестов:
+
+     <link rel="stylesheet" href="css/ui.css">
+     <link rel="stylesheet" href="css/time-machine.css">
+     <link rel="stylesheet" href="css/baikal.css">
+     <link rel="stylesheet" href="css/board.css">
+
+   Здесь то, что повторяется в каждом квесте и в оболочке
+   приложения: оверлей, карточка, шапка, жизни, полоса реплики,
+   тело, кнопки, варианты ответов, обратная связь, аватары,
+   поля ввода, а также слои дока и лимба рангов.
+   Всё специфичное для конкретного квеста — в его собственном
+   файле.
+
+   Имена классов оставлены с префиксом tmq- намеренно: так
+   существующая разметка работает без переименований.
+   ========================================================== */
+
+:root {
+  --tmq-cy: #35d6f0;
+  --tmq-cy-soft: rgba(53, 214, 240, 0.08);
+  --tmq-li: #a8e05f;
+  --tmq-li-soft: rgba(168, 224, 95, 0.1);
+  --tmq-gold: #d4b475;
+  --tmq-gold-soft: rgba(212, 180, 117, 0.12);
+  --tmq-rd: #e0655f;
+  --tmq-text: #e9f1f8;
+  --tmq-text-2: #a3b5c4;
+  --tmq-text-3: #677d8e;
+  --tmq-line: rgba(53, 214, 240, 0.18);
+  --tmq-line-soft: rgba(255, 255, 255, 0.08);
+  --tmq-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --tmq-sq-light: #cdd8e6;
+  --tmq-sq-dark: #33445c;
+  --tmq-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ==========================================================
+   1. КАРКАС
+   Без backdrop-filter: размытие полноэкранного слоя поверх живой
+   камеры заставляет GPU пересобирать кадр каждый кадр — видео
+   тормозит, телефон греется.
+   ========================================================== */
+.tmq-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(70% 50% at 50% 0%, rgba(53, 214, 240, 0.06), transparent 65%),
+    rgba(3, 5, 8, 0.985);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--tmq-ease);
+  color: var(--tmq-text);
+  font-family: var(--tmq-font);
+  -webkit-font-smoothing: antialiased;
+}
+.tmq-overlay.tmq-open { opacity: 1; pointer-events: auto; }
+
+.tmq-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 460px;
+  max-height: 92vh;
+  overflow: hidden;
+  border: 1px solid var(--tmq-line-soft);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #0a1016 0%, #060a0e 100%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85);
+  transform: translateY(12px);
+  opacity: 0;
+  transition: transform 0.42s var(--tmq-ease), opacity 0.3s var(--tmq-ease);
+}
+.tmq-overlay.tmq-open .tmq-card { transform: translateY(0); opacity: 1; }
+
+/* ==========================================================
+   2. ШАПКА
+   ========================================================== */
+.tmq-head {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--tmq-line-soft);
+  background: rgba(53, 214, 240, 0.035);
+}
+.tmq-head-main { min-width: 0; }
+
+.tmq-era {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--tmq-gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tmq-era-sep { color: var(--tmq-text-3); font-weight: 400; }
+.tmq-era-year { color: #f4e6c6; }
+
+.tmq-head-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  color: var(--tmq-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tmq-head-side { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+
+.tmq-lives { display: flex; align-items: center; gap: 3px; }
+.tmq-life {
+  display: block;
+  width: 6px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--tmq-li);
+  box-shadow: 0 0 8px rgba(168, 224, 95, 0.5);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+.tmq-life.is-off { background: rgba(255, 255, 255, 0.1); box-shadow: none; }
+.tmq-lives-num {
+  margin-left: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tmq-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.tmq-lives.is-broken { animation: tmqShake 0.42s ease; }
+
+.tmq-close,
+.tmq-back {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--tmq-line-soft);
+  border-radius: 9px;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s var(--tmq-ease);
+}
+.tmq-close { color: var(--tmq-text-3); font-size: 12px; }
+.tmq-close:hover { color: var(--tmq-cy); border-color: var(--tmq-line); background: var(--tmq-cy-soft); }
+
+.tmq-back { padding: 0 0 2px; color: var(--tmq-text-2); font-size: 18px; line-height: 1; }
+.tmq-back[hidden] { display: none; }
+.tmq-back:hover {
+  color: var(--tmq-gold);
+  border-color: rgba(212, 180, 117, 0.45);
+  background: rgba(212, 180, 117, 0.08);
+}
+
+@keyframes tmqShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* ---------- Полоса художественной реплики ---------- */
+.tmq-beat {
+  position: relative;
+  z-index: 3;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 9px 16px 9px 15px;
+  border-bottom: 1px solid rgba(212, 180, 117, 0.14);
+  border-left: 2px solid rgba(212, 180, 117, 0.5);
+  background: linear-gradient(90deg, rgba(212, 180, 117, 0.1), rgba(212, 180, 117, 0.01));
+  font-size: 12px;
+  line-height: 1.55;
+  color: #d8c9a6;
+}
+.tmq-beat.is-in { animation: tmqBeatIn 0.45s var(--tmq-ease); }
+
+@keyframes tmqBeatIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Тело ---------- */
+.tmq-body {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px 22px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(53, 214, 240, 0.3) transparent;
+}
+.tmq-body::-webkit-scrollbar { width: 3px; }
+.tmq-body::-webkit-scrollbar-thumb { background: rgba(53, 214, 240, 0.3); }
+.tmq-body.is-shaking { animation: tmqBodyShake 0.4s ease; }
+
+@keyframes tmqBodyShake {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(-5px); }
+  60% { transform: translateX(5px); }
+}
+
+/* ---------- Закреплённая нижняя панель ----------
+   Действие всегда в кадре: не скроллится с текстом
+   и не обрезается на телефоне. */
+.tmq-foot {
+  position: relative;
+  z-index: 4;
+  flex: 0 0 auto;
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, rgba(8, 13, 20, 0.92), #060a0e 55%);
+  box-shadow: 0 -18px 30px -18px rgba(0, 0, 0, 0.95);
+}
+.tmq-foot[hidden] { display: none; }
+.tmq-foot-cta { margin-top: 0; }
+
+/* ==========================================================
+   3. АВАТАРЫ
+   ========================================================== */
+.tmq-ava {
+  flex: none;
+  display: block;
+  position: relative;
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 180, 117, 0.35);
+  background: #060a0e;
+}
+.tmq-ava img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.tmq-ava img.is-mono { object-fit: contain; background: #0a1018; }
+
+.tmq-ava.is-md { width: 58px; height: 58px; }
+.tmq-ava.is-sm { width: 46px; height: 46px; border-radius: 12px; }
+
+.tmq-ava.is-plate {
+  width: 62px;
+  height: 62px;
+  border-radius: 2px;
+  border: 1px solid rgba(212, 180, 117, 0.55);
+  background: #0a0d11;
+}
+
+.tmq-ava.is-opp {
+  width: 58px;
+  height: 58px;
+  border-radius: 2px;
+  border: 1px solid rgba(143, 184, 216, 0.5);
+  background: #070a0e;
+}
+.tmq-ava.is-opp img { filter: contrast(1.04) saturate(0.95); }
+
+.tmq-ava.is-shadow {
+  background: radial-gradient(circle at 50% 42%, #16202b 0%, #0a0f15 62%, #070a0e 100%);
+}
+.tmq-ava.is-shadow img {
+  object-fit: contain;
+  object-position: center bottom;
+  filter: none;
+  opacity: 0.92;
+}
+.tmq-ava.is-shadow img.is-mono { opacity: 1; }
+
+/* ==========================================================
+   4. ПЛАШКА ЧЕМПИОНА
+   ========================================================== */
+.tmq-plate {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px 16px 14px 18px;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid rgba(212, 180, 117, 0.26);
+  border-left: 2px solid rgba(212, 180, 117, 0.85);
+  border-radius: 2px;
+  background:
+    radial-gradient(110% 160% at 100% 0%, rgba(53, 214, 240, 0.08), transparent 62%),
+    linear-gradient(135deg, #0f151c 0%, #0b1015 55%, #070b0f 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 18px 38px -28px rgba(0, 0, 0, 0.95);
+}
+.tmq-plate::before {
+  content: '';
+  position: absolute;
+  top: -60%;
+  left: -25%;
+  width: 55%;
+  height: 220%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.055), transparent);
+  transform: rotate(18deg);
+  pointer-events: none;
+}
+.tmq-plate-frame { display: none; }
+.tmq-plate-ava { position: relative; z-index: 2; display: block; flex: none; }
+
+.tmq-plate-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tmq-plate-eyebrow {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: #d9c191;
+}
+.tmq-plate-name {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: 0.01em;
+  color: #f4f8fb;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+.tmq-plate-rule {
+  display: block;
+  width: 34px;
+  height: 1px;
+  margin: 2px 0 3px;
+  background: linear-gradient(90deg, rgba(212, 180, 117, 0.9), rgba(212, 180, 117, 0));
+}
+.tmq-plate-title {
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #7f8b98;
+}
+
+/* ==========================================================
+   5. КНОПКИ
+   ========================================================== */
+.tmq-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 20px;
+  padding: 15px 18px;
+  border: 1px solid rgba(240, 217, 168, 0.55);
+  border-radius: 12px;
+  background: linear-gradient(120deg, #f3dfb0, #d4b475 55%, #b98f45);
+  color: #1a1206;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: filter 0.18s ease, transform 0.18s ease;
+}
+.tmq-cta:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.tmq-cta:active { transform: translateY(1px); }
+.tmq-cta:disabled { filter: none; transform: none; opacity: 0.5; cursor: default; }
+
+.tmq-link {
+  margin-top: 12px;
+  padding: 8px 2px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--tmq-text-3);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.tmq-link:hover { color: var(--tmq-cy); border-bottom-color: rgba(53, 214, 240, 0.5); }
+
+.tmq-linkrow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+  margin-top: 10px;
+}
+.tmq-linkrow .tmq-link { margin-top: 0; }
+
+.tmq-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 18px;
+  border: 1px solid rgba(168, 224, 95, 0.45);
+  border-radius: 10px;
+  background: var(--tmq-li-soft);
+  color: var(--tmq-li);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s var(--tmq-ease);
+}
+.tmq-btn:hover:not(:disabled) { background: rgba(168, 224, 95, 0.18); border-color: var(--tmq-li); }
+.tmq-btn:disabled { opacity: 0.4; cursor: default; }
+.tmq-btn-ghost { border-color: var(--tmq-line-soft); background: transparent; color: var(--tmq-text-2); }
+.tmq-btn-ghost:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--tmq-text);
+}
+.tmq-btn-cyan { border-color: rgba(53, 214, 240, 0.45); background: var(--tmq-cy-soft); color: var(--tmq-cy); }
+.tmq-btn-sm { padding: 10px 14px; font-size: 10.5px; letter-spacing: 1.1px; }
+
+/* ==========================================================
+   6. ЗАГОЛОВКИ И ТЕКСТ
+   ========================================================== */
+.tmq-chapter {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--tmq-line-soft);
+}
+.tmq-chapter-num { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--tmq-li); }
+.tmq-chapter-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--tmq-text-2);
+}
+.tmq-chapter-note {
+  margin-left: auto;
+  max-width: 45%;
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  color: var(--tmq-text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tmq-title { font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -0.01em; color: var(--tmq-text); }
+.tmq-sub {
+  margin-top: 4px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--tmq-text-3);
+}
+.tmq-question { font-size: 16.5px; font-weight: 600; line-height: 1.45; color: var(--tmq-text); }
+.tmq-sides { font-size: 11px; letter-spacing: 0.6px; color: var(--tmq-text-3); }
+.tmq-dimline { color: var(--tmq-text-3); }
+.tmq-kicker {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: var(--tmq-text-3);
+}
+.tmq-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--tmq-cy);
+}
+
+.tmq-copy { display: grid; gap: 10px; }
+.tmq-copy p { margin: 0; font-size: 13.5px; line-height: 1.68; color: var(--tmq-text-2); }
+.tmq-copy p.is-lead { font-size: 14.5px; line-height: 1.6; color: #dbe6f1; }
+.tmq-copy strong { color: var(--tmq-text); font-weight: 700; }
+.tmq-copy-quote { padding-left: 12px; border-left: 2px solid rgba(53, 214, 240, 0.35); }
+
+.tmq-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--tmq-line-soft);
+}
+
+.tmq-quote {
+  margin-top: 6px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(53, 214, 240, 0.3);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--tmq-text-2);
+}
+
+/* ==========================================================
+   7. ВАРИАНТЫ ОТВЕТОВ И ОБРАТНАЯ СВЯЗЬ
+   ========================================================== */
+.tmq-options { display: flex; flex-direction: column; gap: 8px; }
+.tmq-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--tmq-line-soft);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--tmq-text-2);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s var(--tmq-ease);
+}
+.tmq-opt:hover:not(:disabled) {
+  border-color: rgba(53, 214, 240, 0.4);
+  background: var(--tmq-cy-soft);
+  color: var(--tmq-text);
+}
+.tmq-opt:disabled { cursor: default; }
+.tmq-opt-mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--tmq-text-3);
+}
+.tmq-opt-text { flex: 1 1 auto; }
+.tmq-opt.is-correct { border-color: rgba(168, 224, 95, 0.55); background: var(--tmq-li-soft); color: #dff3c8; }
+.tmq-opt.is-correct .tmq-opt-mark { border-color: var(--tmq-li); color: var(--tmq-li); }
+.tmq-opt.is-wrong { border-color: rgba(224, 101, 95, 0.5); background: rgba(224, 101, 95, 0.08); color: #f2d4d1; }
+.tmq-opt.is-wrong .tmq-opt-mark { border-color: var(--tmq-rd); color: var(--tmq-rd); }
+
+.tmq-feedback {
+  padding: 12px 14px;
+  border-left: 2px solid;
+  border-radius: 0 10px 10px 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.tmq-feedback.is-ok { border-color: var(--tmq-li); background: var(--tmq-li-soft); color: #dff3c8; }
+.tmq-feedback.is-bad { border-color: var(--tmq-rd); background: rgba(224, 101, 95, 0.08); color: #f2d4d1; }
+.tmq-feedback .tmq-actions { margin-top: 10px; justify-content: flex-end; }
+.tmq-feedback .tmq-btn { margin-left: auto; }
+.tmq-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+/* ==========================================================
+   8. ПОЛЯ ВВОДА
+   ========================================================== */
+.tmq-input,
+.tmq-select {
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid var(--tmq-line-soft);
+  border-radius: 10px;
+  background: rgba(2, 5, 8, 0.85);
+  color: var(--tmq-text);
+  font-family: inherit;
+  font-size: 13.5px;
+  outline: none;
+  box-sizing: border-box;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.tmq-input::placeholder { color: var(--tmq-text-3); }
+.tmq-input:focus,
+.tmq-select:focus {
+  border-color: rgba(53, 214, 240, 0.5);
+  box-shadow: 0 0 0 3px rgba(53, 214, 240, 0.08);
+}
+.tmq-err { font-size: 11.5px; line-height: 1.5; color: var(--tmq-rd); }
+
+.tmq-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+  border: 1px solid var(--tmq-line-soft);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.tmq-step-title {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--tmq-cy);
+}
+
+/* ==========================================================
+   9. ЭКРАНЫ «ГОТОВО» И «ПУТЬ ПРЕРВАН»
+   ========================================================== */
+.tmq-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 8px 0;
+}
+.tmq-done .tmq-title { letter-spacing: -0.01em; }
+.tmq-done-text { margin: 0; font-size: 13.5px; line-height: 1.7; color: var(--tmq-text-2); }
+
+.tmq-done-badge {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(126, 224, 176, 0.8);
+  background: radial-gradient(circle at 32% 24%, #1f4536 0%, #163329 45%, #0e2119 78%, #08130f 100%);
+  box-shadow:
+    0 0 0 4px rgba(126, 224, 176, 0.08),
+    0 0 26px -6px rgba(126, 224, 176, 0.85),
+    inset 0 1px 0 rgba(200, 255, 230, 0.25);
+}
+.tmq-done-badge::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1px solid rgba(126, 224, 176, 0.22);
+  pointer-events: none;
+}
+
+.tmq-check {
+  display: block;
+  width: 10px;
+  height: 18px;
+  margin-top: -3px;
+  border-right: 3px solid #8ef0c0;
+  border-bottom: 3px solid #8ef0c0;
+  border-radius: 0 0 2px 0;
+  transform: rotate(42deg);
+  filter: drop-shadow(0 0 6px rgba(126, 224, 176, 0.75));
+}
+
+.tmq-crown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 2.4px;
+  color: var(--tmq-text-3);
+}
+.tmq-crown::before,
+.tmq-crown::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--tmq-line-soft));
+}
+.tmq-crown::after { background: linear-gradient(90deg, var(--tmq-line-soft), transparent); }
+.tmq-crown-red { color: var(--tmq-rd); }
+
+.tmq-go-reason {
+  padding: 12px 14px;
+  border-left: 2px solid var(--tmq-rd);
+  background: rgba(224, 101, 95, 0.07);
+  font-size: 13px;
+  line-height: 1.6;
+  color: #f2d4d1;
+}
+.tmq-go-note {
+  padding: 12px 14px;
+  border: 1px solid var(--tmq-line-soft);
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--tmq-text-3);
+}
+
+/* ==========================================================
+   10. МОБИЛЬНЫЕ
+   Карточка считается от --tmq-vh (visualViewport), а не от
+   100vh: на Android 100vh выше видимой области, и нижняя
+   панель уезжает под системные кнопки.
+   ========================================================== */
+@media (max-width: 480px) {
+  .tmq-overlay {
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    align-items: stretch;
+    height: 100vh;                          /* резерв для старых браузеров */
+    height: var(--tmq-vh, 100dvh);
+    max-height: var(--tmq-vh, 100dvh);
+  }
+
+  .tmq-card {
+    height: 100%;
+    max-height: 100%;
+    max-width: 100%;
+    border: none;
+    border-radius: 0;
+  }
+
+  .tmq-head { padding: 11px 14px; }
+  .tmq-beat { padding: 9px 14px; font-size: 11.5px; }
+  .tmq-body { padding: 14px 14px 34px; gap: 13px; }
+
+  .tmq-foot { padding: 12px 14px calc(26px + env(safe-area-inset-bottom, 0px)); }
+  .tmq-foot-cta { padding: 17px 16px; font-size: 12px; }
+
+  .tmq-title { font-size: 19px; }
+  .tmq-question { font-size: 15.5px; }
+  .tmq-opt { font-size: 13.5px; padding: 12px 13px; }
+}
+
+/* Устройства с вырезом: env() работает при viewport-fit=cover */
+@supports (padding: max(0px)) {
+  .tmq-foot {
+    padding-bottom: max(26px, calc(18px + env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+/* ==========================================================
+   11. ДОК И ОПТИЧЕСКИЙ ЛИМБ РАНГОВ
+   Общая обвязка приложения. Здесь два правила, и обе про
+   перекрытие слоёв:
+
+   1. Док всегда выше лимба. После targetLost класс card-active
+      снимается, лимб падает на bottom: 20px, и его прозрачные
+      края перехватывают тапы по правой части дока — кнопки
+      «Диалог», «Дуэль», «Байкальский гамбит» перестают
+      нажиматься. Поэтому док получает z-index выше.
+   2. У лимба клики ловят только сами пункты рангов, а не вся
+      широкая полоса: mask-image гасит пиксели, но не
+      pointer-events.
+
+   Позиционирование дока здесь НЕ задаётся — оно принадлежит
+   hud.css. Попытка задать position: fixed из стилей квеста
+   сдвигала кнопки влево за экран.
+   ========================================================== */
+#interactive-dock { z-index: 960; }
+
+.optical-dial-container { pointer-events: none; }
+.dial-track-wrapper { pointer-events: none; }
+.dial-scroll-track { pointer-events: auto; }
+
+/* Пока док на экране, лимб поднят над ним */
+body.card-active .optical-dial-container,
+body:has(#interactive-dock[style*="flex"]) .optical-dial-container {
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  transform: scale(0.97);
+  opacity: 0.92;
+}
+
+/* Подпись «Легенды I готовы…» под лимбом не нужна */
+body:has(#interactive-dock[style*="flex"]) #scanner-hint .scanner-status {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  body.card-active .optical-dial-container,
+  body:has(#interactive-dock[style*="flex"]) .optical-dial-container {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    transform: scale(0.95);
+  }
+}
+
+/* ==========================================================
+   12. МЕНЬШЕ ДВИЖЕНИЯ
+   ========================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .tmq-card,
+  .tmq-overlay { transition: none; }
+  .tmq-beat.is-in { animation: none; }
+}

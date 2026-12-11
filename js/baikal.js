@@ -649,7 +649,6 @@
         '<span class="tmq-chapter-note">' + (state.step + 1) + ' / ' + total + '</span>' +
       '</div>' +
       '<div class="tmq-question">' + esc(item.task) + '</div>' +
-      '<div class="tmq-sides">Нажмите фигуру, затем поле</div>' +
       '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
       '<div id="bg-fb"></div>'
     );
@@ -669,11 +668,15 @@
 
         if (ok) {
           play('playCorrect');
-          fb.innerHTML = '<div class="tmq-feedback is-ok"><b>Жертва найдена.</b> ' + esc(item.why) +
-            '<div class="tmq-actions"><button class="tmq-btn tmq-btn-sm" type="button" id="bg-sac-next">' +
-            (state.step < total - 1 ? 'Дальше' : 'К следующему этапу') + '</button></div></div>';
+          fb.innerHTML = '<div class="tmq-feedback is-ok"><b>Жертва найдена.</b> ' + esc(item.why) + '</div>';
 
-          fb.querySelector('#bg-sac-next').addEventListener('click', function () {
+          /* Кнопка — в закреплённой нижней панели: не нужно
+             проматывать окно, чтобы дойти до неё. */
+          setFoot(
+            '<button class="tmq-cta bg-cta" type="button" id="bg-sac-next">' +
+            (state.step < total - 1 ? 'Дальше' : 'К следующему этапу') + '</button>'
+          );
+          dom.foot.querySelector('#bg-sac-next').addEventListener('click', function () {
             play('playMove');
             if (state.step < total - 1) {
               state.step++;
@@ -825,11 +828,12 @@
         '<span class="tmq-chapter-title">Партия</span>' +
         '<span class="tmq-chapter-note">ход ' + moveNumber + '</span>' +
       '</div>' +
+      /* Шапка партии в одну строку: название, место и подзаголовок
+         раньше занимали три строки и выдавливали доску вниз. */
       '<div class="bg-game-head">' +
-        '<div class="bg-game-title">' + esc(g.title) + '</div>' +
-        '<div class="bg-game-place">' + esc(g.place) + '</div>' +
+        '<span class="bg-game-title">' + esc(g.title) + '</span>' +
+        '<span class="bg-game-place">' + esc(g.place) + '</span>' +
       '</div>' +
-      '<div class="tmq-sides">' + esc(g.subtitle) + '</div>' +
       '<div class="bg-task" id="bg-task"></div>' +
       '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
       '<div id="bg-game-zone"></div>'
@@ -966,12 +970,18 @@
     var fb = '';
     if (state.answered && chosen) {
       fb = '<div class="tmq-feedback ' + (chosen.correct ? 'is-ok' : 'is-bad') + '">' +
-        '<b>' + (chosen.correct ? 'Верно.' : 'Неверно.') + '</b> ' + esc(chosen.comment || '') +
-        '<div class="tmq-actions"><button class="tmq-btn tmq-btn-sm" type="button" id="bg-quiz-next">' +
-        (chosen.correct ? 'Вперёд' : 'Попробовать снова') + '</button></div></div>';
+        '<b>' + (chosen.correct ? 'Верно.' : 'Неверно.') + '</b> ' + esc(chosen.comment || '') + '</div>';
     }
 
     zone.innerHTML = '<div class="tmq-options">' + opts + '</div>' + fb;
+
+    /* Кнопка продолжения — внизу, в закреплённой панели */
+    if (state.answered && chosen) {
+      setFoot(
+        '<button class="tmq-cta bg-cta" type="button" id="bg-quiz-next">' +
+        (chosen.correct ? 'Вперёд' : 'Попробовать снова') + '</button>'
+      );
+    }
 
     Array.prototype.forEach.call(zone.querySelectorAll('[data-bg-opt]'), function (btn) {
       btn.addEventListener('click', function () {
@@ -998,7 +1008,7 @@
       });
     });
 
-    var next = zone.querySelector('#bg-quiz-next');
+    var next = dom.foot.querySelector('#bg-quiz-next');
     if (next) {
       next.addEventListener('click', function () {
         var pick = cp.options[state.chosen];

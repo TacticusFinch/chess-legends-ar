@@ -2071,42 +2071,11 @@
 .tmq-err { font-size: 11.5px; line-height: 1.5; color: var(--tmq-rd); }
 
 /* ==========================================================
-   20. ЛИМБ РАНГОВ НАД ДОКОМ
-   Перекрывает css/dial.css (он импортируется раньше).
-   Держим лимб у кнопок дока и убираем подпись «Легенды I
-   готовы…», которая смешивалась с названиями рангов.
+   20. ЛИМБ РАНГОВ И ДОК — В css/dock.css
+   Это общая обвязка приложения, а не часть квеста. Раньше
+   правила жили здесь, и правка дока требовала открывать файл
+   «Машины времени». Теперь они в отдельном dock.css.
    ========================================================== */
-/* ==========================================================
-   ДОК ВСЕГДА ВЫШЕ ЛИМБА
-   Пока карточка в кадре (body.card-active), лимб поднят и не
-   мешает. Но после targetLost класс снимается, лимб падает на
-   bottom: 20px — и его прозрачные края (mask не отключает
-   pointer-events) перехватывают тапы по правой части дока.
-   Поэтому док получает z-index выше лимба, а у самого лимба
-   клики ловят только реальные пункты, не вся полоса.
-   ========================================================== */
-#interactive-dock {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 960;
-}
-
-.optical-dial-container { pointer-events: none; }
-.dial-track-wrapper { pointer-events: none; }
-.dial-scroll-track { pointer-events: auto; }
-
-body.card-active .optical-dial-container,
-body:has(#interactive-dock[style*="flex"]) .optical-dial-container {
-  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
-  transform: scale(0.97);
-  opacity: 0.92;
-}
-
-body:has(#interactive-dock[style*="flex"]) #scanner-hint .scanner-status {
-  display: none;
-}
 
 /* ==========================================================
    21. МОБИЛЬНЫЕ
