@@ -721,178 +721,11 @@
 .tmq-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 
 /* ==========================================================
-   8. ДОСКА
+   8. ДОСКА И ПОДСВЕТКА ХОДОВ — В css/board.css
+   Раньше стили доски жили здесь, хотя доску используют оба
+   квеста. Теперь они в парном файле к js/board.js: правка
+   доски не требует открывать этот файл.
    ========================================================== */
-.tmq-board-host {
-  position: relative;
-  width: 100%;
-  max-width: 336px;
-  min-height: 220px;
-  margin: 0 auto;
-}
-.tmq-board-mount { width: 100%; }
-
-.tmq-board {
-  display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  width: 100%;
-  min-height: 220px;
-  aspect-ratio: 1 / 1;
-  border: 1px solid rgba(53, 214, 240, 0.25);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-  touch-action: manipulation;
-}
-.tmq-sq {
-  position: relative;
-  display: grid;
-  place-items: center;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  font-family: inherit;
-  font-size: clamp(17px, 5.2vw, 26px);
-  line-height: 1;
-  cursor: pointer;
-  transition: filter 0.14s ease, box-shadow 0.14s ease;
-}
-.tmq-sq.is-light { background: var(--tmq-sq-light); }
-.tmq-sq.is-dark { background: var(--tmq-sq-dark); }
-.tmq-sq:hover { filter: brightness(1.06); }
-.tmq-sq:focus-visible { outline: 2px solid var(--tmq-cy); outline-offset: -2px; }
-
-.tmq-pc { position: relative; z-index: 2; pointer-events: none; }
-.tmq-pc.is-w { color: #ffffff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5), 0 0 10px rgba(255, 255, 255, 0.22); }
-.tmq-pc.is-b { color: #0a1018; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.28); }
-
-.tmq-lbl {
-  position: absolute;
-  z-index: 3;
-  font-style: normal;
-  font-size: 7.5px;
-  font-weight: 700;
-  opacity: 0.45;
-  color: #0a1018;
-  pointer-events: none;
-}
-.tmq-lbl-rank { top: 2px; left: 3px; }
-.tmq-lbl-file { bottom: 1px; right: 3px; }
-
-.tmq-sq.is-sel { box-shadow: inset 0 0 0 3px #f0d9a8; }
-.tmq-sq.is-sel::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: rgba(240, 217, 168, 0.2);
-  pointer-events: none;
-}
-.tmq-dot {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 26%;
-  height: 26%;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: rgba(15, 25, 38, 0.4);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
-  pointer-events: none;
-  z-index: 1;
-}
-.tmq-ring {
-  position: absolute;
-  inset: 6%;
-  border-radius: 50%;
-  border: 3px solid rgba(15, 25, 38, 0.5);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.3);
-  pointer-events: none;
-  z-index: 1;
-}
-.tmq-sq.is-dark .tmq-dot { background: rgba(240, 248, 255, 0.5); box-shadow: 0 0 0 1px rgba(10, 16, 24, 0.4); }
-.tmq-sq.is-dark .tmq-ring { border-color: rgba(240, 248, 255, 0.6); }
-
-.tmq-sq.is-ok-from { box-shadow: inset 0 0 0 3px var(--tmq-cy); }
-.tmq-sq.is-ok-to { box-shadow: inset 0 0 0 3px var(--tmq-li); }
-.tmq-sq.is-bad-from,
-.tmq-sq.is-bad-to { box-shadow: inset 0 0 0 3px var(--tmq-rd); }
-.tmq-board-host.is-shake { animation: tmqShake 0.4s ease; }
-
-/* ---------- Доска chessboard.js (как в дуэли) ---------- */
-.tmq-strike {
-  width: 100%;
-  max-width: 336px;
-  margin: 0 auto;
-}
-.tmq-strike .board-b72b1 {
-  border: 1px solid rgba(53, 214, 240, 0.25);
-  border-radius: 10px;
-  overflow: hidden;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
-}
-.tmq-strike.is-shake { animation: tmqShake 0.4s ease; }
-
-/* Фигуры не перехватывают тап: клик должен доходить до клетки */
-.tmq-strike [data-square] {
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-.tmq-strike [data-square] img {
-  pointer-events: none;
-  -webkit-user-drag: none;
-}
-
-/* ==========================================================
-   9. ПОДСВЕТКА ХОДОВ
-   Классы highlight-* вешает InteractiveBoardEngine в net-duel.js,
-   tmq-hint-* — движок квеста. Оба набора работают на одной доске.
-   ========================================================== */
-.board-b72b1 .square-55d63.highlight-selected,
-.tmq-strike .tmq-hint-sel {
-  box-shadow: inset 0 0 0 3px rgba(240, 217, 168, 0.95);
-}
-
-.board-b72b1 .square-55d63.highlight-dest::after,
-.board-b72b1 .square-55d63.highlight-dest-capture::after,
-.tmq-strike .tmq-hint-sq::after,
-.tmq-strike .tmq-hint-cap::after {
-  content: '';
-  position: absolute;
-  pointer-events: none;
-  z-index: 3;
-}
-
-.board-b72b1 .square-55d63.highlight-dest::after,
-.tmq-strike .tmq-hint-sq::after {
-  left: 50%;
-  top: 50%;
-  width: 26%;
-  height: 26%;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: rgba(15, 25, 38, 0.42);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
-}
-
-.board-b72b1 .square-55d63.highlight-dest-capture::after,
-.tmq-strike .tmq-hint-cap::after {
-  inset: 6%;
-  border-radius: 50%;
-  border: 3px solid rgba(15, 25, 38, 0.55);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
-}
-
-/* На тёмных клетках точки и кольца светлее */
-.board-b72b1 .black-3c85d.highlight-dest::after,
-.tmq-strike .black-3c85d.tmq-hint-sq::after {
-  background: rgba(240, 248, 255, 0.55);
-  box-shadow: 0 0 0 1px rgba(10, 16, 24, 0.4);
-}
-.board-b72b1 .black-3c85d.highlight-dest-capture::after,
-.tmq-strike .black-3c85d.tmq-hint-cap::after {
-  border-color: rgba(240, 248, 255, 0.62);
-}
 
 /* ==========================================================
    10. КАРТА УРОВНЕЙ
@@ -1405,31 +1238,7 @@
   100% { transform: rotate(-32deg) scaleX(1); opacity: 1; }
 }
 
-/* Мятная печать в углу */
-.tmq-vanquish-mark {
-  position: absolute;
-  right: 2px;
-  bottom: 2px;
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid rgba(126, 224, 176, 0.85);
-  background: #0d241c;
-  color: #8ef0c0;
-  font-size: 12px;
-  font-weight: 800;
-  line-height: 1;
-  box-shadow: 0 0 14px -2px rgba(126, 224, 176, 0.9);
-  animation: tmqMarkIn 0.45s 0.55s var(--tmq-ease) both;
-}
-
-@keyframes tmqMarkIn {
-  0% { opacity: 0; transform: scale(0.3); }
-  70% { transform: scale(1.15); }
-  100% { opacity: 1; transform: scale(1); }
-}
+/* Печать в углу убрана: победу читают разрез и обесцвечивание */
 
 /* ==========================================================
    ЗНАК «КОРОНА ВОЗВРАЩЕНА»
@@ -2267,6 +2076,27 @@
    Держим лимб у кнопок дока и убираем подпись «Легенды I
    готовы…», которая смешивалась с названиями рангов.
    ========================================================== */
+/* ==========================================================
+   ДОК ВСЕГДА ВЫШЕ ЛИМБА
+   Пока карточка в кадре (body.card-active), лимб поднят и не
+   мешает. Но после targetLost класс снимается, лимб падает на
+   bottom: 20px — и его прозрачные края (mask не отключает
+   pointer-events) перехватывают тапы по правой части дока.
+   Поэтому док получает z-index выше лимба, а у самого лимба
+   клики ловят только реальные пункты, не вся полоса.
+   ========================================================== */
+#interactive-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 960;
+}
+
+.optical-dial-container { pointer-events: none; }
+.dial-track-wrapper { pointer-events: none; }
+.dial-scroll-track { pointer-events: auto; }
+
 body.card-active .optical-dial-container,
 body:has(#interactive-dock[style*="flex"]) .optical-dial-container {
   bottom: calc(84px + env(safe-area-inset-bottom, 0px));

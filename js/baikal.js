@@ -655,13 +655,13 @@
     );
 
     var host = dom.body.querySelector('#bg-board');
-    if (typeof TimeMachineQuest === 'undefined' || !TimeMachineQuest.createBoard) {
+    if (!window.BoardKit) {
       dom.body.querySelector('#bg-fb').innerHTML =
-        '<div class="tmq-feedback is-bad">Движок доски не загружен. Проверьте js/time-machine.js</div>';
+        '<div class="tmq-feedback is-bad">Движок доски не загружен. Проверьте js/board.js</div>';
       return;
     }
 
-    state.board = TimeMachineQuest.createBoard(host, item.fen, {
+    state.board = window.BoardKit.create(host, item.fen, {
       solution: { from: item.from, to: item.to },
       onResult: function (ok) {
         var fb = dom.body.querySelector('#bg-fb');
@@ -774,7 +774,7 @@
     );
 
     var host = dom.body.querySelector('#bg-board');
-    state.board = TimeMachineQuest.createBoard(host, task.fen, {
+    state.board = window.BoardKit.create(host, task.fen, {
       orientation: 'white',
       solution: { from: task.from, to: task.to },
       onResult: function (ok) {
@@ -842,7 +842,7 @@
     /* Доска всегда от белых: играем за главного героя партии,
        а не за того, чей сейчас ход. */
     var baseOpts = { orientation: 'white' };
-    state.board = TimeMachineQuest.createBoard(host, state.chess.fen(), baseOpts);
+    state.board = window.BoardKit.create(host, state.chess.fen(), baseOpts);
     if (state.board && state.board.setFen) state.board.setFen(state.chess.fen());
 
     if (cp && cp.type === 'quiz') {
@@ -867,7 +867,7 @@
       if (state.board) {
         state.board.destroy();
       }
-      state.board = TimeMachineQuest.createBoard(host, state.chess.fen(), {
+      state.board = window.BoardKit.create(host, state.chess.fen(), {
         orientation: 'white',
         solution: { from: cp.from, to: cp.to },
         onResult: function (ok) {
