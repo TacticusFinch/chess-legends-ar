@@ -1,11 +1,12 @@
 /* ==========================================================
    БАЙКАЛЬСКИЙ ГАМБИТ — квест целиком в одном файле.
-   Классический скрипт, без внешних зависимостей: движок шахмат,
-   доска, звук, метель и все пять этапов внутри.
+
+   Доска и движок — ваши: BoardKit (js/board.js) + chess.js +
+   chessboard.js. Своего движка здесь нет.
 
    Этапы:
      I.   Шторм     — серия жертв на время
-     II.  Развилка  — партия с вопросами и ходами
+     II.  Развилка  — партия с начала, «Вперёд» до вопросов
      III. Товарищ   — штурм вдвоём, общий зачёт
      IV.  Три дуэли — Таль, Фишер, Карлсен
      V.   Двойник   — doppel-ganger, победить себя
@@ -32,11 +33,10 @@
     judgeCode: '2027',
     winPhrase: 'байкальский гамбит',
     storageKey: 'bg_v3_progress',
-    botUrl: 'https://lichess.org/@/doppel-ganger'
+    botUrl: 'https://lichess.org/@/doppel-ganger',
+    eventDate: '19–20 декабря 2026'
   };
 
-  /* Хранилище: в проекте работает localStorage, в песочнице молча
-     выключается, если доступ к нему закрыт. */
   var store = (function () {
     var ok = true;
     try {
@@ -52,10 +52,6 @@
       set: function (k, v) {
         if (!ok) return;
         try { window.localStorage.setItem(k, v); } catch (e) {}
-      },
-      del: function (k) {
-        if (!ok) return;
-        try { window.localStorage.removeItem(k); } catch (e) {}
       }
     };
   })();
@@ -73,8 +69,8 @@
     {
       num: 'II', key: 'fork', title: 'Развилка', tag: 'партия с вопросами',
       lead: 'Одна партия, сыгранная больше ста лет назад, — и до сих пор в учебниках.',
-      text: 'Партия останавливается в ключевых точках. Где-то нужно выбрать план из вариантов, где-то — сделать ход самому. Каждая развилка меняет оценку позиции.',
-      bullets: ['Ход за ходом по партии чемпиона', 'Тест или ход на доске — по ситуации', 'Разбор: почему сыгранное сильнее']
+      text: 'Партия начинается с первого хода. Нажимайте «Вперёд» — фигуры пойдут сами. В ключевые моменты партия остановится и спросит, что делать дальше.',
+      bullets: ['Партия с нуля, ход за ходом', 'Остановки: выбор плана или свой ход', 'Разбор после каждого ответа']
     },
     {
       num: 'III', key: 'coop', title: 'Товарищ', tag: 'штурм вдвоём',
@@ -98,7 +94,6 @@
 
   /* ==========================================================
      ЭТАП I — ЖЕРТВЫ
-     Формат: { fen, from, to, task, why }
      ========================================================== */
   var SACRIFICES = [
     {
@@ -134,27 +129,52 @@
   ];
 
   /* ==========================================================
-     ЭТАП II — ПАРТИЯ
-     steps: auto (ход сам), move (ход игрока), quiz (выбор плана)
+     ЭТАП II — ПАРТИЯ С НУЛЯ
+     Партия начинается с начальной позиции. Игрок нажимает
+     «Вперёд» — ходы идут сами. На ключевых точках остановка:
+       quiz — выбор плана, выбранный вариант двигает фигуры;
+       move — ход на доске делает сам игрок.
      ========================================================== */
   var GAMES = [
     {
       title: 'Легаль — Сен-Бри',
       place: 'Париж, 1750',
-      fen: 'r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 5',
+      fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
       steps: [
-        {
-          type: 'move', from: 'f3', to: 'e5',
-          task: 'Чёрные только что связали коня, напав на ферзя. Найдите ход, после которого эта связка станет ловушкой.',
-          why: 'Кxe5! Ферзь под боем, но чёрные не удержатся: Сxd1 Сxf7+ Крe7 Кd5×.'
-        },
-        {
-          type: 'auto', from: 'g4', to: 'd1',
-          note: '5...Сxd1 — чёрные принимают жертву и забирают ферзя.'
-        },
+        { type: 'auto', from: 'e2', to: 'e4', note: '1. e4 — белые занимают центр.' },
+        { type: 'auto', from: 'e7', to: 'e5', note: '1...e5 — симметричный ответ.' },
+        { type: 'auto', from: 'g1', to: 'f3', note: '2. Кf3 — конь нападает на пешку e5.' },
+        { type: 'auto', from: 'b8', to: 'c6', note: '2...Кc6 — пешка e5 защищена.' },
+        { type: 'auto', from: 'f1', to: 'c4', note: '3. Сc4 — итальянская партия. Слон смотрит на f7.' },
+        { type: 'auto', from: 'd7', to: 'd6', note: '3...d6 — чёрные укрепляют e5 пешкой.' },
+        { type: 'auto', from: 'b1', to: 'c3', note: '4. Кc3 — белые выводят последнего коня.' },
+        { type: 'auto', from: 'c8', to: 'g4', note: '4...Сg4 — связка: слон напал на ферзя и связал коня f3.' },
         {
           type: 'quiz',
-          q: 'Чёрные берут ферзя: 5...Сxd1. Что играют белые?',
+          q: 'Связанный конь под боем, ферзь под ударом. Что играют белые?',
+          options: [
+            {
+              text: 'Кxe5! — отдать ферзя и начать ловушку',
+              correct: true,
+              move: { from: 'f3', to: 'e5' },
+              comment: 'Да. Кxe5! — жертва ферзя. Чёрные не устоят: Сxd1 Сxf7+ Крe7 Кd5×.'
+            },
+            {
+              text: 'Фe2 — увести ферзя из-под удара',
+              correct: false,
+              comment: 'Ферзь спасён, но атаки нет. В этой партии белые не считали материал.'
+            },
+            {
+              text: 'h2-h3 — прогнать слона',
+              correct: false,
+              comment: 'h3? Сxf3 — и чёрные сами разменивают, оставляя белых без инициативы.'
+            }
+          ]
+        },
+        { type: 'auto', from: 'g4', to: 'd1', note: '5...Сxd1 — чёрные принимают вызов и забирают ферзя.' },
+        {
+          type: 'quiz',
+          q: 'Чёрные взяли ферзя. Что играют белые?',
           options: [
             {
               text: 'Сxf7+ — с шахом, а дальше конь ставит мат',
@@ -174,14 +194,11 @@
             }
           ]
         },
-        {
-          type: 'auto', from: 'e8', to: 'e7',
-          note: '6...Крe7 — король уходит от шаха на единственное поле.'
-        },
+        { type: 'auto', from: 'e8', to: 'e7', note: '6...Крe7 — единственное поле для короля.' },
         {
           type: 'move', from: 'c3', to: 'd5',
           task: 'Мат в один ход. Конь с c3 и слон с f7 должны сработать вместе.',
-          why: 'Кd5×! Конь с e5 держит d7 и f7, слон с f7 — e8 и e6, конь с d5 — f6 и e7. Королю некуда идти.'
+          why: 'Кd5×! Королю некуда идти: конь d5 держит f6 и e7, конь e5 — d7 и f7, слон f7 — e8 и e6.'
         }
       ]
     }
@@ -251,534 +268,37 @@
   ];
 
   /* ==========================================================
-     ШАХМАТНЫЙ ДВИЖОК
-     Полные правила: ходы фигур, шах, мат, рокировка,
-     взятие на проходе, превращение пешки.
+     ДОСКА — только через BoardKit (js/board.js)
      ========================================================== */
-  var FILES = 'abcdefgh';
-  var KNIGHT_D = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]];
-  var KING_D = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-  var ROOK_D = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  var BISHOP_D = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
-
-  function sqIndex(s) {
-    return (s.charCodeAt(1) - 49) * 8 + (s.charCodeAt(0) - 97);
+  function applyUci(fen, from, to) {
+    try {
+      if (window.BoardKit && window.BoardKit.chess && window.BoardKit.chess.apply) {
+        return window.BoardKit.chess.apply(fen, from, to);
+      }
+    } catch (e) {}
+    return fen;
   }
 
-  function sqName(i) {
-    return FILES.charAt(i % 8) + (Math.floor(i / 8) + 1);
-  }
-
-  function isWhitePiece(p) { return p === p.toUpperCase(); }
-  function pieceColor(p) { return isWhitePiece(p) ? 'w' : 'b'; }
-
-  function parseFEN(fen) {
-    var parts = String(fen || '').trim().split(/\s+/);
-    var rows = (parts[0] || '8/8/8/8/8/8/8/8').split('/');
-    var b = [];
-    var i;
-    for (i = 0; i < 64; i++) b.push('');
-
-    for (var r = 0; r < 8; r++) {
-      var rank = 7 - r;
-      var file = 0;
-      var row = rows[r] || '8';
-      for (var k = 0; k < row.length; k++) {
-        var ch = row.charAt(k);
-        if (ch >= '1' && ch <= '8') file += Number(ch);
-        else {
-          if (file < 8) b[rank * 8 + file] = ch;
-          file++;
-        }
-      }
+  function mountBoard(host, fen, opts) {
+    if (typeof window.BoardKit === 'undefined' || !window.BoardKit.create) {
+      host.innerHTML = '<div class="bgs-feedback is-bad">Движок доски не загружен. ' +
+        'Проверьте js/board.js — он подключается после chess.js и chessboard.js.</div>';
+      return null;
     }
 
-    var cast = { K: false, Q: false, k: false, q: false };
-    var cs = parts[2] || '-';
-    if (cs.indexOf('K') >= 0) cast.K = true;
-    if (cs.indexOf('Q') >= 0) cast.Q = true;
-    if (cs.indexOf('k') >= 0) cast.k = true;
-    if (cs.indexOf('q') >= 0) cast.q = true;
+    /* Нет solution — доска не должна двигать фигуры: подсовываем
+       заведомо неверный ход, BoardKit откатит попытку. */
+    var solution = opts.solution || { from: '--', to: '--' };
 
-    var ep = -1;
-    if (parts[3] && parts[3] !== '-') ep = sqIndex(parts[3]);
-
-    return {
-      b: b,
-      turn: parts[1] === 'b' ? 'b' : 'w',
-      cast: cast,
-      ep: ep,
-      half: Number(parts[4]) || 0,
-      full: Number(parts[5]) || 1
-    };
-  }
-
-  function fenOf(pos) {
-    var rows = [];
-    for (var r = 7; r >= 0; r--) {
-      var row = '', empty = 0;
-      for (var f = 0; f < 8; f++) {
-        var p = pos.b[r * 8 + f];
-        if (p) {
-          if (empty) { row += empty; empty = 0; }
-          row += p;
-        } else empty++;
-      }
-      if (empty) row += empty;
-      rows.push(row);
-    }
-    var cs = (pos.cast.K ? 'K' : '') + (pos.cast.Q ? 'Q' : '') +
-             (pos.cast.k ? 'k' : '') + (pos.cast.q ? 'q' : '');
-    return rows.join('/') + ' ' + pos.turn + ' ' + (cs || '-') + ' ' +
-      (pos.ep >= 0 ? sqName(pos.ep) : '-') + ' ' + pos.half + ' ' + pos.full;
-  }
-
-  /* Атакует ли поле sq сторона byWhite */
-  function attacked(pos, sq, byWhite) {
-    var b = pos.b;
-    var f = sq % 8;
-    var r = Math.floor(sq / 8);
-    var i, d, nf, nr, p;
-
-    /* пешки */
-    var pr = byWhite ? r - 1 : r + 1;
-    if (pr >= 0 && pr < 8) {
-      var pawn = byWhite ? 'P' : 'p';
-      if (f > 0 && b[pr * 8 + f - 1] === pawn) return true;
-      if (f < 7 && b[pr * 8 + f + 1] === pawn) return true;
-    }
-
-    /* кони */
-    var knight = byWhite ? 'N' : 'n';
-    for (i = 0; i < 8; i++) {
-      nf = f + KNIGHT_D[i][0];
-      nr = r + KNIGHT_D[i][1];
-      if (nf < 0 || nf > 7 || nr < 0 || nr > 7) continue;
-      if (b[nr * 8 + nf] === knight) return true;
-    }
-
-    /* король */
-    var king = byWhite ? 'K' : 'k';
-    for (i = 0; i < 8; i++) {
-      nf = f + KING_D[i][0];
-      nr = r + KING_D[i][1];
-      if (nf < 0 || nf > 7 || nr < 0 || nr > 7) continue;
-      if (b[nr * 8 + nf] === king) return true;
-    }
-
-    /* ладья и ферзь */
-    var rook = byWhite ? 'R' : 'r';
-    var queen = byWhite ? 'Q' : 'q';
-    var bishop = byWhite ? 'B' : 'b';
-
-    for (i = 0; i < 4; i++) {
-      d = ROOK_D[i];
-      nf = f + d[0]; nr = r + d[1];
-      while (nf >= 0 && nf < 8 && nr >= 0 && nr < 8) {
-        p = b[nr * 8 + nf];
-        if (p) {
-          if (p === rook || p === queen) return true;
-          break;
-        }
-        nf += d[0]; nr += d[1];
-      }
-    }
-
-    /* слон и ферзь */
-    for (i = 0; i < 4; i++) {
-      d = BISHOP_D[i];
-      nf = f + d[0]; nr = r + d[1];
-      while (nf >= 0 && nf < 8 && nr >= 0 && nr < 8) {
-        p = b[nr * 8 + nf];
-        if (p) {
-          if (p === bishop || p === queen) return true;
-          break;
-        }
-        nf += d[0]; nr += d[1];
-      }
-    }
-
-    return false;
-  }
-
-  function kingSquare(pos, white) {
-    var k = white ? 'K' : 'k';
-    for (var i = 0; i < 64; i++) if (pos.b[i] === k) return i;
-    return -1;
-  }
-
-  /* Псевдолегальные ходы фигуры (без проверки своего короля) */
-  function pseudoMoves(pos, from) {
-    var b = pos.b;
-    var p = b[from];
-    if (!p) return [];
-
-    var white = isWhitePiece(p);
-    if ((pos.turn === 'w') !== white) return [];
-
-    var f = from % 8;
-    var r = Math.floor(from / 8);
-    var t = p.toLowerCase();
-    var out = [];
-    var i, d, nf, nr, target, to;
-
-    function add(toSq, extra) {
-      var m = { from: from, to: toSq, promo: '', castle: false, ep: false, capture: false };
-      if (extra) for (var k in extra) m[k] = extra[k];
-      out.push(m);
-    }
-
-    /* ---------- пешка ---------- */
-    if (t === 'p') {
-      var dir = white ? 1 : -1;
-      var startRank = white ? 1 : 6;
-      var promoRank = white ? 7 : 0;
-      var one = from + dir * 8;
-
-      if (one >= 0 && one < 64 && !b[one]) {
-        if (Math.floor(one / 8) === promoRank) add(one, { promo: 'q' });
-        else {
-          add(one);
-          if (r === startRank) {
-            var two = from + dir * 16;
-            if (!b[two]) add(two);
-          }
-        }
-      }
-
-      for (i = -1; i <= 1; i += 2) {
-        nf = f + i;
-        nr = r + dir;
-        if (nf < 0 || nf > 7 || nr < 0 || nr > 7) continue;
-        to = nr * 8 + nf;
-        target = b[to];
-        if (target && pieceColor(target) !== (white ? 'w' : 'b')) {
-          if (Math.floor(to / 8) === promoRank) add(to, { promo: 'q', capture: true });
-          else add(to, { capture: true });
-        } else if (!target && to === pos.ep) {
-          add(to, { ep: true, capture: true });
-        }
-      }
-      return out;
-    }
-
-    /* ---------- конь и король ---------- */
-    if (t === 'n' || t === 'k') {
-      var dirs = t === 'n' ? KNIGHT_D : KING_D;
-      for (i = 0; i < 8; i++) {
-        nf = f + dirs[i][0];
-        nr = r + dirs[i][1];
-        if (nf < 0 || nf > 7 || nr < 0 || nr > 7) continue;
-        to = nr * 8 + nf;
-        target = b[to];
-        if (target && pieceColor(target) === (white ? 'w' : 'b')) continue;
-        add(to, { capture: !!target });
-      }
-
-      /* рокировка */
-      if (t === 'k' && r === (white ? 0 : 7) && f === 4) {
-        var kingSide = white ? pos.cast.K : pos.cast.k;
-        var queenSide = white ? pos.cast.Q : pos.cast.q;
-        var rookChar = white ? 'R' : 'r';
-        var enemy = !white;
-
-        if (kingSide && !b[from + 1] && !b[from + 2] && b[from + 3] === rookChar) {
-          if (!attacked(pos, from, enemy) &&
-              !attacked(pos, from + 1, enemy) &&
-              !attacked(pos, from + 2, enemy)) {
-            add(from + 2, { castle: true });
-          }
-        }
-        if (queenSide && !b[from - 1] && !b[from - 2] && !b[from - 3] && b[from - 4] === rookChar) {
-          if (!attacked(pos, from, enemy) &&
-              !attacked(pos, from - 1, enemy) &&
-              !attacked(pos, from - 2, enemy)) {
-            add(from - 2, { castle: true });
-          }
-        }
-      }
-      return out;
-    }
-
-    /* ---------- ладья, слон, ферзь ---------- */
-    var dirs2 = [];
-    if (t === 'r' || t === 'q') dirs2 = dirs2.concat(ROOK_D);
-    if (t === 'b' || t === 'q') dirs2 = dirs2.concat(BISHOP_D);
-
-    for (i = 0; i < dirs2.length; i++) {
-      d = dirs2[i];
-      nf = f + d[0];
-      nr = r + d[1];
-      while (nf >= 0 && nf < 8 && nr >= 0 && nr < 8) {
-        to = nr * 8 + nf;
-        target = b[to];
-        if (!target) add(to);
-        else {
-          if (pieceColor(target) !== (white ? 'w' : 'b')) add(to, { capture: true });
-          break;
-        }
-        nf += d[0];
-        nr += d[1];
-      }
-    }
-
-    return out;
-  }
-
-  /* Применить ход: возвращает новую позицию */
-  function applyMove(pos, m) {
-    var n = {
-      b: pos.b.slice(),
-      turn: pos.turn === 'w' ? 'b' : 'w',
-      cast: { K: pos.cast.K, Q: pos.cast.Q, k: pos.cast.k, q: pos.cast.q },
-      ep: -1,
-      half: pos.half + 1,
-      full: pos.full
-    };
-
-    var p = n.b[m.from];
-    var white = isWhitePiece(p);
-
-    n.b[m.from] = '';
-    n.b[m.to] = p;
-
-    /* взятие на проходе */
-    if (m.ep) {
-      var capSq = m.to + (white ? -8 : 8);
-      n.b[capSq] = '';
-    }
-
-    /* рокировка: переносим ладью */
-    if (m.castle) {
-      if (m.to > m.from) {
-        n.b[m.to - 1] = n.b[m.to + 1];
-        n.b[m.to + 1] = '';
-      } else {
-        n.b[m.to + 1] = n.b[m.to - 2];
-        n.b[m.to - 2] = '';
-      }
-    }
-
-    /* превращение пешки — всегда в ферзя */
-    var toRank = Math.floor(m.to / 8);
-    if (p === 'P' && toRank === 7) n.b[m.to] = 'Q';
-    if (p === 'p' && toRank === 0) n.b[m.to] = 'q';
-
-    /* права на рокировку */
-    if (p === 'K') { n.cast.K = false; n.cast.Q = false; }
-    if (p === 'k') { n.cast.k = false; n.cast.q = false; }
-    if (m.from === 0 || m.to === 0) n.cast.Q = false;
-    if (m.from === 7 || m.to === 7) n.cast.K = false;
-    if (m.from === 56 || m.to === 56) n.cast.q = false;
-    if (m.from === 63 || m.to === 63) n.cast.k = false;
-
-    /* поле для взятия на проходе */
-    if ((p === 'P' || p === 'p') && Math.abs(m.to - m.from) === 16) {
-      n.ep = (m.from + m.to) / 2;
-    }
-
-    if (n.turn === 'w') n.full = pos.full + 1;
-
-    return n;
-  }
-
-  /* Легальные ходы фигуры: псевдолегальные минус те, что оставляют
-     своего короля под боем. */
-  function legalMoves(pos, from) {
-    var raw = pseudoMoves(pos, from);
-    var out = [];
-    var white = pos.turn === 'w';
-
-    for (var i = 0; i < raw.length; i++) {
-      var next = applyMove(pos, raw[i]);
-      var ks = kingSquare(next, white);
-      if (ks >= 0 && attacked(next, ks, !white)) continue;
-      out.push(raw[i]);
-    }
-    return out;
-  }
-
-  function inCheck(pos, white) {
-    var ks = kingSquare(pos, white);
-    if (ks < 0) return false;
-    return attacked(pos, ks, !white);
-  }
-
-  /* Есть ли у стороны хоть один ход */
-  function hasMoves(pos) {
-    var white = pos.turn === 'w';
-    for (var i = 0; i < 64; i++) {
-      var p = pos.b[i];
-      if (!p) continue;
-      if (isWhitePiece(p) !== white) continue;
-      if (legalMoves(pos, i).length) return true;
-    }
-    return false;
+    return window.BoardKit.create(host, fen, {
+      orientation: 'white',
+      solution: solution,
+      onResult: opts.onResult
+    });
   }
 
   /* ==========================================================
-     ДОСКА
-     Сетка 8×8 на кнопках, клик по фигуре — выбор, клик по полю —
-     ход. Решение задачи проверяется по паре from/to.
-     ========================================================== */
-  var PIECE_GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
-
-  function shake(el) {
-    if (!el) return;
-    el.classList.remove('is-shake');
-    void el.offsetWidth;
-    el.classList.add('is-shake');
-    setTimeout(function () { el.classList.remove('is-shake'); }, 520);
-  }
-
-  function createBoard(host, fen, opts) {
-    opts = opts || {};
-
-    var pos = parseFEN(fen);
-    var orientation = opts.orientation === 'black' ? 'black' : 'white';
-    var selected = -1;
-    var targets = [];
-    var lastMove = opts.lastMove || null;
-    var locked = !!opts.locked;
-    var destroyed = false;
-
-    var grid = document.createElement('div');
-    grid.className = 'bgs-board';
-    host.innerHTML = '';
-    host.appendChild(grid);
-
-    function paint() {
-      if (destroyed) return;
-
-      var html = '';
-      for (var row = 0; row < 8; row++) {
-        for (var col = 0; col < 8; col++) {
-          var rank = orientation === 'white' ? 7 - row : row;
-          var file = orientation === 'white' ? col : 7 - col;
-          var idx = rank * 8 + file;
-          var dark = (rank + file) % 2 === 0;
-
-          var cls = 'bgs-sq ' + (dark ? 'is-dark' : 'is-light');
-          if (idx === selected) cls += ' is-sel';
-          if (lastMove && (idx === lastMove.from || idx === lastMove.to)) cls += ' is-last';
-
-          html += '<button class="' + cls + '" type="button" data-sq="' + idx + '">';
-
-          var p = pos.b[idx];
-          if (p) {
-            html += '<span class="bgs-pc ' + (isWhitePiece(p) ? 'is-w' : 'is-b') + '">' +
-              (PIECE_GLYPH[p.toLowerCase()] || '') + '</span>';
-          }
-
-          for (var i = 0; i < targets.length; i++) {
-            if (targets[i].to === idx) {
-              html += targets[i].capture
-                ? '<i class="bgs-mark is-cap"></i>'
-                : '<i class="bgs-mark is-dot"></i>';
-            }
-          }
-
-          html += '</button>';
-        }
-      }
-
-      grid.innerHTML = html;
-    }
-
-    function onGridClick(e) {
-      if (locked || destroyed) return;
-
-      var el = e.target.closest ? e.target.closest('.bgs-sq') : null;
-      if (!el) return;
-      var idx = Number(el.getAttribute('data-sq'));
-
-      if (selected >= 0) {
-        var mv = null;
-        for (var i = 0; i < targets.length; i++) {
-          if (targets[i].to === idx) mv = targets[i];
-        }
-
-        if (mv) {
-          if (opts.solution) {
-            var wantFrom = sqIndex(opts.solution.from);
-            var wantTo = sqIndex(opts.solution.to);
-            if (mv.from !== wantFrom || mv.to !== wantTo) {
-              selected = -1;
-              targets = [];
-              paint();
-              shake(host);
-              if (opts.onWrong) opts.onWrong(mv);
-              return;
-            }
-          }
-
-          pos = applyMove(pos, mv);
-          lastMove = { from: mv.from, to: mv.to };
-          selected = -1;
-          targets = [];
-          paint();
-          if (opts.onMove) opts.onMove(mv);
-          return;
-        }
-      }
-
-      var piece = pos.b[idx];
-      if (piece && pieceColor(piece) === pos.turn) {
-        selected = idx;
-        targets = legalMoves(pos, idx);
-        paint();
-        if (opts.onSelect) opts.onSelect(idx);
-        return;
-      }
-
-      selected = -1;
-      targets = [];
-      paint();
-    }
-
-    grid.addEventListener('click', onGridClick);
-
-    paint();
-
-    return {
-      el: grid,
-      getFen: function () { return fenOf(pos); },
-      setFen: function (f) {
-        pos = parseFEN(f);
-        selected = -1;
-        targets = [];
-        lastMove = null;
-        paint();
-      },
-      play: function (from, to) {
-        var moves = legalMoves(pos, sqIndex(from));
-        var want = sqIndex(to);
-        for (var i = 0; i < moves.length; i++) {
-          if (moves[i].to === want) {
-            pos = applyMove(pos, moves[i]);
-            lastMove = { from: moves[i].from, to: moves[i].to };
-            selected = -1;
-            targets = [];
-            paint();
-            return true;
-          }
-        }
-        return false;
-      },
-      setLocked: function (v) { locked = !!v; },
-      destroy: function () {
-        destroyed = true;
-        grid.removeEventListener('click', onGridClick);
-        grid.innerHTML = '';
-        host.innerHTML = '';
-      }
-    };
-  }
-
-  /* ==========================================================
-     ЗВУК
-     Ветер метели и короткие сигналы на Web Audio. Свой генератор,
-     чтобы файл не зависел от js/sound.js.
+     ЗВУК: ветер метели и короткие сигналы на Web Audio
      ========================================================== */
   var Storm = (function () {
     var ctx = null;
@@ -853,15 +373,8 @@
         }
       },
 
-      click: function () {
-        if (!enabled) return;
-        tone(430, 0.09, 0.05, 'sine', 0);
-      },
-
-      move: function () {
-        if (!enabled) return;
-        tone(620, 0.06, 0.035, 'sine', 0);
-      },
+      click: function () { if (enabled) tone(430, 0.09, 0.05, 'sine', 0); },
+      move: function () { if (enabled) tone(620, 0.06, 0.035, 'sine', 0); },
 
       right: function () {
         if (!enabled) return;
@@ -869,10 +382,7 @@
         tone(1320, 0.22, 0.05, 'triangle', 0.08);
       },
 
-      wrong: function () {
-        if (!enabled) return;
-        tone(190, 0.28, 0.09, 'sawtooth', 0, 90);
-      },
+      wrong: function () { if (enabled) tone(190, 0.28, 0.09, 'sawtooth', 0, 90); },
 
       chime: function () {
         if (!enabled) return;
@@ -997,8 +507,8 @@
 
   /* ==========================================================
      МЕТЕЛЬ
-     Четыре слоя глубины: крупа, снежинки, позёмка и крупные
-     хлопья у камеры. Порывы, дымка, нанос, ударная волна.
+     Живёт только на приветствии: после кнопки «Начать
+     приключение» слой убирается и ветер стихает.
      ========================================================== */
   function createBlizzard(canvas) {
     var ctx = canvas.getContext('2d');
@@ -1122,8 +632,6 @@
         var windSpeed = (300 + 520 * st.gust + 220 * wobble) * I;
         var fallSpeed = (150 + 280 * st.gust) * I;
 
-        /* 1. Ледяная дымка: метель идёт поверх окна, поэтому она
-              приглушена — атмосферная, но не забеливает текст. */
         var haze = ctx.createLinearGradient(0, 0, st.w * 0.35, st.h);
         haze.addColorStop(0, 'rgba(196, 232, 255, ' + (0.10 * I).toFixed(3) + ')');
         haze.addColorStop(0.45, 'rgba(160, 208, 240, ' + (0.045 * I).toFixed(3) + ')');
@@ -1131,7 +639,6 @@
         ctx.fillStyle = haze;
         ctx.fillRect(0, 0, st.w, st.h);
 
-        /* 2. Дальняя крупа — одной заливкой */
         ctx.fillStyle = 'rgba(238, 250, 255, ' + (0.55 * I).toFixed(3) + ')';
         ctx.beginPath();
         for (i = 0; i < st.far.length; i++) {
@@ -1148,7 +655,6 @@
         }
         ctx.fill();
 
-        /* 3. Средние снежинки — мягкое свечение */
         for (i = 0; i < st.mid.length; i++) {
           var m = st.mid[i];
           m.x -= windSpeed * m.d * 0.85 * dt;
@@ -1165,7 +671,6 @@
         }
         ctx.globalAlpha = 1;
 
-        /* 4. Позёмка — штрихи вдоль вектора скорости */
         ctx.lineCap = 'round';
         for (i = 0; i < st.shards.length; i++) {
           var s = st.shards[i];
@@ -1192,7 +697,6 @@
           ctx.stroke();
         }
 
-        /* 5. Крупные хлопья у камеры — аддитивно, дают объём */
         ctx.globalCompositeOperation = 'lighter';
         for (i = 0; i < st.near.length; i++) {
           var n = st.near[i];
@@ -1210,7 +714,6 @@
         }
         ctx.globalAlpha = 1;
 
-        /* 6. Искры-кристаллы */
         for (i = 0; i < st.sparks.length; i++) {
           var sp = st.sparks[i];
           sp.x -= windSpeed * 0.75 * dt;
@@ -1233,7 +736,6 @@
         }
         ctx.globalCompositeOperation = 'source-over';
 
-        /* 7. Нанос — только у самой кромки, чтобы не гасить кнопки */
         var drift = Math.min(1, st.life / 2.2) * I;
         var bank = ctx.createLinearGradient(0, st.h * 0.78, 0, st.h);
         bank.addColorStop(0, 'rgba(226, 244, 255, 0)');
@@ -1242,7 +744,6 @@
         ctx.fillStyle = bank;
         ctx.fillRect(0, st.h * 0.78, st.w, st.h * 0.22);
 
-        /* 8. Ударная волна */
         if (st.wave > 0.01) {
           var prog = 1 - st.wave;
           var rad = Math.max(st.w, st.h) * (0.12 + prog * 0.95);
@@ -1334,6 +835,7 @@
     screen: 'greet',
     opened: false,
     resume: false,
+    blizzardOn: false,
     lastFocus: null,
     timers: [],
     timerId: 0,
@@ -1341,10 +843,9 @@
     timerTotal: 0,
     bonus: 0,
     sacIdx: 0,
-    forkPos: null,
+    forkFen: '',
     forkStep: 0,
     forkNote: null,
-    forkLast: null,
     coopCode: '',
     coopOrder: null,
     coopStep: 0,
@@ -1480,6 +981,22 @@
     dom.burstTimer = setTimeout(function () {
       dom.layer.classList.remove('is-burst');
     }, 700);
+  }
+
+  /* Метель уходит: после «Начать приключение» или при закрытии */
+  function dismissBlizzard(quick) {
+    if (!dom || !blizzard) return;
+    state.blizzardOn = false;
+
+    burst(0.5);
+    blizzard.setIntensity(0.75);
+
+    setTimeout(function () {
+      blizzard.stop();
+      Storm.blizzardStop();
+      dom.layer.classList.remove('is-on');
+      dom.layer.setAttribute('aria-hidden', 'true');
+    }, quick ? 320 : 480);
   }
 
   function setBody(html) {
@@ -1627,7 +1144,7 @@
   }
 
   /* ==========================================================
-     ЭКРАНЫ: приветствие, брифинг, итоги
+     ЭКРАНЫ
      ========================================================== */
   function pills(index) {
     return STAGES.map(function (it, i) {
@@ -1642,7 +1159,7 @@
 
     setBody(
       '<div class="bgs-greet">' +
-        '<p class="bgs-kicker">21–22 ноября · благотворительный турнир</p>' +
+        '<p class="bgs-kicker">' + esc(CONFIG.eventDate) + ' · благотворительный турнир</p>' +
         '<h2 class="bgs-title">Байкальский<br>гамбит</h2>' +
         '<p class="bgs-lead">Гамбит — это когда отдают фигуру, чтобы получить большее. ' +
           'Здесь ты будешь отдавать снова и снова — и каждый раз выигрывать.</p>' +
@@ -1852,16 +1369,16 @@
 
     var host = dom.content.querySelector('#bgs-board');
 
-    state.board = createBoard(host, task.fen, {
-      orientation: 'white',
+    state.board = mountBoard(host, task.fen, {
       solution: { from: task.from, to: task.to },
-      onSelect: function () { Storm.move(); },
-      onWrong: function () {
-        Storm.wrong();
-        say('Не та жертва. В гамбите важно не отдать, а отдать вовремя.');
-        loseLife('Неверный ход в задаче на жертву');
-      },
-      onMove: function () {
+      onResult: function (ok) {
+        if (!ok) {
+          Storm.wrong();
+          say('Не та жертва. В гамбите важно не отдать, а отдать вовремя.');
+          loseLife('Неверный ход в задаче на жертву');
+          return;
+        }
+
         stopTimer();
         Storm.right();
         state.sacIdx++;
@@ -1898,30 +1415,11 @@
     }).join('');
   }
 
-  function playAuto(step) {
-    var from = sqIndex(step.from);
-    var to = sqIndex(step.to);
-
-    if (state.board && state.board.play) {
-      state.board.play(step.from, step.to);
-      state.forkPos = parseFEN(state.board.getFen());
-    } else {
-      state.forkPos = applyMove(state.forkPos, { from: from, to: to });
-    }
-
-    state.forkLast = { from: from, to: to };
-    state.forkStep++;
-    Storm.move();
-    renderFork();
-  }
-
   function renderFork() {
     state.screen = 'fork';
     var g = GAMES[0];
-
-    if (!state.forkPos) state.forkPos = parseFEN(g.fen);
-
     var step = g.steps[state.forkStep];
+
     if (!step) { finishStage(1); return; }
 
     var text = '';
@@ -1949,31 +1447,29 @@
 
     var host = dom.content.querySelector('#bgs-board');
 
-    state.board = createBoard(host, fenOf(state.forkPos), {
-      orientation: 'white',
-      locked: step.type !== 'move' || !!state.forkNote,
-      lastMove: state.forkLast || null,
+    state.board = mountBoard(host, state.forkFen, {
       solution: step.type === 'move' ? { from: step.from, to: step.to } : null,
-      onSelect: function () { Storm.move(); },
-      onWrong: function () {
-        Storm.wrong();
-        say('Не тот ход. В этой партии белые не считали материал.');
-        loseLife('Неверный ход в партии чемпиона');
-      },
-      onMove: function () {
+      onResult: function (ok) {
+        /* В тесте и на автопоказе доска только показывает позицию */
+        if (step.type !== 'move') return;
+
+        if (!ok) {
+          Storm.wrong();
+          say('Не тот ход. В этой партии белые не считали материал.');
+          loseLife('Неверный ход в партии чемпиона');
+          return;
+        }
+
         Storm.right();
-        state.forkPos = parseFEN(state.board.getFen());
-        state.forkLast = { from: sqIndex(step.from), to: sqIndex(step.to) };
+        if (state.board && state.board.getFen) state.forkFen = state.board.getFen();
         state.forkNote = '<b>Точно.</b> ' + esc(step.why);
         state.forkStep++;
         renderFork();
       }
     });
 
-    if (state.forkNote) {
+    if (step.type === 'auto') {
       setFoot('<button class="bgs-btn is-primary" type="button" data-act="fork-next">Вперёд</button>');
-    } else if (step.type === 'auto') {
-      setFoot('<button class="bgs-btn is-primary" type="button" data-act="fork-auto">Вперёд</button>');
     }
 
     var quiz = dom.content.querySelector('#bgs-quiz');
@@ -1991,15 +1487,11 @@
           Array.prototype.forEach.call(quiz.querySelectorAll('button'), function (b) { b.disabled = true; });
           btn.classList.add('is-ok');
 
-          if (opt.move && state.board) {
-            state.board.play(opt.move.from, opt.move.to);
-            state.forkPos = parseFEN(state.board.getFen());
-            state.forkLast = { from: sqIndex(opt.move.from), to: sqIndex(opt.move.to) };
-          }
+          if (opt.move) state.forkFen = applyUci(state.forkFen, opt.move.from, opt.move.to);
 
           state.forkNote = '<b>Верно.</b> ' + esc(opt.comment);
           state.forkStep++;
-          renderFork();
+          after(260, function () { renderFork(); });
         } else {
           Storm.wrong();
           btn.classList.add('is-bad');
@@ -2070,16 +1562,16 @@
 
     var host = dom.content.querySelector('#bgs-board');
 
-    state.board = createBoard(host, task.fen, {
-      orientation: 'white',
+    state.board = mountBoard(host, task.fen, {
       solution: { from: task.from, to: task.to },
-      onSelect: function () { Storm.move(); },
-      onWrong: function () {
-        Storm.wrong();
-        say('Мимо. Жизни общие — ошибка бьёт по обоим.');
-        loseLife('Ошибка в парном штурме');
-      },
-      onMove: function () {
+      onResult: function (ok) {
+        if (!ok) {
+          Storm.wrong();
+          say('Мимо. Жизни общие — ошибка бьёт по обоим.');
+          loseLife('Ошибка в парном штурме');
+          return;
+        }
+
         stopTimer();
         Storm.right();
         state.coopScore[player]++;
@@ -2208,19 +1700,19 @@
 
     var host = dom.content.querySelector('#bgs-board');
 
-    state.board = createBoard(host, task.fen, {
-      orientation: 'white',
+    state.board = mountBoard(host, task.fen, {
       solution: { from: task.from, to: task.to },
-      onSelect: function () { Storm.move(); },
-      onWrong: function () {
+      onResult: function (ok) {
         stopTimer();
-        Storm.wrong();
-        state.duelPlayerHp -= CONFIG.duelHit;
-        state.duelTaskIdx++;
-        after(400, function () { renderDuelBattle(); });
-      },
-      onMove: function () {
-        stopTimer();
+
+        if (!ok) {
+          Storm.wrong();
+          state.duelPlayerHp -= CONFIG.duelHit;
+          state.duelTaskIdx++;
+          after(400, function () { renderDuelBattle(); });
+          return;
+        }
+
         Storm.right();
         state.duelEnemyHp -= CONFIG.duelHit;
         state.duelTaskIdx++;
@@ -2296,26 +1788,27 @@
 
     var host = dom.content.querySelector('#bgs-board');
 
-    state.board = createBoard(host, task.fen, {
-      orientation: 'white',
+    state.board = mountBoard(host, task.fen, {
       solution: { from: task.from, to: task.to },
-      onSelect: function () { Storm.move(); },
-      onWrong: function () {
+      onResult: function (ok) {
         stopTimer();
-        Storm.wrong();
-        state.bossPlayerHp -= CONFIG.bossHit;
-        state.bossTaskIdx++;
-        after(400, function () { renderBossBattle(); });
-      },
-      onMove: function () {
-        stopTimer();
+
+        if (!ok) {
+          Storm.wrong();
+          state.bossPlayerHp -= CONFIG.bossHit;
+          state.bossTaskIdx++;
+          after(400, function () { renderBossBattle(); });
+          return;
+        }
+
         Storm.right();
         state.bossEnemyHp -= CONFIG.bossHit;
         state.bossTaskIdx++;
 
         var fb = dom.content.querySelector('#bgs-fb');
         if (fb) {
-          fb.innerHTML = '<div class="bgs-feedback is-ok"><b>Двойник не ожидал.</b> ' + esc(task.why) + '</div>';
+          fb.innerHTML = '<div class="bgs-feedback is-ok"><b>Двойник не ожидал.</b> ' +
+            esc(task.why) + '</div>';
         }
 
         after(650, function () { renderBossBattle(); });
@@ -2337,10 +1830,9 @@
     if (i === 0) {
       renderStorm();
     } else if (i === 1) {
-      state.forkPos = parseFEN(GAMES[0].fen);
+      state.forkFen = GAMES[0].fen;
       state.forkStep = 0;
       state.forkNote = null;
-      state.forkLast = null;
       renderFork();
     } else if (i === 2) {
       renderCoop();
@@ -2364,10 +1856,9 @@
     state.resume = false;
     state.bonus = 0;
     state.sacIdx = 0;
-    state.forkPos = null;
+    state.forkFen = '';
     state.forkStep = 0;
     state.forkNote = null;
-    state.forkLast = null;
     state.coopCode = '';
     state.coopOrder = null;
     state.coopStep = 0;
@@ -2403,6 +1894,7 @@
 
       if (act === 'start') {
         Storm.click();
+        dismissBlizzard();
         if (state.resume) {
           state.resume = false;
           renderIntro(state.stage);
@@ -2415,6 +1907,7 @@
 
       if (act === 'restart') {
         Storm.click();
+        dismissBlizzard(true);
         resetRun();
         save();
         renderIntro(0);
@@ -2449,19 +1942,15 @@
 
       if (act === 'fork-next') {
         Storm.click();
-        state.forkNote = null;
-        var g1 = GAMES[0];
-        var s1 = g1.steps[state.forkStep];
-        if (s1 && s1.type === 'auto') playAuto(s1);
-        else renderFork();
-        return;
-      }
-
-      if (act === 'fork-auto') {
-        Storm.click();
-        var g2 = GAMES[0];
-        var s2 = g2.steps[state.forkStep];
-        if (s2 && s2.type === 'auto') playAuto(s2);
+        var g = GAMES[0];
+        var step = g.steps[state.forkStep];
+        if (step && step.type === 'auto') {
+          state.forkFen = applyUci(state.forkFen, step.from, step.to);
+          state.forkNote = null;
+          state.forkStep++;
+          Storm.move();
+        }
+        renderFork();
         return;
       }
 
@@ -2545,6 +2034,7 @@
     ensureDOM();
 
     state.opened = true;
+    state.blizzardOn = true;
     state.lastFocus = document.activeElement;
 
     Storm.init();
@@ -2564,16 +2054,17 @@
     renderGreet();
 
     after(1100, function () {
-      blizzard.setIntensity(reduced.matches ? 0.24 : 0.82);
+      if (state.blizzardOn) blizzard.setIntensity(reduced.matches ? 0.24 : 0.82);
     });
     after(2400, function () {
-      blizzard.setIntensity(reduced.matches ? 0.2 : 0.58);
+      if (state.blizzardOn) blizzard.setIntensity(reduced.matches ? 0.2 : 0.58);
     });
   }
 
   function close() {
     if (!state.opened || !dom) return;
     state.opened = false;
+    state.blizzardOn = false;
 
     clearTimers();
     stopTimer();
@@ -2670,13 +2161,14 @@
      .bgs-blizzard / .is-on / .is-burst / canvas / -frost / .bgs-flash
      .bgs-quest / ::before / .bgs-window / .bgs-close / #bgs-foot
      .bgs-hud / .bgs-step / .bgs-pos / .bgs-lives / .bgs-heart
-     .bgs-say / .bgs-timer* / .bgs-task
-     .bgs-board-wrap / .bgs-board / .bgs-sq(.is-light/.is-dark/.is-sel/.is-last)
-     .bgs-pc(.is-w/.is-b) / .bgs-mark(.is-dot/.is-cap) / .is-shake
+     .bgs-say / .bgs-timer* / .bgs-task / .bgs-board-wrap
      .bgs-feedback(.is-ok/.is-bad) / .bgs-quiz / .bgs-option
      .bgs-bars / .bgs-bar* / .bgs-turn / .bgs-coop-* / .bgs-opp*
      .bgs-boss* / .bgs-victory* / .bgs-done* / .bgs-judge / .bgs-input
      .bgs-btn(.is-primary/.is-ghost)
+
+   Доска — ваша: .tmq-board / .tmq-sq / .tmq-pc / .tmq-dot / .tmq-ring
+   из ui.css. Своих классов для доски здесь нет.
 
    Метель выше окна: .bgs-blizzard — 9996, .bgs-quest — 9990.
    ========================================================== */
