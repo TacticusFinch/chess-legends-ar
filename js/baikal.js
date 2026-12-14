@@ -30,10 +30,10 @@
 
     /* Иней этапа «Шторм»: 0 — доска чистая, 100 — скована льдом */
     frostMax: 100,
-    frostRate: 3.6,     /* единиц в секунду — примерно 28 секунд */
-    frostGain: 32,      /* верная жертва выжигает проталину */
-    frostWrong: 14,     /* неверный ход добавляет льда */
-    frostRestart: 55,   /* сколько остаётся после потери жизни */
+    frostRate: 8,       /* единиц в секунду — доска замерзает за 12–13 секунд */
+    frostGain: 22,      /* верная жертва выжигает проталину — но не до конца */
+    frostWrong: 18,     /* неверный ход добавляет льда */
+    frostRestart: 45,   /* сколько остаётся после потери жизни */
     frostDegrees: 0.4,  /* 100 единиц = −40° */
 
     coopSeconds: 30,
@@ -88,10 +88,10 @@
   var STAGES = [
     {
       num: 'I', key: 'storm', title: 'Шторм', sub: 'Жертвы, пока иней не сковал доску', glyph: '❄',
-      why: 'Гамбит — это когда отдают фигуру, чтобы получить большее. Пять позиций, и с каждой секундой доска покрывается инеем. Верная жертва выжигает проталину, неверный ход отнимает жизнь и ускоряет холод. Замёрзнет доска целиком — этап провален.',
+      why: 'Гамбит — это когда отдают фигуру, чтобы получить большее. Шесть позиций, и доска замерзает за двенадцать секунд: иней наступает быстро, от края к центру. Верная жертва выжигает проталину, но не всю — оттает лишь часть. Неверный ход отнимает жизнь и подгоняет холод. Замёрзнет доска целиком — этап провален.',
       brief: [
-        ['Что будет', 'Пять позиций на жертву. Иней наступает сам: верный ход отгоняет его, неверный — отнимает жизнь и добавляет льда.'],
-        ['Как играть', 'Нажмите фигуру — подсветятся её ходы, затем поле. Следите за термометром: к −28° иней смыкается у самого центра.']
+        ['Что будет', 'Шесть позиций на жертву. Иней наступает сам и быстро: верный ход отгоняет его лишь частично, неверный — отнимает жизнь и добавляет льда.'],
+        ['Как играть', 'Нажмите фигуру — подсветятся её ходы, затем поле. Не тяните: доска замерзает за двенадцать секунд, а каждая жертва оттаивает только на четверть.']
       ]
     },
     {
@@ -141,34 +141,40 @@
      ========================================================== */
   var SACRIFICES = [
     {
-      fen: 'r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 5',
-      from: 'f3', to: 'e5',
-      task: 'Ход белых. Ферзь под ударом слона — и это не повод его спасать. Найдите ход, который начинает знаменитую ловушку.',
-      why: 'Кxe5! — жертва ферзя. Чёрные берут Сxd1, а дальше Сxf7+ Крe7 Кd5×. Это мат Легаля.'
+      fen: '5rk1/pp3ppp/1n2pB2/5r2/1QP1q3/1P3N2/P4PPP/3R2K1 w - - 1 26',
+      from: 'b4', to: 'f8',
+      task: 'Ход белых. Ферзь под боем, но у чёрного короля неспокойно. Найдите удар, который заканчивает партию.',
+      why: 'Фxf8+! — жертва ферзя. Король вынужден взять, и Лd8× ставит мат по последней горизонтали: поле e7 держит слон f6.'
     },
     {
-      fen: 'r1bq1rk1/pp1nbppp/2p1pn2/3p4/2PP4/2NBPN2/PP3PPP/R1BQ1RK1 w - - 0 1',
-      from: 'd3', to: 'h7',
-      task: 'Ход белых. Позиция спокойная, но у чёрного короля есть слабое поле. Отдайте фигуру, чтобы его вскрыть.',
-      why: 'Сxh7+! — «греческий подарок». Король обязан взять, после чего конь идёт на g5, а ферзь — на h5. Мат по чёрным полям почти неизбежен.'
+      fen: '4rk2/p4p1p/2q3p1/1p1b1N2/3P2BQ/P3B3/n4PPP/2R3K1 b - - 0 32',
+      from: 'c6', to: 'c1',
+      task: 'Ход чёрных. Белый король укрылся за ладьёй, но последняя горизонталь трещит. Найдите жертву.',
+      why: 'Фc1+! — ферзь врывается на первую горизонталь. Лxc1 Кxc1: конь с a2 забирает ладью, и защищать короля больше некому.'
     },
     {
-      fen: '6rk/6pp/8/4N3/8/1Q6/8/7K w - - 0 1',
-      from: 'b3', to: 'g8',
-      task: 'Ход белых. У чёрного короля нет ни одного свободного поля. Найдите жертву, после которой он задохнётся.',
-      why: 'Фg8+!! — ферзь отдаётся, чтобы ладья перекрыла выход. Лxg8 Кf7× — спёртый мат.'
+      fen: 'r1bqnr1N/pppnk1p1/3bpp2/3p3Q/3P4/4P1B1/PPPN1PPP/R3K2R w KQ - 6 13',
+      from: 'h5', to: 'f7',
+      task: 'Ход белых. Чёрный король застрял в центре. Отдайте ферзя, чтобы вскрыть его позицию.',
+      why: 'Фf7+! — ферзь встаёт под удар, но король его не берёт: поле f7 держит конь h8. После Лxf7 конь забирает ладью, и атака не прекращается.'
     },
     {
-      fen: '5r1k/4Nppp/8/8/8/8/R6R/7K w - - 0 1',
-      from: 'h2', to: 'h7',
-      task: 'Ход белых. Две ладьи на второй горизонтали, конь держит поле g8. Отдайте фигуру — и король не уйдёт.',
-      why: 'Лh7+! — жертва ладьи. Крxh7, затем Лh2× — мат Анастасии.'
+      fen: '2b3rr/3n1pk1/pq1Q2pp/1p2P3/2pP1P2/P4NR1/1PP4P/6RK w - - 4 31',
+      from: 'g3', to: 'g6',
+      task: 'Ход белых. Ладья смотрит на g6. Найдите жертву, после которой пешечное укрытие короля рассыплется.',
+      why: 'Лxg6+! — жертва ладьи: Крxg6 невозможно, поле g6 держит ферзь d6. Остаётся fxg6, и ферзь врывается на f6 с матом.'
     },
     {
-      fen: 'r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/8/PPPP1PPP/RNBQK2R w KQkq - 0 1',
-      from: 'g5', to: 'f7',
-      task: 'Ход белых. Поле f7 защищает только король. Вспомните, что бывает, когда это поле перестаёт быть крепостью.',
-      why: 'Кxf7! — «жареная печень». После Крxf7 Фf3+ ферзь подключается с темпом, и атака не утихает до мата.'
+      fen: '2kr4/Qpn5/2b1pp2/2B1q3/2B5/P1p5/2P3P1/1K1R4 w - - 2 26',
+      from: 'a7', to: 'b8',
+      task: 'Ход белых. Ферзь на a7 и два слона смотрят на короля. Найдите ход, который решает партию.',
+      why: 'Фb8+! — ферзь отдаётся за темп: Крxb8, и два слона с ладьёй заканчивают атаку матом.'
+    },
+    {
+      fen: '6rk/2R4p/4p3/5p1Q/1P1PpP2/4q1rP/6P1/6RK b - - 1 43',
+      from: 'e3', to: 'g1',
+      task: 'Ход чёрных. Ладья на g3 и ферзь на e3 нацелены на короля. Найдите удар по последней горизонтали.',
+      why: 'Фxg1+! — ферзь отдаётся за ладью, открывая дорогу ладье g3: Крxg1 и Лxg1×.'
     }
   ];
 
@@ -849,6 +855,7 @@
     timerTotal: 0,
 
     cold: 0,
+    coldStage: 0,
     frostTick: 0,
     sacIdx: 0,
 
@@ -1292,7 +1299,7 @@
   ];
 
   var DONE_TEXTS = [
-    'Иней так и не сомкнулся, и пять жертв — ни одной лишней. Фигуру отдают, чтобы получить позицию.',
+    'Иней так и не сомкнулся, и шесть жертв — ни одной лишней. Фигуру отдают, чтобы получить позицию.',
     'Ты прошёл партию чемпиона ход за ходом. Теперь ты видел её изнутри.',
     'Общий штурм выдержан: твоя половина и половина товарища сошлись по печатям.',
     'Три живых соперника, три победы. За доской они были так же осторожны, как и ты.',
@@ -1338,6 +1345,39 @@
     '</div>';
   }
 
+  /* Кристаллы внутри инея: появляются тем ярче, чем ближе ледок */
+  function frostCrystals() {
+    var out = '';
+    for (var i = 0; i < 16; i++) {
+      out += '<span class="bg-ice-crystal" style="left:' + (Math.random() * 100).toFixed(1) + '%;' +
+        'top:' + (Math.random() * 100).toFixed(1) + '%;' +
+        'font-size:' + (8 + Math.round(Math.random() * 10)) + 'px;' +
+        'animation-delay:' + (Math.random() * 4).toFixed(2) + 's">' +
+        (i % 3 ? '❄' : '❅') + '</span>';
+    }
+    return out;
+  }
+
+  function flashFrost() {
+    if (!dom) return;
+    var host = dom.body.querySelector('#bg-board-wrap');
+    if (!host) return;
+    host.classList.remove('is-frost-hit');
+    void host.offsetWidth;
+    host.classList.add('is-frost-hit');
+    setTimeout(function () { host.classList.remove('is-frost-hit'); }, 520);
+  }
+
+  function flashThaw() {
+    if (!dom) return;
+    var host = dom.body.querySelector('#bg-board-wrap');
+    if (!host) return;
+    host.classList.remove('is-thaw');
+    void host.offsetWidth;
+    host.classList.add('is-thaw');
+    setTimeout(function () { host.classList.remove('is-thaw'); }, 900);
+  }
+
   function paintCold() {
     if (!dom) return;
 
@@ -1345,6 +1385,7 @@
     var num = dom.body.querySelector('#bg-cold-num');
     var frost = dom.body.querySelector('#bg-frost');
     var host = dom.body.querySelector('#bg-board-wrap');
+    var bar = dom.body.querySelector('.bg-cold');
 
     var c = Math.max(0, Math.min(CONFIG.frostMax, state.cold));
     var hole = 100 - c;
@@ -1355,13 +1396,21 @@
     }
 
     if (num) num.textContent = '−' + Math.round(c * CONFIG.frostDegrees) + '°';
+    if (bar) bar.classList.toggle('is-cold', c > 70);
 
     if (frost) {
       frost.style.setProperty('--hole', hole.toFixed(1));
+      frost.style.setProperty('--cold', (c / 100).toFixed(2));
       frost.classList.toggle('is-low', c > 70);
     }
 
     if (host) host.classList.toggle('is-freezing', c > 70);
+    if (dom.card) dom.card.classList.toggle('is-frosted', c > 65);
+
+    /* Хруст льда на порогах: −8°, −16°, −24°… */
+    var stage = Math.floor(c / 20);
+    if (stage > state.coldStage) Storm.ice();
+    state.coldStage = stage;
   }
 
   function startFrost() {
@@ -1388,6 +1437,7 @@
         var alive = loseLife('Иней сковал доску в тактическом штурме');
         if (alive) {
           state.cold = CONFIG.frostRestart;
+          state.coldStage = 0;
           after(560, function () { renderStorm(); });
         }
         return;
@@ -1412,7 +1462,7 @@
       '<div class="tmq-sides">Верная жертва выжигает иней · нажмите фигуру, затем поле</div>' +
       '<div class="tmq-board-host bg-frost-host" id="bg-board-wrap">' +
         '<div class="tmq-board-mount" id="bg-board"></div>' +
-        '<div class="bg-frost" id="bg-frost" aria-hidden="true"></div>' +
+        '<div class="bg-frost" id="bg-frost" aria-hidden="true">' + frostCrystals() + '</div>' +
       '</div>' +
       '<div id="bg-fb"></div>'
     );
@@ -1425,6 +1475,7 @@
         if (!ok) {
           state.cold = Math.min(CONFIG.frostMax, state.cold + CONFIG.frostWrong);
           paintCold();
+          flashFrost();
           Storm.ice();
           say('Не та жертва. И иней подобрался ближе.');
           loseLife('Неверный ход в задаче на жертву');
@@ -1436,6 +1487,7 @@
         state.sacIdx++;
         state.cold = Math.max(0, state.cold - CONFIG.frostGain);
         paintCold();
+        flashThaw();
 
         var fb = dom.body.querySelector('#bg-fb');
         if (fb) {
@@ -1470,34 +1522,52 @@
 
     if (!step) { finishStage(1); return; }
 
-    var text = '';
-    var extra = '';
-    var sides = '';
-
-    if (step.type === 'move') {
-      text = '<div class="tmq-question">' + esc(step.task) + '</div>';
-      sides = '<div class="tmq-sides">Ход белых · нажмите фигуру, затем поле</div>';
-    } else if (step.type === 'auto') {
-      text = '<div class="tmq-question">' + esc(step.note) + '</div>';
+    /* Тест: компактная раскладка — вопрос, доска и варианты в одном
+       экране, без прокрутки. Доска слева, ответы справа. */
+    if (step.type === 'quiz') {
+      setBody(
+        chapter('II', 'Развилка', (state.forkStep + 1) + ' / ' + g.steps.length) +
+        '<div class="bg-quiz-view">' +
+          '<div class="bg-quiz-head">' +
+            '<span class="bg-quiz-tag">Вопрос</span>' +
+            '<div class="tmq-question">' + esc(step.q) + '</div>' +
+          '</div>' +
+          '<div class="bg-quiz-grid">' +
+            '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
+            '<div class="bg-quiz-side">' +
+              '<div class="tmq-options" id="bg-quiz">' + quizButtons(step) + '</div>' +
+              '<div id="bg-fb">' +
+                (state.forkNote ? '<div class="tmq-feedback is-ok">' + state.forkNote + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
     } else {
-      text = '<div class="tmq-question">' + esc(step.q) + '</div>';
-      extra = '<div class="tmq-options" id="bg-quiz">' + quizButtons(step) + '</div>';
-    }
+      var text = '';
+      var sides = '';
 
-    setBody(
-      chapter('II', 'Развилка', (state.forkStep + 1) + ' / ' + g.steps.length) +
-      '<div class="tmq-stage-head">' +
-        '<span class="tmq-badge">' + esc(g.title) + '</span>' +
-        '<span class="tmq-sides">' + esc(g.place) + '</span>' +
-      '</div>' +
-      text +
-      sides +
-      '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
-      extra +
-      '<div id="bg-fb">' +
-        (state.forkNote ? '<div class="tmq-feedback is-ok">' + state.forkNote + '</div>' : '') +
-      '</div>'
-    );
+      if (step.type === 'move') {
+        text = '<div class="tmq-question">' + esc(step.task) + '</div>';
+        sides = '<div class="tmq-sides">Ход белых · нажмите фигуру, затем поле</div>';
+      } else {
+        text = '<div class="tmq-question">' + esc(step.note) + '</div>';
+      }
+
+      setBody(
+        chapter('II', 'Развилка', (state.forkStep + 1) + ' / ' + g.steps.length) +
+        '<div class="tmq-stage-head">' +
+          '<span class="tmq-badge">' + esc(g.title) + '</span>' +
+          '<span class="tmq-sides">' + esc(g.place) + '</span>' +
+        '</div>' +
+        text +
+        sides +
+        '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
+        '<div id="bg-fb">' +
+          (state.forkNote ? '<div class="tmq-feedback is-ok">' + state.forkNote + '</div>' : '') +
+        '</div>'
+      );
+    }
 
     var host = dom.body.querySelector('#bg-board');
 
@@ -2286,6 +2356,7 @@
   function enterStage(i) {
     if (i === 0) {
       state.cold = 0;
+      state.coldStage = 0;
       renderStorm();
     } else if (i === 1) {
       state.forkFen = GAMES[0].fen;
