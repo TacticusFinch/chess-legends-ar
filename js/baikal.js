@@ -297,8 +297,13 @@
        заведомо неверный ход, BoardKit откатит попытку. */
     var solution = opts.solution || { from: '--', to: '--' };
 
+    /* Доска повёрнута к тому, чей ход: чёрные — снизу. Если сторону
+       задали явно (опция orientation), она важнее. */
+    var turn = String(fen).split(' ')[1] === 'b' ? 'black' : 'white';
+    var orientation = opts.orientation || turn;
+
     return window.BoardKit.create(host, fen, {
-      orientation: 'white',
+      orientation: orientation,
       solution: solution,
       onResult: opts.onResult
     });
@@ -1459,7 +1464,8 @@
       chapter('I', 'Шторм', (state.sacIdx + 1) + ' / ' + total) +
       coldMarkup() +
       '<div class="tmq-question">' + esc(task.task) + '</div>' +
-      '<div class="tmq-sides">Верная жертва выжигает иней · нажмите фигуру, затем поле</div>' +
+      '<div class="tmq-sides">' + (String(task.fen).split(' ')[1] === 'b' ? 'Ход чёрных' : 'Ход белых') +
+        ' · верная жертва выжигает иней · нажмите фигуру, затем поле</div>' +
       '<div class="tmq-board-host bg-frost-host" id="bg-board-wrap">' +
         '<div class="tmq-board-mount" id="bg-board"></div>' +
         '<div class="bg-frost" id="bg-frost" aria-hidden="true">' + frostCrystals() + '</div>' +
@@ -1522,52 +1528,36 @@
 
     if (!step) { finishStage(1); return; }
 
-    /* Тест: компактная раскладка — вопрос, доска и варианты в одном
-       экране, без прокрутки. Доска слева, ответы справа. */
-    if (step.type === 'quiz') {
-      setBody(
-        chapter('II', 'Развилка', (state.forkStep + 1) + ' / ' + g.steps.length) +
-        '<div class="bg-quiz-view">' +
-          '<div class="bg-quiz-head">' +
-            '<span class="bg-quiz-tag">Вопрос</span>' +
-            '<div class="tmq-question">' + esc(step.q) + '</div>' +
-          '</div>' +
-          '<div class="bg-quiz-grid">' +
-            '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
-            '<div class="bg-quiz-side">' +
-              '<div class="tmq-options" id="bg-quiz">' + quizButtons(step) + '</div>' +
-              '<div id="bg-fb">' +
-                (state.forkNote ? '<div class="tmq-feedback is-ok">' + state.forkNote + '</div>' : '') +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-        '</div>'
-      );
+    /* Раскладка — как в «Машине времени»: глава, вопрос, доска
+       в полную ширину, затем варианты и разбор. */
+    var text = '';
+    var extra = '';
+    var sides = '';
+
+    if (step.type === 'move') {
+      text = '<div class="tmq-question">' + esc(step.task) + '</div>';
+      sides = '<div class="tmq-sides">Ход белых · нажмите фигуру, затем поле</div>';
+    } else if (step.type === 'auto') {
+      text = '<div class="tmq-question">' + esc(step.note) + '</div>';
     } else {
-      var text = '';
-      var sides = '';
-
-      if (step.type === 'move') {
-        text = '<div class="tmq-question">' + esc(step.task) + '</div>';
-        sides = '<div class="tmq-sides">Ход белых · нажмите фигуру, затем поле</div>';
-      } else {
-        text = '<div class="tmq-question">' + esc(step.note) + '</div>';
-      }
-
-      setBody(
-        chapter('II', 'Развилка', (state.forkStep + 1) + ' / ' + g.steps.length) +
-        '<div class="tmq-stage-head">' +
-          '<span class="tmq-badge">' + esc(g.title) + '</span>' +
-          '<span class="tmq-sides">' + esc(g.place) + '</span>' +
-        '</div>' +
-        text +
-        sides +
-        '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
-        '<div id="bg-fb">' +
-          (state.forkNote ? '<div class="tmq-feedback is-ok">' + state.forkNote + '</div>' : '') +
-        '</div>'
-      );
+      text = '<div class="tmq-question">' + esc(step.q) + '</div>';
+      extra = '<div class="tmq-options" id="bg-quiz">' + quizButtons(step) + '</div>';
     }
+
+    setBody(
+      chapter('II', 'Развилка', (state.forkStep + 1) + ' / ' + g.steps.length) +
+      '<div class="tmq-stage-head">' +
+        '<span class="tmq-badge">' + esc(g.title) + '</span>' +
+        '<span class="tmq-sides">' + esc(g.place) + '</span>' +
+      '</div>' +
+      text +
+      sides +
+      '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
+      extra +
+      '<div id="bg-fb">' +
+        (state.forkNote ? '<div class="tmq-feedback is-ok">' + state.forkNote + '</div>' : '') +
+      '</div>'
+    );
 
     var host = dom.body.querySelector('#bg-board');
 
