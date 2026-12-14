@@ -861,6 +861,8 @@
     coopOrder: null,
     coopStep: 0,
     coopScore: [0, 0],
+    coopTest: false,
+    coopTestHalf: 0,
 
     pvpWins: 0,
     pvpCode: '',
@@ -1615,6 +1617,7 @@
           'inputmode="numeric" maxlength="4" autocomplete="off">' +
         '<div class="tmq-err" id="bg-coop-err" hidden></div>' +
       '</div>' +
+      '<div class="tmq-sides">Проверка на одном устройстве: введите код 0000.</div>' +
       '<div class="tmq-options">' +
         '<button class="tmq-opt" type="button" data-act="coop-role" data-role="A">' +
           '<span class="tmq-opt-mark">1</span>' +
@@ -1693,6 +1696,43 @@
     state.screen = 'coop-seal';
     var mine = sealFor(state.coopCode, state.coopRole);
     var who = state.coopRole === 'A' ? 'Игрок 1' : 'Игрок 2';
+
+    /* Тест-режим: код комнаты 0000 — обе половины на одном устройстве.
+       В турнире печати приходят с двух телефонов, здесь — с одного. */
+    if (state.coopTest && state.coopTestHalf === 0) {
+      setBody(
+        chapter('III', 'Товарищ', 'тест') +
+        '<div class="tmq-done">' +
+          '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
+          '<div class="tmq-kicker">Тест-режим · первая половина</div>' +
+          '<h2 class="tmq-title">Ваша печать: ' + mine + '</h2>' +
+          '<p class="tmq-done-text">Код 0000 запускает проверку на одном устройстве. ' +
+            'Сейчас сыграете вторую половину как Игрок 2 — и этап закроется.</p>' +
+        '</div>'
+      );
+      setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="coop-test-half">' +
+        'Играть вторую половину</button>');
+      say('Тест-режим: вторая половина — на этом же устройстве.');
+      return;
+    }
+
+    if (state.coopTest && state.coopTestHalf === 1) {
+      setBody(
+        chapter('III', 'Товарищ', 'тест') +
+        '<div class="tmq-done">' +
+          '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
+          '<div class="tmq-kicker">Тест-режим · обе половины</div>' +
+          '<h2 class="tmq-title">Печати сошлись</h2>' +
+          '<p class="tmq-done-text">Игрок 1 — ' + sealFor(state.coopCode, 'A') + ', ' +
+            'Игрок 2 — ' + sealFor(state.coopCode, 'B') + '. ' +
+            'В турнире эти печати приходят с двух устройств, здесь — с одного.</p>' +
+        '</div>'
+      );
+      setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="coop-test-finish">' +
+        'Этап пройден</button>');
+      say('Тест пройден. В турнире печать товарища приходит с его устройства.');
+      return;
+    }
 
     setBody(
       chapter('III', 'Товарищ', 'печать') +
@@ -2255,6 +2295,8 @@
     } else if (i === 2) {
       state.coopCode = '';
       state.coopRole = '';
+      state.coopTest = false;
+      state.coopTestHalf = 0;
       state.coopOrder = null;
       state.coopStep = 0;
       state.coopScore = [0, 0];
@@ -2290,6 +2332,8 @@
     state.forkNote = null;
     state.coopCode = '';
     state.coopRole = '';
+    state.coopTest = false;
+    state.coopTestHalf = 0;
     state.coopOrder = null;
     state.coopStep = 0;
     state.coopScore = [0, 0];
@@ -2397,6 +2441,8 @@
 
         Storm.click();
         state.coopCode = code;
+        state.coopTest = (code === '0000');
+        state.coopTestHalf = 0;
         state.coopRole = btn.getAttribute('data-role') === 'B' ? 'B' : 'A';
         state.coopOrder = coopHalf(code, state.coopRole);
         state.coopStep = 0;
@@ -2438,6 +2484,22 @@
         }
 
         Storm.chime();
+        finishStage(2);
+        return;
+      }
+
+      if (act === 'coop-test-half') {
+        Storm.click();
+        state.coopRole = state.coopRole === 'A' ? 'B' : 'A';
+        state.coopOrder = coopHalf(state.coopCode, state.coopRole);
+        state.coopStep = 0;
+        state.coopTestHalf = 1;
+        renderCoop();
+        return;
+      }
+
+      if (act === 'coop-test-finish') {
+        Storm.click();
         finishStage(2);
         return;
       }
