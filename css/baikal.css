@@ -614,27 +614,36 @@
 
 /* ==========================================================
    МЕТЕЛЬ ПЕРЕХОДА
-   Слой (#bg-blizzard) и окно квеста (#bg-quest) создаются
+   Слой (#bgs-blizzard) и окно квеста (#bgs-quest) создаются
    из js/baikal.js — разметки в index.html для них нет.
-   ========================================================== */
-body.quest-open { overflow: hidden; }
 
-.blizzard {
+   Префикс bgs- выбран намеренно: он не пересекается ни с
+   .bg-* самого гамбита, ни с .tmq-* «Машины времени», ни
+   с .btn / .quest-* из style.css. Именно общий класс .btn
+   в прошлой версии ломал чужие кнопки.
+
+   Порядок слоёв:
+     .bgs-quest    9990 — окно квеста (выше HUD и дока)
+     .bgs-blizzard 9996 — метель ПОВЕРХ окна: снег летит
+                          перед диалогом, а не за ним
+   ========================================================== */
+body.bgs-quest-open { overflow: hidden; }
+
+.bgs-blizzard {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 9996;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.4s ease;
   will-change: opacity, transform;
 }
 
-.blizzard.is-on { opacity: 1; }
+.bgs-blizzard.is-on { opacity: 1; }
 
-/* Тряска кадра: масштаб чуть больше единицы, чтобы не открылись края */
-.blizzard.is-burst { animation: blizzardShake 0.66s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+.bgs-blizzard.is-burst { animation: bgsShake 0.66s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
 
-@keyframes blizzardShake {
+@keyframes bgsShake {
   0% { transform: translate3d(0, 0, 0) scale(1.03); }
   12% { transform: translate3d(-9px, 5px, 0) scale(1.05); }
   28% { transform: translate3d(8px, -6px, 0) scale(1.04); }
@@ -643,50 +652,39 @@ body.quest-open { overflow: hidden; }
   100% { transform: translate3d(0, 0, 0) scale(1); }
 }
 
-.blizzard canvas {
+.bgs-blizzard canvas {
   position: absolute;
   inset: 0;
-  z-index: 0;
   width: 100%;
   height: 100%;
   display: block;
 }
 
 /* Ледяное свечение по краям кадра — «мы внутри бури» */
-.blizzard-frost {
+.bgs-blizzard-frost {
   position: absolute;
   inset: 0;
   z-index: 1;
   background:
-    radial-gradient(72% 58% at 50% -10%, rgba(198, 238, 255, 0.34), transparent 62%),
-    radial-gradient(64% 52% at 50% 110%, rgba(216, 242, 255, 0.30), transparent 62%),
-    radial-gradient(46% 62% at -8% 50%, rgba(182, 228, 255, 0.26), transparent 62%),
-    radial-gradient(46% 62% at 108% 50%, rgba(182, 228, 255, 0.26), transparent 62%);
+    radial-gradient(72% 58% at 50% -10%, rgba(198, 238, 255, 0.30), transparent 62%),
+    radial-gradient(64% 52% at 50% 110%, rgba(216, 242, 255, 0.26), transparent 62%),
+    radial-gradient(46% 62% at -8% 50%, rgba(182, 228, 255, 0.24), transparent 62%),
+    radial-gradient(46% 62% at 108% 50%, rgba(182, 228, 255, 0.24), transparent 62%);
   mix-blend-mode: screen;
 }
 
-/* Тёмная рамка поверх свечения: держит контраст текста */
-.blizzard::after {
-  content: '';
+.bgs-flash {
   position: absolute;
   inset: 0;
   z-index: 2;
-  background:
-    radial-gradient(118% 96% at 50% 50%, transparent 32%, rgba(3, 8, 13, 0.52) 74%, rgba(2, 6, 10, 0.92) 100%);
-}
-
-.blizzard-flash {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
   background: radial-gradient(70% 70% at 50% 45%, #f4fcff, #c3eaff 52%, rgba(160, 220, 255, 0) 100%);
   opacity: 0;
 }
 
-.blizzard-flash.is-flash { animation: iceFlash 0.95s cubic-bezier(0.16, 0.84, 0.32, 1); }
+.bgs-flash.is-flash { animation: bgsFlash 0.95s cubic-bezier(0.16, 0.84, 0.32, 1); }
 
 /* Двойной удар света: вспышка, полутон, второй импульс, распад */
-@keyframes iceFlash {
+@keyframes bgsFlash {
   0% { opacity: 0; }
   6% { opacity: 0.92; }
   22% { opacity: 0.3; }
@@ -697,35 +695,47 @@ body.quest-open { overflow: hidden; }
 /* ==========================================================
    ОКНО КВЕСТА
    ========================================================== */
-.quest-layer {
+.bgs-quest {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  z-index: 9990;
   display: grid;
   place-items: center;
   padding: 16px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.5s ease;
+  transition: opacity 0.45s ease;
 }
 
-.quest-layer.is-on {
-  opacity: 1;
-  pointer-events: auto;
-  backdrop-filter: blur(3px) saturate(1.15);
-  -webkit-backdrop-filter: blur(3px) saturate(1.15);
+/* Затемнение под окном: гасит карточку и HUD, чтобы они
+   не просвечивали сквозь диалог */
+.bgs-quest::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(110% 92% at 50% 50%, rgba(3, 8, 13, 0.55) 0%, rgba(2, 6, 10, 0.88) 68%, rgba(1, 4, 7, 0.97) 100%);
+  opacity: 0;
+  transition: opacity 0.45s ease;
 }
 
-.quest-window {
+.bgs-quest.is-on { opacity: 1; pointer-events: auto; }
+.bgs-quest.is-on::before { opacity: 1; }
+
+.bgs-window {
   position: relative;
-  width: min(520px, 100%);
-  max-height: min(88vh, 860px);
+  z-index: 1;
+  width: min(480px, 100%);
+  max-height: min(84vh, 820px);
   overflow: auto;
   overscroll-behavior: contain;
   padding: 22px 20px 20px;
   border-radius: 20px;
   border: 1px solid rgba(125, 227, 255, 0.3);
-  background: linear-gradient(170deg, rgba(9, 24, 36, 0.94), rgba(4, 10, 16, 0.97));
+  /* Фон непрозрачный: текст не должен смешиваться с карточкой,
+     которая осталась за окном */
+  background: linear-gradient(170deg, #0a1b28, #050d15 62%, #040a11);
   box-shadow:
     0 40px 90px -40px #000,
     0 0 0 1px rgba(255, 255, 255, 0.04) inset,
@@ -735,15 +745,15 @@ body.quest-open { overflow: hidden; }
   transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s ease;
 }
 
-.quest-layer.is-on .quest-window { transform: none; opacity: 1; }
+.bgs-quest.is-on .bgs-window { transform: none; opacity: 1; }
 
-.quest-window::-webkit-scrollbar { width: 8px; }
-.quest-window::-webkit-scrollbar-thumb {
+.bgs-window::-webkit-scrollbar { width: 8px; }
+.bgs-window::-webkit-scrollbar-thumb {
   background: rgba(125, 227, 255, 0.25);
   border-radius: 4px;
 }
 
-.quest-close {
+.bgs-close {
   position: absolute;
   top: 12px;
   right: 12px;
@@ -751,54 +761,27 @@ body.quest-open { overflow: hidden; }
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
   color: #8ba3b4;
   font-size: 13px;
   cursor: pointer;
   transition: color 0.2s, border-color 0.2s;
 }
 
-.quest-close:hover { color: #fff; border-color: rgba(125, 227, 255, 0.5); }
+.bgs-close:hover { color: #fff; border-color: rgba(125, 227, 255, 0.5); }
 
 /* ---------- Приветствие ---------- */
-.qw-greet {
+.bgs-greet {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   padding-top: 4px;
-  overflow: hidden;
 }
 
-.qw-snow {
-  position: absolute;
-  inset: -12px 0 auto;
-  height: 180px;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.qw-snow i {
-  position: absolute;
-  top: -16px;
-  color: #dff3ff;
-  opacity: 0;
-  animation-name: qwFall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  text-shadow: 0 0 10px rgba(125, 227, 255, 0.85);
-}
-
-@keyframes qwFall {
-  0% { opacity: 0; transform: translate3d(0, -16px, 0) rotate(0deg); }
-  12% { opacity: 0.8; }
-  88% { opacity: 0.35; }
-  100% { opacity: 0; transform: translate3d(18px, 200px, 0) rotate(280deg); }
-}
-
-.qw-kicker {
+.bgs-kicker {
   margin: 0;
   font-size: 8.5px;
   font-weight: 700;
@@ -807,7 +790,7 @@ body.quest-open { overflow: hidden; }
   color: var(--bg-ice);
 }
 
-.qw-title {
+.bgs-title {
   margin: 8px 0 0;
   font-size: clamp(28px, 8vw, 36px);
   line-height: 1.05;
@@ -817,7 +800,7 @@ body.quest-open { overflow: hidden; }
   text-shadow: 0 0 34px rgba(125, 227, 255, 0.4);
 }
 
-.qw-lead {
+.bgs-lead {
   max-width: 32ch;
   margin: 14px 0 0;
   font-size: 13px;
@@ -825,7 +808,7 @@ body.quest-open { overflow: hidden; }
   color: #cfe3ef;
 }
 
-.qw-text {
+.bgs-text {
   max-width: 38ch;
   margin: 10px 0 0;
   font-size: 12.5px;
@@ -834,7 +817,7 @@ body.quest-open { overflow: hidden; }
   text-align: left;
 }
 
-.qw-plate {
+.bgs-plate {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -847,7 +830,7 @@ body.quest-open { overflow: hidden; }
   text-align: left;
 }
 
-.qw-ava {
+.bgs-ava {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
@@ -860,19 +843,19 @@ body.quest-open { overflow: hidden; }
   color: #e3f4ff;
 }
 
-.qw-plate-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bgs-plate-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 
-.qw-plate-kicker {
+.bgs-plate-kicker {
   font-size: 8px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #d4b475;
 }
 
-.qw-plate-name { font-size: 14px; font-weight: 700; }
-.qw-plate-title { font-size: 10.5px; color: #8ba3b4; }
+.bgs-plate-name { font-size: 14px; font-weight: 700; }
+.bgs-plate-title { font-size: 10.5px; color: #8ba3b4; }
 
-.qw-stats {
+.bgs-stats {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -884,9 +867,9 @@ body.quest-open { overflow: hidden; }
   color: #6d8496;
 }
 
-.qw-stats b { margin-right: 4px; font-size: 12px; color: var(--bg-ice); }
+.bgs-stats b { margin-right: 4px; font-size: 12px; color: var(--bg-ice); }
 
-.qw-route {
+.bgs-route {
   list-style: none;
   width: 100%;
   margin: 14px 0 0;
@@ -897,7 +880,7 @@ body.quest-open { overflow: hidden; }
   text-align: left;
 }
 
-.qw-stage {
+.bgs-stage {
   display: grid;
   grid-template-columns: 26px 1fr auto;
   align-items: center;
@@ -909,13 +892,13 @@ body.quest-open { overflow: hidden; }
   opacity: 0.62;
 }
 
-.qw-stage.is-now {
+.bgs-stage.is-now {
   opacity: 1;
   border-color: rgba(125, 227, 255, 0.45);
   background: linear-gradient(120deg, rgba(125, 227, 255, 0.12), rgba(4, 10, 16, 0.6));
 }
 
-.qw-stage-num {
+.bgs-stage-num {
   display: grid;
   place-items: center;
   width: 24px;
@@ -927,17 +910,17 @@ body.quest-open { overflow: hidden; }
   color: #8ea6b7;
 }
 
-.qw-stage.is-now .qw-stage-num {
+.bgs-stage.is-now .bgs-stage-num {
   border-color: var(--bg-ice);
   background: rgba(125, 227, 255, 0.16);
   color: #eaf9ff;
 }
 
-.qw-stage-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.qw-stage-body b { font-size: 12.5px; font-weight: 700; }
-.qw-stage-body i { font-size: 9.5px; font-style: normal; color: #74899a; }
+.bgs-stage-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.bgs-stage-body b { font-size: 12.5px; font-weight: 700; }
+.bgs-stage-body i { font-size: 9.5px; font-style: normal; color: #74899a; }
 
-.qw-stage-state {
+.bgs-stage-state {
   font-size: 7.5px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -945,10 +928,10 @@ body.quest-open { overflow: hidden; }
   color: #5d7385;
 }
 
-.qw-stage.is-now .qw-stage-state { color: var(--bg-ice); }
+.bgs-stage.is-now .bgs-stage-state { color: var(--bg-ice); }
 
 /* ---------- Кнопки окна ---------- */
-.qw-actions {
+.bgs-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -956,7 +939,7 @@ body.quest-open { overflow: hidden; }
   margin-top: 16px;
 }
 
-.btn {
+.bgs-btn {
   flex: 1 1 140px;
   padding: 14px 18px;
   border-radius: 12px;
@@ -969,25 +952,25 @@ body.quest-open { overflow: hidden; }
   transition: filter 0.2s, transform 0.15s, background 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.btn:active { transform: translateY(1px); }
+.bgs-btn:active { transform: translateY(1px); }
 
-.btn.primary {
+.bgs-btn.is-primary {
   background: linear-gradient(120deg, #d7f4ff, #7de3ff 55%, #3aa7c8);
   color: #04141c;
   box-shadow: 0 18px 40px -24px rgba(125, 227, 255, 0.95);
 }
 
-.btn.primary:hover { filter: brightness(1.07); }
+.bgs-btn.is-primary:hover { filter: brightness(1.07); }
 
-.btn.ghost {
+.bgs-btn.is-ghost {
   background: rgba(255, 255, 255, 0.04);
   border-color: rgba(255, 255, 255, 0.08);
   color: #b7cbd8;
 }
 
-.btn.ghost:hover { border-color: rgba(125, 227, 255, 0.4); color: #eaf9ff; }
+.bgs-btn.is-ghost:hover { border-color: rgba(125, 227, 255, 0.4); color: #eaf9ff; }
 
-.qw-fine {
+.bgs-fine {
   margin: 14px 0 0;
   font-size: 9px;
   letter-spacing: 0.06em;
@@ -996,7 +979,7 @@ body.quest-open { overflow: hidden; }
 }
 
 /* ---------- Брифинг этапа ---------- */
-.qw-brief {
+.bgs-brief {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1004,9 +987,9 @@ body.quest-open { overflow: hidden; }
   padding-top: 4px;
 }
 
-.qw-route-bar { display: flex; gap: 6px; margin-bottom: 14px; }
+.bgs-route-bar { display: flex; gap: 6px; margin-bottom: 14px; }
 
-.qw-pill {
+.bgs-pill {
   display: grid;
   place-items: center;
   width: 24px;
@@ -1018,15 +1001,15 @@ body.quest-open { overflow: hidden; }
   color: #7f95a6;
 }
 
-.qw-pill.is-now {
+.bgs-pill.is-now {
   border-color: var(--bg-ice);
   background: rgba(125, 227, 255, 0.16);
   color: #eaf9ff;
 }
 
-.qw-pill.is-done { border-color: rgba(126, 224, 176, 0.5); color: #8ef0c0; }
+.bgs-pill.is-done { border-color: rgba(126, 224, 176, 0.5); color: #8ef0c0; }
 
-.qw-brief-title {
+.bgs-brief-title {
   margin: 6px 0 0;
   font-size: clamp(24px, 7vw, 30px);
   font-weight: 700;
@@ -1034,7 +1017,7 @@ body.quest-open { overflow: hidden; }
   color: #f4fbff;
 }
 
-.qw-list {
+.bgs-list {
   list-style: none;
   width: 100%;
   margin: 14px 0 0;
@@ -1044,7 +1027,7 @@ body.quest-open { overflow: hidden; }
   text-align: left;
 }
 
-.qw-list li {
+.bgs-list li {
   position: relative;
   padding: 9px 12px 9px 26px;
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1055,7 +1038,7 @@ body.quest-open { overflow: hidden; }
   color: #b6cbd8;
 }
 
-.qw-list li::before {
+.bgs-list li::before {
   content: "❄";
   position: absolute;
   left: 10px;
@@ -1066,17 +1049,15 @@ body.quest-open { overflow: hidden; }
 
 /* ---------- Мобильные ---------- */
 @media (max-width: 460px) {
-  .quest-layer { padding: 10px; }
-  .quest-window { padding: 18px 14px 16px; border-radius: 16px; }
-  .qw-lead { font-size: 12.5px; }
-  .qw-title { font-size: 27px; }
+  .bgs-quest { padding: 10px; }
+  .bgs-window { padding: 18px 14px 16px; border-radius: 16px; }
+  .bgs-lead { font-size: 12.5px; }
+  .bgs-title { font-size: 27px; }
 }
 
 /* ---------- Меньше движения ---------- */
 @media (prefers-reduced-motion: reduce) {
-  .qw-snow i { animation: none; }
-  .qw-snow { display: none; }
-  .blizzard-flash.is-flash { animation: none; }
-  .blizzard.is-burst { animation: none; }
-  .quest-window { transition: opacity 0.2s ease; transform: none; }
+  .bgs-flash.is-flash { animation: none; }
+  .bgs-blizzard.is-burst { animation: none; }
+  .bgs-window { transition: opacity 0.2s ease; transform: none; }
 }

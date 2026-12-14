@@ -430,11 +430,12 @@
         var windSpeed = (300 + 520 * st.gust + 220 * wobble) * I;
         var fallSpeed = (150 + 280 * st.gust) * I;
 
-        /* 1. Ледяная дымка */
+        /* 1. Ледяная дымка. Метель идёт ПОВЕРХ окна, поэтому
+           дымка приглушена: она атмосферная, но не забеливает текст. */
         var haze = ctx.createLinearGradient(0, 0, st.w * 0.35, st.h);
-        haze.addColorStop(0, 'rgba(196, 232, 255, ' + (0.14 * I).toFixed(3) + ')');
-        haze.addColorStop(0.45, 'rgba(160, 208, 240, ' + (0.07 * I).toFixed(3) + ')');
-        haze.addColorStop(1, 'rgba(232, 246, 255, ' + (0.16 * I).toFixed(3) + ')');
+        haze.addColorStop(0, 'rgba(196, 232, 255, ' + (0.10 * I).toFixed(3) + ')');
+        haze.addColorStop(0.45, 'rgba(160, 208, 240, ' + (0.045 * I).toFixed(3) + ')');
+        haze.addColorStop(1, 'rgba(232, 246, 255, ' + (0.11 * I).toFixed(3) + ')');
         ctx.fillStyle = haze;
         ctx.fillRect(0, 0, st.w, st.h);
 
@@ -541,13 +542,14 @@
         ctx.globalCompositeOperation = 'source-over';
 
         /* 7. Нанос снизу */
+        /* Нанос — только у самой кромки, чтобы не гасить кнопки окна */
         var drift = Math.min(1, st.life / 2.2) * I;
-        var bank = ctx.createLinearGradient(0, st.h * 0.62, 0, st.h);
+        var bank = ctx.createLinearGradient(0, st.h * 0.78, 0, st.h);
         bank.addColorStop(0, 'rgba(226, 244, 255, 0)');
-        bank.addColorStop(0.65, 'rgba(226, 244, 255, ' + (0.10 * drift).toFixed(3) + ')');
-        bank.addColorStop(1, 'rgba(236, 249, 255, ' + (0.34 * drift).toFixed(3) + ')');
+        bank.addColorStop(0.65, 'rgba(226, 244, 255, ' + (0.08 * drift).toFixed(3) + ')');
+        bank.addColorStop(1, 'rgba(236, 249, 255, ' + (0.26 * drift).toFixed(3) + ')');
         ctx.fillStyle = bank;
-        ctx.fillRect(0, st.h * 0.62, st.w, st.h * 0.38);
+        ctx.fillRect(0, st.h * 0.78, st.w, st.h * 0.22);
 
         /* 8. Ударная волна */
         if (st.wave > 0.01) {
@@ -636,35 +638,37 @@
   function ensureDOM() {
     if (dom) return dom;
 
+    /* Все классы и id — с префиксом bgs-: общие .btn, .quest-*
+       и .blizzard в проекте уже заняты другими модулями. */
     var layer = document.createElement('div');
-    layer.className = 'blizzard';
-    layer.id = 'bg-blizzard';
+    layer.className = 'bgs-blizzard';
+    layer.id = 'bgs-blizzard';
     layer.setAttribute('aria-hidden', 'true');
     layer.innerHTML =
-      '<canvas id="bg-blizzard-canvas"></canvas>' +
-      '<div class="blizzard-frost"></div>' +
-      '<div class="blizzard-flash" id="bg-flash"></div>';
+      '<canvas id="bgs-blizzard-canvas"></canvas>' +
+      '<div class="bgs-blizzard-frost"></div>' +
+      '<div class="bgs-flash" id="bgs-flash"></div>';
 
     var quest = document.createElement('div');
-    quest.className = 'quest-layer';
-    quest.id = 'bg-quest';
+    quest.className = 'bgs-quest';
+    quest.id = 'bgs-quest';
     quest.setAttribute('aria-hidden', 'true');
     quest.innerHTML =
-      '<div class="quest-window" role="dialog" aria-modal="true" aria-label="Байкальский гамбит">' +
-        '<button class="quest-close" type="button" id="bg-close" aria-label="Закрыть">✕</button>' +
-        '<div id="bg-content"></div>' +
+      '<div class="bgs-window" role="dialog" aria-modal="true" aria-label="Байкальский гамбит">' +
+        '<button class="bgs-close" type="button" id="bgs-close" aria-label="Закрыть">✕</button>' +
+        '<div id="bgs-content"></div>' +
       '</div>';
 
-    document.body.appendChild(layer);
     document.body.appendChild(quest);
+    document.body.appendChild(layer);
 
     dom = {
       layer: layer,
-      canvas: layer.querySelector('#bg-blizzard-canvas'),
-      flash: layer.querySelector('#bg-flash'),
+      canvas: layer.querySelector('#bgs-blizzard-canvas'),
+      flash: layer.querySelector('#bgs-flash'),
       quest: quest,
-      content: quest.querySelector('#bg-content'),
-      closeBtn: quest.querySelector('#bg-close'),
+      content: quest.querySelector('#bgs-content'),
+      closeBtn: quest.querySelector('#bgs-close'),
       burstTimer: 0
     };
 
@@ -709,58 +713,44 @@
   /* ==========================================================
      ЭКРАНЫ
      ========================================================== */
-  function snowMarkup(count) {
-    var glyphs = ['❄', '❅', '❆'];
-    var out = '';
-    for (var i = 0; i < count; i++) {
-      out += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;' +
-        'animation-delay:' + (Math.random() * 7).toFixed(2) + 's;' +
-        'animation-duration:' + (6 + Math.random() * 6).toFixed(2) + 's;' +
-        'font-size:' + (7 + Math.round(Math.random() * 9)) + 'px">' +
-        glyphs[i % glyphs.length] + '</i>';
-    }
-    return out;
-  }
-
   function renderWelcome() {
     var hero = state.hero;
 
     dom.content.innerHTML =
-      '<div class="qw-greet">' +
-        '<div class="qw-snow" aria-hidden="true">' + snowMarkup(12) + '</div>' +
-        '<p class="qw-kicker">21–22 ноября · благотворительный турнир</p>' +
-        '<h2 class="qw-title">Байкальский<br>гамбит</h2>' +
-        '<p class="qw-lead">Гамбит — это когда отдают фигуру, чтобы получить большее. ' +
+      '<div class="bgs-greet">' +
+        '<p class="bgs-kicker">21–22 ноября · благотворительный турнир</p>' +
+        '<h2 class="bgs-title">Байкальский<br>гамбит</h2>' +
+        '<p class="bgs-lead">Гамбит — это когда отдают фигуру, чтобы получить большее. ' +
           'Здесь ты будешь отдавать снова и снова — и каждый раз выигрывать.</p>' +
         (hero
-          ? '<div class="qw-plate">' +
-              '<span class="qw-ava" aria-hidden="true">' + esc(hero.glyph || '♚') + '</span>' +
-              '<span class="qw-plate-body">' +
-                '<span class="qw-plate-kicker">твоя карточка</span>' +
-                '<span class="qw-plate-name">' + esc(hero.name || 'Чемпион') + '</span>' +
-                '<span class="qw-plate-title">' + esc(hero.title || '') + '</span>' +
+          ? '<div class="bgs-plate">' +
+              '<span class="bgs-ava" aria-hidden="true">' + esc(hero.glyph || '♚') + '</span>' +
+              '<span class="bgs-plate-body">' +
+                '<span class="bgs-plate-kicker">твоя карточка</span>' +
+                '<span class="bgs-plate-name">' + esc(hero.name || 'Чемпион') + '</span>' +
+                '<span class="bgs-plate-title">' + esc(hero.title || '') + '</span>' +
               '</span>' +
             '</div>'
           : '') +
-        '<div class="qw-stats">' +
+        '<div class="bgs-stats">' +
           '<span><b>' + STAGES.length + '</b> этапов</span>' +
           '<span><b>' + CONFIG.maxLives + '</b> жизней</span>' +
           '<span><b>1</b> двойник</span>' +
         '</div>' +
-        '<ol class="qw-route">' +
+        '<ol class="bgs-route">' +
           STAGES.map(function (s, i) {
-            return '<li class="qw-stage' + (i === 0 ? ' is-now' : '') + '">' +
-              '<span class="qw-stage-num">' + s.num + '</span>' +
-              '<span class="qw-stage-body"><b>' + esc(s.title) + '</b><i>' + esc(s.tag) + '</i></span>' +
-              '<span class="qw-stage-state">' + (i === 0 ? 'сейчас' : 'впереди') + '</span>' +
+            return '<li class="bgs-stage' + (i === 0 ? ' is-now' : '') + '">' +
+              '<span class="bgs-stage-num">' + s.num + '</span>' +
+              '<span class="bgs-stage-body"><b>' + esc(s.title) + '</b><i>' + esc(s.tag) + '</i></span>' +
+              '<span class="bgs-stage-state">' + (i === 0 ? 'сейчас' : 'впереди') + '</span>' +
             '</li>';
           }).join('') +
         '</ol>' +
-        '<div class="qw-actions">' +
-          '<button class="btn primary" type="button" data-act="start">Начать путь</button>' +
-          '<button class="btn ghost" type="button" data-act="later">Позже</button>' +
+        '<div class="bgs-actions">' +
+          '<button class="bgs-btn is-primary" type="button" data-act="start">Начать путь</button>' +
+          '<button class="bgs-btn is-ghost" type="button" data-act="later">Позже</button>' +
         '</div>' +
-        '<p class="qw-fine">Демо-данные · прогресс не сохраняется</p>' +
+        '<p class="bgs-fine">Демо-данные · прогресс не сохраняется</p>' +
       '</div>';
 
     focusFirst();
@@ -770,25 +760,25 @@
     var s = STAGES[index] || STAGES[0];
 
     dom.content.innerHTML =
-      '<div class="qw-brief">' +
-        '<div class="qw-route-bar" aria-hidden="true">' +
+      '<div class="bgs-brief">' +
+        '<div class="bgs-route-bar" aria-hidden="true">' +
           STAGES.map(function (it, i) {
             var cls = i < index ? ' is-done' : i === index ? ' is-now' : '';
-            return '<span class="qw-pill' + cls + '">' + it.num + '</span>';
+            return '<span class="bgs-pill' + cls + '">' + it.num + '</span>';
           }).join('') +
         '</div>' +
-        '<p class="qw-kicker">этап ' + s.num + ' · ' + esc(s.tag) + '</p>' +
-        '<h2 class="qw-brief-title">' + esc(s.title) + '</h2>' +
-        '<p class="qw-lead">' + esc(s.lead) + '</p>' +
-        '<p class="qw-text">' + esc(s.text) + '</p>' +
-        '<ul class="qw-list">' +
+        '<p class="bgs-kicker">этап ' + s.num + ' · ' + esc(s.tag) + '</p>' +
+        '<h2 class="bgs-brief-title">' + esc(s.title) + '</h2>' +
+        '<p class="bgs-lead">' + esc(s.lead) + '</p>' +
+        '<p class="bgs-text">' + esc(s.text) + '</p>' +
+        '<ul class="bgs-list">' +
           s.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') +
         '</ul>' +
-        '<div class="qw-actions">' +
-          '<button class="btn primary" type="button" data-act="later">Закрыть демо</button>' +
-          '<button class="btn ghost" type="button" data-act="back">Назад</button>' +
+        '<div class="bgs-actions">' +
+          '<button class="bgs-btn is-primary" type="button" data-act="later">Закрыть демо</button>' +
+          '<button class="bgs-btn is-ghost" type="button" data-act="back">Назад</button>' +
         '</div>' +
-        '<p class="qw-fine">Здесь стартует BoardKit.create(host, fen, { solution, onResult }) ' +
+        '<p class="bgs-fine">Здесь стартует BoardKit.create(host, fen, { solution, onResult }) ' +
           'с таймером, жизнями и звуком.</p>' +
       '</div>';
 
@@ -796,7 +786,7 @@
   }
 
   function focusFirst() {
-    var first = dom.content.querySelector('.btn');
+    var first = dom.content.querySelector('.bgs-btn');
     if (first) first.focus({ preventScroll: true });
   }
 
@@ -818,7 +808,7 @@
     burst(1);
     after(260, flashScreen);
 
-    document.body.classList.add('quest-open');
+    document.body.classList.add('bgs-quest-open');
     dom.quest.classList.add('is-on');
     dom.quest.setAttribute('aria-hidden', 'false');
     dom.layer.classList.add('is-on');
@@ -844,7 +834,7 @@
 
     dom.quest.classList.remove('is-on');
     dom.quest.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('quest-open');
+    document.body.classList.remove('bgs-quest-open');
 
     /* Прощальный шквал: снег уходит вместе со звуком */
     burst(0.55);
@@ -953,22 +943,25 @@
 })();
 
 /* ==========================================================
-   CSS, который нужен этому файлу (добавить в css/baikal.css):
+   CSS, который нужен этому файлу — блок в конце css/baikal.css.
 
-   .blizzard            — fixed inset 0, z-index 60, pointer-events none
-   .blizzard.is-on      — opacity 1
-   .blizzard.is-burst   — анимация тряски кадра (translate ±9px, scale 1.05)
-   .blizzard canvas     — absolute inset 0, width/height 100%
-   .blizzard-frost      — свечение по краям, mix-blend-mode screen
-   .blizzard::after     — виньетка поверх, держит контраст текста
-   .blizzard-flash      — белая вспышка, .is-flash → анимация двойного удара
-   .quest-layer         — fixed inset 0, z-index 70, opacity 0 → .is-on
-   .quest-window        — карточка окна, скролл внутри
-   .quest-close         — кнопка закрытия
-   .qw-*                — экраны приветствия и брифинга
-   .btn / .btn.primary / .btn.ghost
+   Все классы с префиксом bgs-, чтобы не пересекаться с .bg-*
+   гамбита, .tmq-* «Машины времени» и .btn из style.css:
 
-   Готовый блок — в styles.css этого стенда, секции
-   «Метель» и «Слой квеста». Переносятся как есть, только
-   с префиксом .bg-, если нужна изоляция от time-machine.
+     .bgs-blizzard        — fixed inset 0, z-index 9996, pointer-events none
+     .bgs-blizzard.is-on  — opacity 1
+     .bgs-blizzard.is-burst — тряска кадра (translate ±9px, scale 1.05)
+     .bgs-blizzard canvas — absolute inset 0, width/height 100%
+     .bgs-blizzard-frost  — свечение по краям, mix-blend-mode screen
+     .bgs-flash           — вспышка, .is-flash → анимация двойного удара
+     .bgs-quest           — fixed inset 0, z-index 9990, opacity 0 → .is-on
+     .bgs-quest::before   — затемнение под окном
+     .bgs-window          — карточка окна, скролл внутри
+     .bgs-close           — кнопка закрытия
+     .bgs-*               — экраны приветствия и брифинга
+     .bgs-btn / .is-primary / .is-ghost
+
+   Метель намеренно выше окна (9996 > 9990): снег идёт перед
+   диалогом. Раньше было наоборот, и на узком экране метель
+   целиком пряталась за окном.
    ========================================================== */
