@@ -1,30 +1,260 @@
 /* ==========================================================
-   БАЙКАЛЬСКИЙ ГАМБИТ — оформление
-   Кладётся в css/baikal.css.
+   БАЙКАЛЬСКИЙ ГАМБИТ — оформление (ледяной вариант)
+   Кладётся в css/baikal.css, подключается ПОСЛЕ css/time-machine.css.
 
-   Интерфейс квеста теперь использует те же классы, что и
-   «Машина времени» (.tmq-*): шапка с эпохой, полоска реплики,
-   жизни-деления, .tmq-chapter, .tmq-opt, .tmq-feedback, .tmq-cta.
-   Всё это уже описано в css/time-machine.css и css/board.css —
-   здесь дублировать нечего.
+   Интерфейс квеста — те же классы, что у «Машины времени»
+   (.tmq-*). Здесь они не переопределяются целиком, а только
+   перекрашиваются под метель — и только внутри #bg-overlay,
+   чтобы «Машина времени» осталась прежней.
 
-   В этом файле остаётся только то, чего у «Машины времени» нет:
-     • метель перехода (префикс bgs-);
-     • таймер этапов (bgs-timer);
-     • заглушка портрета, если у карточки нет аватара.
-
-   Порядок подключения в index.html:
-     css/time-machine.css  — интерфейс квеста и доски
-     css/baikal.css        — метель и таймер (этот файл)
+   Свои классы (префикс bg-/bgs-):
+     .bgs-blizzard — метель перехода
+     .bgs-timer    — таймер этапов
+     .bg-fire      — огонь этапа «Шторм»
+     .bg-ava-glyph — заглушка портрета
    ========================================================== */
 
 /* ==========================================================
-   МЕТЕЛЬ ПЕРЕХОДА
-   Слой (#bgs-blizzard) создаётся из js/baikal.js — разметки
-   в index.html для него нет. z-index 9996: метель идёт ПОВЕРХ
-   окна квеста (у .tmq-overlay — 1300), снег летит перед
-   диалогом, а не за ним. После «Начать приключение» слой
-   убирается: на этапах метели нет.
+   1. ЛЕДЯНАЯ ПЕРЕКРАСКА КВЕСТА
+   Всё под #bg-overlay: id принадлежит только гамбиту.
+   ========================================================== */
+#bg-overlay {
+  --tmq-cy: #7de3ff;
+  --tmq-cy-soft: rgba(125, 227, 255, 0.1);
+  --tmq-li: #8ef0c0;
+  --tmq-li-soft: rgba(142, 240, 192, 0.1);
+  --tmq-gold: #a9dff5;
+  --tmq-line: rgba(125, 227, 255, 0.2);
+  --tmq-line-soft: rgba(160, 220, 255, 0.12);
+  --tmq-sq-light: #c6dced;
+  --tmq-sq-dark: #2c4560;
+
+  background:
+    radial-gradient(70% 50% at 50% 0%, rgba(125, 227, 255, 0.1), transparent 65%),
+    radial-gradient(60% 45% at 50% 100%, rgba(160, 220, 255, 0.07), transparent 70%),
+    rgba(3, 7, 12, 0.985);
+}
+
+#bg-overlay .tmq-card {
+  border-color: rgba(125, 227, 255, 0.24);
+  background: linear-gradient(180deg, #081623 0%, #040a11 100%);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.85),
+    0 0 70px -34px rgba(125, 227, 255, 0.85),
+    inset 0 1px 0 rgba(200, 240, 255, 0.08);
+}
+
+#bg-overlay .tmq-head {
+  border-bottom-color: rgba(125, 227, 255, 0.14);
+  background: rgba(125, 227, 255, 0.05);
+}
+
+#bg-overlay .tmq-era { color: #bfeaff; }
+#bg-overlay .tmq-era-year { color: #eaf9ff; }
+#bg-overlay .tmq-head-sub { color: #9fc4d8; }
+
+/* Жизни — ледяные деления */
+#bg-overlay .tmq-life {
+  background: #7de3ff;
+  box-shadow: 0 0 8px rgba(125, 227, 255, 0.6);
+}
+#bg-overlay .tmq-life.is-off { background: rgba(255, 255, 255, 0.1); box-shadow: none; }
+#bg-overlay .tmq-lives-num { color: #9fc4d8; }
+
+/* Реплика — холодная строка вместо золотой */
+#bg-overlay .tmq-beat {
+  border-bottom-color: rgba(125, 227, 255, 0.14);
+  border-left-color: rgba(125, 227, 255, 0.55);
+  background: linear-gradient(90deg, rgba(125, 227, 255, 0.1), rgba(125, 227, 255, 0.01));
+  color: #cfeaf8;
+}
+
+#bg-overlay .tmq-close:hover {
+  color: #7de3ff;
+  border-color: rgba(125, 227, 255, 0.4);
+  background: rgba(125, 227, 255, 0.08);
+}
+
+/* Тело и подвал */
+#bg-overlay .tmq-body { scrollbar-color: rgba(125, 227, 255, 0.3) transparent; }
+#bg-overlay .tmq-body::-webkit-scrollbar-thumb { background: rgba(125, 227, 255, 0.3); }
+
+#bg-overlay .tmq-foot {
+  border-top-color: rgba(125, 227, 255, 0.12);
+  background: linear-gradient(180deg, rgba(8, 22, 35, 0.92), #040a11 55%);
+}
+
+/* Главная кнопка — ледяная, как «Начать приключение» на карточке */
+#bg-overlay .tmq-cta {
+  border-color: rgba(125, 227, 255, 0.6);
+  background: linear-gradient(120deg, #d7f4ff, #7de3ff 52%, #3aa7c8);
+  color: #04141c;
+  box-shadow: 0 18px 40px -26px rgba(125, 227, 255, 0.95);
+}
+#bg-overlay .tmq-cta:hover { filter: brightness(1.07); }
+
+#bg-overlay .tmq-btn {
+  border-color: rgba(125, 227, 255, 0.45);
+  background: rgba(125, 227, 255, 0.08);
+  color: #a9e6fb;
+}
+#bg-overlay .tmq-btn:hover:not(:disabled) {
+  background: rgba(125, 227, 255, 0.16);
+  border-color: #7de3ff;
+}
+
+#bg-overlay .tmq-link:hover { color: #7de3ff; border-bottom-color: rgba(125, 227, 255, 0.5); }
+
+/* Плашка чемпиона: графит + ледяной отблеск */
+#bg-overlay .tmq-plate {
+  border-color: rgba(125, 227, 255, 0.28);
+  border-left-color: rgba(125, 227, 255, 0.85);
+  background:
+    radial-gradient(110% 160% at 100% 0%, rgba(125, 227, 255, 0.12), transparent 62%),
+    linear-gradient(135deg, #0c1a26 0%, #08131d 55%, #050c14 100%);
+}
+#bg-overlay .tmq-plate-eyebrow { color: #9fd8ee; }
+#bg-overlay .tmq-plate-rule { background: linear-gradient(90deg, rgba(125, 227, 255, 0.9), rgba(125, 227, 255, 0)); }
+#bg-overlay .tmq-plate-title { color: #7f9db1; }
+
+#bg-overlay .tmq-stakes b { color: #7de3ff; }
+
+/* Заголовки */
+#bg-overlay .tmq-chapter-num { color: #7de3ff; }
+#bg-overlay .tmq-chapter-title { color: #9fc4d8; }
+#bg-overlay .tmq-badge { color: #7de3ff; }
+#bg-overlay .tmq-sub { color: #6f93a8; }
+#bg-overlay .tmq-kicker { color: #6f93a8; }
+#bg-overlay .tmq-sides { color: #6f93a8; }
+#bg-overlay .tmq-welcome-title { color: #f2fbff; text-shadow: 0 0 30px rgba(125, 227, 255, 0.3); }
+#bg-overlay .tmq-title { color: #eaf6ff; }
+
+/* Варианты ответа */
+#bg-overlay .tmq-opt {
+  border-color: rgba(160, 220, 255, 0.14);
+  background: rgba(125, 227, 255, 0.03);
+  color: #c3dced;
+}
+#bg-overlay .tmq-opt:hover:not(:disabled) {
+  border-color: rgba(125, 227, 255, 0.45);
+  background: rgba(125, 227, 255, 0.09);
+  color: #eaf8ff;
+}
+#bg-overlay .tmq-opt-mark { border-color: rgba(160, 220, 255, 0.25); color: #7f9db1; }
+
+/* Разбор */
+#bg-overlay .tmq-feedback.is-ok {
+  border-color: #8ef0c0;
+  background: rgba(142, 240, 192, 0.1);
+  color: #d5f6e6;
+}
+#bg-overlay .tmq-feedback.is-bad {
+  border-color: #e0655f;
+  background: rgba(224, 101, 95, 0.09);
+  color: #f4d6d4;
+}
+
+/* Брифинг */
+#bg-overlay .tmq-brief-row {
+  border-color: rgba(160, 220, 255, 0.12);
+  border-left-color: rgba(125, 227, 255, 0.6);
+  background:
+    linear-gradient(135deg, rgba(125, 227, 255, 0.07), rgba(125, 227, 255, 0.01)),
+    #061019;
+}
+#bg-overlay .tmq-brief-row:last-child {
+  border-left-color: rgba(169, 223, 245, 0.75);
+  background:
+    linear-gradient(135deg, rgba(169, 223, 245, 0.06), rgba(169, 223, 245, 0.01)),
+    #061019;
+}
+#bg-overlay .tmq-brief-key { color: #7de3ff; }
+#bg-overlay .tmq-brief-row:last-child .tmq-brief-key { color: #a9dff5; }
+#bg-overlay .tmq-brief-val { color: #bdd6e6; }
+
+/* Соперник и бой */
+#bg-overlay .tmq-opp-card {
+  border-color: rgba(125, 227, 255, 0.3);
+  background:
+    radial-gradient(120% 150% at 0% 0%, rgba(125, 227, 255, 0.14), transparent 60%),
+    linear-gradient(165deg, #0a1622 0%, #071019 55%, #04090f 100%);
+}
+#bg-overlay .tmq-opp-role { color: #8fd2ea; }
+#bg-overlay .tmq-opp-title { color: #7f9db1; }
+#bg-overlay .tmq-opp-quote {
+  border-left-color: rgba(125, 227, 255, 0.6);
+  background: linear-gradient(90deg, rgba(125, 227, 255, 0.09), rgba(125, 227, 255, 0.01));
+  color: #d4eef9;
+}
+#bg-overlay .tmq-opp-story { color: #b9d0de; }
+#bg-overlay .tmq-ava.is-opp { border-color: rgba(125, 227, 255, 0.5); background: #061019; }
+#bg-overlay .tmq-ava.is-plate { border-color: rgba(125, 227, 255, 0.55); background: #071019; }
+#bg-overlay .tmq-ava.is-keeper { border-color: rgba(125, 227, 255, 0.5); background: #050d16; }
+#bg-overlay .tmq-hpbar i.is-enemy { background: linear-gradient(90deg, #e0655f, #ff9f8f); }
+#bg-overlay .tmq-hpbar i.is-player { background: linear-gradient(90deg, #3aa7c8, #7de3ff); }
+
+/* Финал */
+#bg-overlay .tmq-boss-brief {
+  border-color: rgba(125, 227, 255, 0.3);
+  background:
+    radial-gradient(90% 70% at 50% 0%, rgba(125, 227, 255, 0.16), transparent 70%),
+    linear-gradient(170deg, #07131f 0%, #040c14 60%, #02070c 100%);
+}
+#bg-overlay .tmq-boss-brief-glow { background: radial-gradient(circle, rgba(125, 227, 255, 0.22), transparent 68%); }
+#bg-overlay .tmq-boss-brief-title { color: #f2fbff; }
+#bg-overlay .tmq-boss-brief-lead { color: #a9dcef; }
+#bg-overlay .tmq-boss-brief-text { color: #9db6c8; }
+#bg-overlay .tmq-boss-brief-quote {
+  border-left-color: rgba(125, 227, 255, 0.6);
+  background: rgba(125, 227, 255, 0.08);
+  color: #d4eef9;
+}
+
+/* Итоги, победа */
+#bg-overlay .tmq-concede {
+  border-left-color: rgba(125, 227, 255, 0.55);
+  background: linear-gradient(90deg, rgba(125, 227, 255, 0.08), rgba(125, 227, 255, 0.01));
+  color: #d2e7f3;
+}
+#bg-overlay .tmq-judge {
+  border-color: rgba(142, 240, 192, 0.24);
+  border-left-color: rgba(142, 240, 192, 0.65);
+  background: linear-gradient(90deg, rgba(142, 240, 192, 0.08), rgba(142, 240, 192, 0.01));
+}
+#bg-overlay .tmq-judge-label { color: #8ef0c0; }
+#bg-overlay .tmq-secret {
+  border-color: rgba(125, 227, 255, 0.3);
+  background:
+    radial-gradient(110% 140% at 0% 0%, rgba(125, 227, 255, 0.1), transparent 62%),
+    rgba(255, 255, 255, 0.02);
+}
+#bg-overlay .tmq-secret-label { color: #9fd8ee; }
+#bg-overlay .tmq-input { background: rgba(2, 8, 14, 0.85); }
+#bg-overlay .tmq-input:focus {
+  border-color: rgba(125, 227, 255, 0.55);
+  box-shadow: 0 0 0 3px rgba(125, 227, 255, 0.08);
+}
+#bg-overlay .tmq-triumph-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(125, 227, 255, 0.16) 0deg 6deg, transparent 6deg 18deg);
+}
+#bg-overlay .tmq-triumph-sparks i {
+  background: #bfeaff;
+  box-shadow: 0 0 10px rgba(125, 227, 255, 0.9);
+}
+#bg-overlay .tmq-triumph-crown {
+  color: #cdefff;
+  text-shadow: 0 0 30px rgba(125, 227, 255, 0.9), 0 0 70px rgba(125, 227, 255, 0.45);
+}
+#bg-overlay .tmq-triumph-title { color: #f2fbff; }
+#bg-overlay .tmq-triumph-seal { border-color: rgba(125, 227, 255, 0.3); background: rgba(125, 227, 255, 0.07); }
+#bg-overlay .tmq-triumph-name { color: #eaf8ff; }
+#bg-overlay .tmq-done-badge { border-color: rgba(142, 240, 192, 0.8); }
+
+/* ==========================================================
+   2. МЕТЕЛЬ ПЕРЕХОДА
+   Слой (#bgs-blizzard) создаётся из js/baikal.js. z-index 9996:
+   метель идёт ПОВЕРХ окна квеста (у .tmq-overlay — 1300).
+   После «Начать приключение» слой убирается.
    ========================================================== */
 .bgs-blizzard {
   position: fixed;
@@ -37,8 +267,6 @@
 }
 
 .bgs-blizzard.is-on { opacity: 1; }
-
-/* Тряска кадра: масштаб чуть больше единицы, чтобы не открылись края */
 .bgs-blizzard.is-burst { animation: bgsShake 0.66s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
 
 @keyframes bgsShake {
@@ -58,7 +286,6 @@
   display: block;
 }
 
-/* Ледяное свечение по краям кадра — «мы внутри бури» */
 .bgs-blizzard-frost {
   position: absolute;
   inset: 0;
@@ -81,7 +308,6 @@
 
 .bgs-flash.is-flash { animation: bgsFlash 0.95s cubic-bezier(0.16, 0.84, 0.32, 1); }
 
-/* Двойной удар света: вспышка, полутон, второй импульс, распад */
 @keyframes bgsFlash {
   0% { opacity: 0; }
   6% { opacity: 0.92; }
@@ -91,9 +317,7 @@
 }
 
 /* ==========================================================
-   ТАЙМЕР ЭТАПОВ
-   В «Машине времени» часов нет, поэтому он описан здесь.
-   Оформлен в тех же цветах: циан, золото, красный на исходе.
+   3. ТАЙМЕР ЭТАПОВ
    ========================================================== */
 .bgs-timer {
   display: flex;
@@ -106,7 +330,7 @@
   font-weight: 700;
   letter-spacing: 1.8px;
   text-transform: uppercase;
-  color: var(--tmq-text-3, #677d8e);
+  color: #6f93a8;
 }
 
 .bgs-timer-track {
@@ -122,7 +346,7 @@
   height: 100%;
   width: 100%;
   border-radius: 4px;
-  background: var(--tmq-cy, #35d6f0);
+  background: #35d6f0;
   transition: width 0.1s linear, background-color 0.3s ease;
 }
 
@@ -136,9 +360,106 @@
 }
 
 /* ==========================================================
-   ЗАГЛУШКА ПОРТРЕТА
-   Если у карточки чемпиона нет аватара, вместо img показываем
-   глиф — чтобы .tmq-ava не осталась пустой рамкой.
+   4. ОГОНЬ ЭТАПА «ШТОРМ»
+   Пламя сжимается вместе с запасом: --heat от 0 до 1
+   выставляет paintFire() в baikal.js.
+   ========================================================== */
+.bg-fire {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 170, 80, 0.26);
+  border-left: 2px solid rgba(255, 170, 80, 0.72);
+  border-radius: 2px 10px 10px 2px;
+  background: linear-gradient(90deg, rgba(255, 150, 60, 0.1), rgba(255, 150, 60, 0.01));
+}
+
+.bg-fire-flame {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%;
+  background: radial-gradient(circle at 50% 74%,
+    #fff6d8 0%, #ffcb55 28%, #ff8c2b 58%,
+    rgba(255, 92, 20, 0.18) 78%, transparent 84%);
+  box-shadow: 0 0 24px rgba(255, 150, 60, 0.6);
+  transform: scale(calc(0.35 + var(--heat, 1) * 0.65));
+  transform-origin: 50% 100%;
+  transition: transform 0.25s ease, box-shadow 0.3s ease;
+  animation: bgFlicker 1.5s ease-in-out infinite;
+}
+
+/* светлое ядро пламени */
+.bg-fire-flame::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  width: 52%;
+  height: 42%;
+  margin-left: -26%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 225, 0.95), transparent 70%);
+}
+
+.bg-fire-flame.is-low {
+  animation-duration: 0.7s;
+  box-shadow: 0 0 12px rgba(255, 110, 50, 0.45);
+  filter: saturate(0.85) brightness(0.9);
+}
+
+@keyframes bgFlicker {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+}
+
+.bg-fire-body {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.bg-fire-label {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+  color: #6f93a8;
+}
+
+.bg-fire-track {
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.bg-fire-track i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 4px;
+  background: #ffb347;
+  transition: width 0.12s linear, background-color 0.3s ease;
+}
+
+.bg-fire-sec {
+  min-width: 26px;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffe2b0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================
+   5. ЗАГЛУШКА ПОРТРЕТА
+   Если у карточки нет аватара, вместо img показываем глиф.
    ========================================================== */
 .bg-ava-glyph {
   display: grid;
@@ -151,9 +472,14 @@
 }
 
 /* ==========================================================
-   МЕНЬШЕ ДВИЖЕНИЯ
+   6. МЕНЬШЕ ДВИЖЕНИЯ
    ========================================================== */
 @media (prefers-reduced-motion: reduce) {
   .bgs-flash.is-flash { animation: none; }
   .bgs-blizzard.is-burst { animation: none; }
+  .bg-fire-flame { animation: none; }
+  #bg-overlay .tmq-triumph-rays,
+  #bg-overlay .tmq-triumph-sparks i,
+  #bg-overlay .tmq-triumph-crown,
+  #bg-overlay .tmq-boss-brief-glow { animation: none; }
 }

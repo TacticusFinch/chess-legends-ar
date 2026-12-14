@@ -1,18 +1,20 @@
 /* ==========================================================
    БАЙКАЛЬСКИЙ ГАМБИТ — квест в одном файле.
-   Интерфейс — тот же, что у «Машины времени»: шапка с эпохой,
-   полоска реплики, жизни-деления, .tmq-chapter, .tmq-opt,
-   .tmq-feedback, .tmq-cta. Свои стили здесь только для метели
-   и таймера (префикс bgs-).
+
+   Интерфейс — те же классы, что у «Машины времени»: .tmq-overlay,
+   .tmq-card, .tmq-head, .tmq-beat, .tmq-chapter, .tmq-opt,
+   .tmq-feedback, .tmq-cta, .tmq-lives. Свои стили — только для
+   метели, огня и таймера (префикс bg-).
 
    Доска и движок — BoardKit (js/board.js).
 
    Этапы:
-     I.   Шторм     — серия жертв на время
+     I.   Шторм     — жертвы, пока горит огонь
      II.  Развилка  — партия с нуля, «Вперёд» до вопросов
-     III. Товарищ   — штурм вдвоём, общий зачёт
-     IV.  Три дуэли — Таль, Фишер, Карлсен
-     V.   Двойник   — doppel-ganger, победить себя
+     III. Товарищ   — штурм вдвоём, в одиночку не пройти
+     IV.  Вызов     — дуэль с другим игроком, нужно 3 победы
+     V.   Три дуэли — Таль, Фишер, Карлсен
+     VI.  Двойник   — doppel-ganger, победить себя
 
    API: BaikalGambit.start(heroId) / .close()
    ========================================================== */
@@ -24,18 +26,28 @@
      ========================================================== */
   var CONFIG = {
     maxLives: 5,
-    rushSeconds: 25,
-    rushBonus: 3,
+
+    /* Огонь этапа «Шторм» */
+    fireMax: 100,
+    fireBurn: 4.2,      /* единиц в секунду — гаснет примерно за 24 с */
+    fireGain: 38,       /* верная жертва подбрасывает дров */
+    fireWrong: 16,      /* неверная — сбивает пламя */
+    fireRestart: 70,    /* сколько остаётся после потери жизни */
+
     coopSeconds: 30,
+    pvpSeconds: 20,
+    pvpWins: 3,
+
     duelSeconds: 25,
     duelHp: 36,
     duelHit: 12,
     bossHp: 60,
     bossHit: 12,
     bossSeconds: 20,
+
     judgeCode: '2027',
     winPhrase: 'байкальский гамбит',
-    storageKey: 'bg_v4_progress',
+    storageKey: 'bg_v5_progress',
     botUrl: 'https://lichess.org/@/doppel-ganger',
     eventCity: '19–20 декабря',
     eventYear: '2026'
@@ -65,11 +77,11 @@
      ========================================================== */
   var STAGES = [
     {
-      num: 'I', key: 'storm', title: 'Шторм', sub: 'Жертвы на время', glyph: '❄',
-      why: 'Гамбит — это когда отдают фигуру, чтобы получить большее. Пять позиций, в каждой нужно найти жертву и успеть: на ход двадцать пять секунд, верный ответ добавляет три секунды форы на следующую задачу.',
+      num: 'I', key: 'storm', title: 'Шторм', sub: 'Жертвы, пока горит огонь', glyph: '🔥',
+      why: 'Гамбит — это когда отдают фигуру, чтобы получить большее. Пять позиций, и над каждой горит огонь. Он медленно гаснет: каждая найденная жертва — подброшенные дрова. Погаснет — жизнь сгорит вместе с ним.',
       brief: [
-        ['Что будет', 'Пять позиций, в каждой нужно найти ход, который отдаёт материал — и приводит к победе.'],
-        ['Как играть', 'Нажмите фигуру — подсветятся её ходы. Затем нажмите поле. Верный ход добавляет время, неверный отнимает жизнь.']
+        ['Что будет', 'Пять позиций на жертву. Огонь тает сам, верный ход подбрасывает дров, неверный — отнимает жизнь и сбивает пламя.'],
+        ['Как играть', 'Нажмите фигуру — подсветятся её ходы, затем поле. Не тяните: огонь не ждёт.']
       ]
     },
     {
@@ -82,14 +94,22 @@
     },
     {
       num: 'III', key: 'coop', title: 'Товарищ', sub: 'Штурм вдвоём', glyph: '⚔',
-      why: 'Одному штурмовать холодно. Код-сид даёт вам с товарищем одинаковый набор задач: играете по очереди, жизни общие, результат — сумма решённых. Второе устройство с тем же кодом получит те же позиции.',
+      why: 'Одному штурмовать холодно, и в одиночку этот этап не пройти. Код комнаты делит шесть задач на две половины: твою и товарища. Каждое устройство решает свою половину и выдаёт печать — четыре цифры. В финале этапа нужна печать товарища, а не своя.',
       brief: [
-        ['Что будет', 'Шесть матов в один ход. Игрок 1 и Игрок 2 ходят по очереди, жизни общие.'],
-        ['Как играть', 'Введите код товарища, если он у него есть, — или начните со своим и назовите его товарищу.']
+        ['Что будет', 'Шесть матов в один ход делятся на две половины. Ты решаешь свою, товарищ — свою, на втором устройстве с тем же кодом комнаты.'],
+        ['Как играть', 'Введите общий код, выберите роль, решите свои три задачи и введите печать товарища. Без второго устройства этап не закрыть.']
       ]
     },
     {
-      num: 'IV', key: 'duels', title: 'Три дуэли', sub: 'Соперники эпохи', glyph: '♞',
+      num: 'IV', key: 'pvp', title: 'Вызов', sub: 'Дуэль с другим игроком', glyph: '⚡',
+      why: 'Соперник эпохи — это портрет. Живой соперник — совсем другое дело. Вызовите другого игрока: четыре задачи, двадцать секунд на ход, кто решит больше — тот и победил. Нужны три победы, и каждая — над новым именем.',
+      brief: [
+        ['Что будет', 'Три дуэли с живыми игроками. В каждой — четыре задачи на время, соперники играют на одном устройстве по очереди.'],
+        ['Как играть', 'Первый заход — за вами, второй — за соперником. Кто решит больше (при равенстве — быстрее), получает победу. Нужно собрать три победы.']
+      ]
+    },
+    {
+      num: 'V', key: 'duels', title: 'Три дуэли', sub: 'Соперники эпохи', glyph: '♞',
       why: 'Три соперника. Три эпохи. Ни одного проходного. Механика арены: тридцать шесть HP, атака, защита и коронный ход. Верное решение бьёт по сопернику, ошибка — по тебе.',
       brief: [
         ['Что будет', 'Поединки с Талем, Фишером и Карлсеном. У каждого свой характер и свои задачи.'],
@@ -97,7 +117,7 @@
       ]
     },
     {
-      num: 'V', key: 'boss', title: 'Двойник', sub: 'Финал', glyph: '♚',
+      num: 'VI', key: 'boss', title: 'Двойник', sub: 'Финал', glyph: '♚',
       why: 'В конце пути ты встретишь себя. doppel-ganger знает твои ходы, потому что это твоя копия. Шесть задач, двадцать секунд на каждую — и победа над собой.',
       brief: [
         ['Что будет', 'Шесть задач против цифровой копии: шестьдесят HP, двадцать секунд на ход.'],
@@ -227,7 +247,17 @@
   ];
 
   /* ==========================================================
-     ЭТАП IV — ТРИ ДУЭЛИ
+     ЭТАП IV — ВЫЗОВ: ДУЭЛЬ С ДРУГИМ ИГРОКОМ
+     ========================================================== */
+  var PVP_TASKS = [
+    { fen: '6k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1', from: 'b1', to: 'b8', why: 'Лb8× — ладья по открытой линии.' },
+    { fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4', from: 'f3', to: 'f7', why: 'Фxf7× — ферзь и слон на одной диагонали.' },
+    { fen: '7k/5Kpp/8/8/8/8/8/R7 w - - 0 1', from: 'a1', to: 'a8', why: 'Лa8× — король h8 заперт.' },
+    { fen: 'r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 5', from: 'f3', to: 'e5', why: 'Кxe5! — жертва ферзя, начало мата Легаля.' }
+  ];
+
+  /* ==========================================================
+     ЭТАП V — ТРИ ДУЭЛИ
      ========================================================== */
   var DUELS = [
     {
@@ -266,7 +296,7 @@
   ];
 
   /* ==========================================================
-     ЭТАП V — ДВОЙНИК
+     ЭТАП VI — ДВОЙНИК
      ========================================================== */
   var BOSS_TASKS = [
     { fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', from: 'a1', to: 'a8', why: 'Лa8× — ладья входит с края.' },
@@ -849,22 +879,38 @@
     timerId: 0,
     timerLeft: 0,
     timerTotal: 0,
-    bonus: 0,
+
+    fire: 0,
+    fireTick: 0,
     sacIdx: 0,
+
     forkFen: '',
     forkStep: 0,
     forkNote: null,
+
     coopCode: '',
+    coopRole: '',
     coopOrder: null,
     coopStep: 0,
     coopScore: [0, 0],
+
+    pvpName: '',
+    pvpWins: 0,
+    pvpTurn: 0,
+    pvpIdx: 0,
+    pvpScore: [0, 0],
+    pvpTime: [0, 0],
+    pvpStart: 0,
+
     duelIdx: 0,
     duelEnemyHp: 0,
     duelPlayerHp: 0,
     duelTaskIdx: 0,
+
     bossEnemyHp: 0,
     bossPlayerHp: 0,
     bossTaskIdx: 0,
+
     board: null
   };
 
@@ -914,8 +960,7 @@
   }
 
   /* ==========================================================
-     DOM — тот же каркас, что у «Машины времени»:
-     .tmq-overlay > .tmq-card > .tmq-head + .tmq-beat + .tmq-body + .tmq-foot
+     DOM — тот же каркас, что у «Машины времени»
      ========================================================== */
   function ensureDOM() {
     if (dom) return dom;
@@ -1107,7 +1152,7 @@
     return '<span class="tmq-ava ' + (cls || '') + '">' + inner + '</span>';
   }
 
-  /* Таймер и полосы HP — единственное, чего нет в «Машине времени» */
+  /* Таймер и полосы HP — то, чего нет в «Машине времени» */
   function timerMarkup(seconds) {
     return '<div class="bgs-timer">' +
       '<span class="bgs-timer-label">Время</span>' +
@@ -1208,10 +1253,10 @@
         '<div class="tmq-story">' +
           '<p class="is-lead">Гамбит — это когда отдают фигуру, чтобы получить большее.</p>' +
           '<p>Здесь ты будешь отдавать снова и снова: пешки, фигуры, ферзя. И каждый раз — чтобы выиграть.</p>' +
-          '<p>Пять этапов: Шторм, Развилка, Товарищ, три дуэли и Двойник. Победить себя труднее всего.</p>' +
+          '<p>Шесть этапов: Шторм, Развилка, Товарищ, Вызов, три дуэли и Двойник. Победить себя труднее всего.</p>' +
         '</div>' +
         '<div class="tmq-stakes">' +
-          '<span><b>5</b> этапов</span>' +
+          '<span><b>' + STAGES.length + '</b> этапов</span>' +
           '<span><b>' + CONFIG.maxLives + '</b> жизней</span>' +
           '<span><b>1</b> двойник</span>' +
         '</div>' +
@@ -1247,14 +1292,13 @@
       '</div>';
     }).join('');
 
-    var coop = s.key === 'coop'
-      ? '<div class="tmq-step">' +
-          '<div class="tmq-step-title">Код товарища</div>' +
-          '<input class="tmq-input" type="text" id="bg-coop-code" placeholder="4 цифры" ' +
-            'inputmode="numeric" maxlength="4" autocomplete="off">' +
-          '<div class="tmq-err" style="color: var(--tmq-text-3)">Оставьте пустым — код создастся сам, назовите его товарищу.</div>' +
-        '</div>'
-      : '';
+    var note = '';
+    if (s.key === 'coop') {
+      note = '<div class="tmq-step">' +
+        '<div class="tmq-step-title">Внимание</div>' +
+        '<div class="tmq-sides">Этап проходится только вдвоём: понадобится второе устройство с тем же кодом комнаты.</div>' +
+      '</div>';
+    }
 
     setBody(
       '<div class="tmq-title">' + esc(s.title) + '</div>' +
@@ -1263,7 +1307,7 @@
         '<p class="is-lead">' + esc(s.why) + '</p>' +
       '</div>' +
       '<div class="tmq-brief">' + rows + '</div>' +
-      coop
+      note
     );
 
     setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="enter">Начать этап</button>');
@@ -1273,14 +1317,16 @@
     'Этап «Шторм» пройден',
     'Этап «Развилка» пройдена',
     'Этап «Товарищ» пройден',
+    'Три победы в вызовах',
     'Три дуэли позади',
     'Двойник повержен'
   ];
 
   var DONE_TEXTS = [
-    'Пять жертв — и ни одной лишней. Ты понял главное: фигуру отдают, чтобы получить позицию.',
+    'Огонь не погас, и пять жертв — ни одной лишней. Ты понял главное: фигуру отдают, чтобы получить позицию.',
     'Ты прошёл партию чемпиона ход за ходом. Теперь ты видел её изнутри.',
-    'Общий штурм выдержан. Товарищ на втором устройстве с тем же кодом получил тот же набор задач.',
+    'Общий штурм выдержан: твоя половина и половина товарища сошлись по печатям.',
+    'Три живых соперника, три победы. За доской они были так же осторожны, как и ты.',
     'Три соперника позади. Впереди — тот, кто знает тебя лучше всех.',
     'Ты победил себя. Осталось назвать слово судьи.'
   ];
@@ -1292,7 +1338,7 @@
     setBody(
       '<div class="tmq-done">' +
         '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
-        '<div class="tmq-kicker">Этап ' + STAGES[i].num + ' из V</div>' +
+        '<div class="tmq-kicker">Этап ' + STAGES[i].num + ' из VI</div>' +
         '<h2 class="tmq-title">' + esc(DONE_TITLES[i] || 'Этап пройден') + '</h2>' +
         '<p class="tmq-done-text">' + esc(DONE_TEXTS[i] || '') + '</p>' +
       '</div>'
@@ -1303,22 +1349,89 @@
   }
 
   /* ==========================================================
-     ЭТАП I — ШТОРМ
+     ЭТАП I — ШТОРМ: ОГОНЬ
      ========================================================== */
+  function stopFire() {
+    if (state.fireTick) {
+      clearInterval(state.fireTick);
+      state.fireTick = 0;
+    }
+  }
+
+  function fireMarkup() {
+    return '<div class="bg-fire">' +
+      '<div class="bg-fire-flame" id="bg-flame" aria-hidden="true"></div>' +
+      '<div class="bg-fire-body">' +
+        '<span class="bg-fire-label">Огонь</span>' +
+        '<span class="bg-fire-track"><i id="bg-fire-fill"></i></span>' +
+        '<span class="bg-fire-sec" id="bg-fire-sec">100</span>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function paintFire() {
+    if (!dom) return;
+    var fill = dom.body.querySelector('#bg-fire-fill');
+    var sec = dom.body.querySelector('#bg-fire-sec');
+    var flame = dom.body.querySelector('#bg-flame');
+    var v = Math.max(0, Math.min(100, state.fire));
+
+    if (fill) {
+      fill.style.width = v.toFixed(1) + '%';
+      fill.style.background = v < 30 ? '#e0655f' : (v < 60 ? '#d4b475' : '#ffb347');
+    }
+    if (sec) sec.textContent = String(Math.round(v));
+    if (flame) {
+      flame.style.setProperty('--heat', (v / 100).toFixed(2));
+      flame.classList.toggle('is-low', v < 30);
+    }
+  }
+
+  function startFire() {
+    stopFire();
+    paintFire();
+
+    var last = Date.now();
+
+    state.fireTick = setInterval(function () {
+      if (!isOpen() || !dom.body.querySelector('#bg-fire-fill')) { stopFire(); return; }
+
+      var now = Date.now();
+      var dt = Math.min(0.4, (now - last) / 1000);
+      last = now;
+
+      state.fire -= CONFIG.fireBurn * dt;
+
+      if (state.fire <= 0) {
+        state.fire = 0;
+        paintFire();
+        stopFire();
+        say('Огонь погас. Шторм не прощает пауз.');
+        var alive = loseLife('Огонь погас в тактическом штурме');
+        if (alive) {
+          state.fire = CONFIG.fireRestart;
+          after(520, function () { renderStorm(); });
+        }
+        return;
+      }
+
+      paintFire();
+    }, 100);
+  }
+
   function renderStorm() {
     state.screen = 'storm';
     var task = SACRIFICES[state.sacIdx];
     if (!task) { finishStage(0); return; }
 
     var total = SACRIFICES.length;
-    var seconds = CONFIG.rushSeconds + state.bonus;
-    state.bonus = 0;
+    if (!state.fire) state.fire = CONFIG.fireMax;
 
     setBody(
       chapter('I', 'Шторм', (state.sacIdx + 1) + ' / ' + total) +
-      timerMarkup(seconds) +
+      fireMarkup() +
       '<div class="tmq-question">' + esc(task.task) + '</div>' +
-      '<div class="tmq-sides">Ход белых · нажмите фигуру, затем поле</div>' +
+      '<div class="tmq-sides">Подбросьте дров: найдите жертву, пока горит огонь</div>' +
       '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
       '<div id="bg-fb"></div>'
     );
@@ -1329,19 +1442,22 @@
       solution: { from: task.from, to: task.to },
       onResult: function (ok) {
         if (!ok) {
-          say('Не та жертва. В гамбите важно не отдать, а отдать вовремя.');
+          state.fire = Math.max(0, state.fire - CONFIG.fireWrong);
+          paintFire();
+          say('Не та жертва. И огонь стал меньше.');
           loseLife('Неверный ход в задаче на жертву');
           return;
         }
 
-        stopTimer();
+        stopFire();
         Storm.right();
         state.sacIdx++;
-        state.bonus = CONFIG.rushBonus;
+        state.fire = Math.min(CONFIG.fireMax, state.fire + CONFIG.fireGain);
+        paintFire();
 
         var fb = dom.body.querySelector('#bg-fb');
         if (fb) {
-          fb.innerHTML = '<div class="tmq-feedback is-ok"><b>Жертва найдена.</b> ' +
+          fb.innerHTML = '<div class="tmq-feedback is-ok"><b>Дров подброшено.</b> ' +
             esc(task.why) + '</div>';
         }
 
@@ -1350,11 +1466,7 @@
       }
     });
 
-    startTimer(seconds, function () {
-      say('Время вышло. Штурм не прощает пауз.');
-      var alive = loseLife('Время вышло в тактическом штурме');
-      if (alive) after(500, function () { renderStorm(); });
-    });
+    startFire();
   }
 
   /* ==========================================================
@@ -1463,7 +1575,11 @@
   }
 
   /* ==========================================================
-     ЭТАП III — ТОВАРИЩ
+     ЭТАП III — ТОВАРИЩ: ТОЛЬКО ВДВОЁМ
+     Код комнаты делит шесть задач на две половины. Каждое
+     устройство решает свою половину и получает печать —
+     четыре цифры. В финале нужна печать товарища: своя не
+     подойдёт, а без второго устройства её взять негде.
      ========================================================== */
   function mulberry32(a) {
     return function () {
@@ -1488,31 +1604,76 @@
     return idx;
   }
 
+  /* Половина задач для роли: A — чётные позиции, B — нечётные */
+  function coopHalf(code, role) {
+    var order = coopOrder(code);
+    var list = [];
+    for (var i = 0; i < order.length; i++) {
+      if ((i % 2 === 0) === (role === 'A')) list.push(order[i]);
+    }
+    return list;
+  }
+
+  /* Печать роли: детерминированные 4 цифры из кода и роли */
+  function sealFor(code, role) {
+    var s = String(code) + role;
+    var sum = 7;
+    for (var i = 0; i < s.length; i++) {
+      sum = (sum * 31 + s.charCodeAt(i) * 17 + 29) % 9000;
+    }
+    return String(1000 + sum);
+  }
+
+  function renderCoopRole() {
+    state.screen = 'coop-role';
+
+    setBody(
+      chapter('III', 'Товарищ', 'комната') +
+      '<div class="tmq-question">Этот этап проходится только вдвоём</div>' +
+      '<div class="tmq-copy">' +
+        '<p>Шесть задач делятся на две половины. Каждое устройство решает свою и выдаёт печать — четыре цифры. В финале этапа нужна печать товарища: своя не подойдёт, а без второго устройства её взять негде.</p>' +
+      '</div>' +
+      '<div class="tmq-step">' +
+        '<div class="tmq-step-title">Код комнаты</div>' +
+        '<input class="tmq-input" type="text" id="bg-coop-code" placeholder="4 цифры" ' +
+          'inputmode="numeric" maxlength="4" autocomplete="off">' +
+        '<div class="tmq-err" id="bg-coop-err" hidden></div>' +
+      '</div>' +
+      '<div class="tmq-options">' +
+        '<button class="tmq-opt" type="button" data-act="coop-role" data-role="A">' +
+          '<span class="tmq-opt-mark">1</span>' +
+          '<span class="tmq-opt-text">Я — Игрок 1. Беру задачи 1, 3 и 5</span>' +
+        '</button>' +
+        '<button class="tmq-opt" type="button" data-act="coop-role" data-role="B">' +
+          '<span class="tmq-opt-mark">2</span>' +
+          '<span class="tmq-opt-text">Я — Игрок 2. Беру задачи 2, 4 и 6</span>' +
+        '</button>' +
+      '</div>'
+    );
+
+    say('Одному штурмовать холодно. Позовите товарища и назовите ему код комнаты.');
+  }
+
   function renderCoop() {
     state.screen = 'coop';
 
-    if (!state.coopOrder) {
-      if (!state.coopCode) state.coopCode = String(1000 + Math.floor(Math.random() * 9000));
-      state.coopOrder = coopOrder(state.coopCode);
-      state.coopStep = 0;
-      state.coopScore = [0, 0];
-    }
+    if (!state.coopRole) { renderCoopRole(); return; }
+    if (!state.coopOrder) state.coopOrder = coopHalf(state.coopCode, state.coopRole);
 
-    if (state.coopStep >= state.coopOrder.length) { renderCoopResult(); return; }
+    if (state.coopStep >= state.coopOrder.length) { renderCoopSeal(); return; }
 
     var task = COOP_TASKS[state.coopOrder[state.coopStep]];
-    var player = state.coopStep % 2;
-    var who = player === 0 ? 'Игрок 1' : 'Игрок 2';
+    var who = state.coopRole === 'A' ? 'Игрок 1' : 'Игрок 2';
+    var mine = state.coopRole === 'A' ? state.coopScore[0] : state.coopScore[1];
 
     setBody(
       chapter('III', 'Товарищ', (state.coopStep + 1) + ' / ' + state.coopOrder.length) +
       '<div class="tmq-stage-head">' +
-        '<span class="tmq-badge">Код ' + esc(state.coopCode) + '</span>' +
-        '<span class="tmq-sides">И1 ' + state.coopScore[0] + ' · И2 ' + state.coopScore[1] + '</span>' +
+        '<span class="tmq-badge">Комната ' + esc(state.coopCode) + ' · ' + who + '</span>' +
+        '<span class="tmq-sides">решено ' + mine + ' / ' + state.coopOrder.length + '</span>' +
       '</div>' +
-      '<div class="tmq-sub">Ходит ' + who + '</div>' +
       timerMarkup(CONFIG.coopSeconds) +
-      '<div class="tmq-question">Мат в один ход. Жизни общие, счёт — общий.</div>' +
+      '<div class="tmq-question">Мат в один ход. Это ваша половина — товарищ решит свою.</div>' +
       '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
       '<div id="bg-fb"></div>'
     );
@@ -1530,7 +1691,8 @@
 
         stopTimer();
         Storm.right();
-        state.coopScore[player]++;
+        if (state.coopRole === 'A') state.coopScore[0]++;
+        else state.coopScore[1]++;
         state.coopStep++;
 
         var fb = dom.body.querySelector('#bg-fb');
@@ -1540,7 +1702,7 @@
         }
 
         setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="coop-next">' +
-          (state.coopStep < state.coopOrder.length ? 'Дальше' : 'Итог штурма') + '</button>');
+          (state.coopStep < state.coopOrder.length ? 'Дальше' : 'К печати') + '</button>');
       }
     });
 
@@ -1551,38 +1713,196 @@
     });
   }
 
-  function renderCoopResult() {
-    state.screen = 'coop-done';
-
-    var total = state.coopOrder.length;
-    var sum = state.coopScore[0] + state.coopScore[1];
-    var check = (Number(state.coopCode) * 7 + sum * 13) % 10000;
+  function renderCoopSeal() {
+    state.screen = 'coop-seal';
+    var mine = sealFor(state.coopCode, state.coopRole);
+    var who = state.coopRole === 'A' ? 'Игрок 1' : 'Игрок 2';
 
     setBody(
-      chapter('III', 'Товарищ', 'итог') +
+      chapter('III', 'Товарищ', 'печать') +
       '<div class="tmq-done">' +
         '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
-        '<div class="tmq-kicker">Штурм вдвоём</div>' +
-        '<h2 class="tmq-title">Вместе: ' + sum + ' из ' + total + '</h2>' +
-        '<p class="tmq-done-text">Игрок 1 — ' + state.coopScore[0] + ', Игрок 2 — ' + state.coopScore[1] + '. ' +
-          'Код партии ' + esc(state.coopCode) + ', контрольная сумма ' + check + '. ' +
-          'Товарищ на втором устройстве с тем же кодом получит тот же набор задач — сверьте суммы.</p>' +
+        '<div class="tmq-kicker">Ваша половина решена</div>' +
+        '<h2 class="tmq-title">Ваша печать: ' + mine + '</h2>' +
+        '<p class="tmq-done-text">' + who + ', комната ' + esc(state.coopCode) + '. ' +
+          'Покажите печать товарищу и введите его печать ниже. Своя не подойдёт.</p>' +
+      '</div>' +
+      '<div class="tmq-step">' +
+        '<div class="tmq-step-title">Печать товарища</div>' +
+        '<input class="tmq-input" type="text" id="bg-coop-seal" placeholder="4 цифры" ' +
+          'inputmode="numeric" maxlength="4" autocomplete="off">' +
+        '<div class="tmq-err" id="bg-coop-seal-err" hidden></div>' +
+        '<button class="tmq-btn" type="button" data-act="coop-seal">Проверить печать</button>' +
       '</div>'
     );
 
-    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="coop-finish">К дуэлям</button>');
+    say('Печать товарища — с его устройства. Иначе этап не закрыть.');
   }
 
   /* ==========================================================
-     ЭТАП IV — ТРИ ДУЭЛИ
+     ЭТАП IV — ВЫЗОВ: ДУЭЛЬ С ДРУГИМ ИГРОКОМ
+     ========================================================== */
+  function renderPvpIntro() {
+    state.screen = 'pvp-intro';
+
+    setBody(
+      chapter('IV', 'Вызов', 'дуэль с игроком') +
+      '<div class="tmq-title">Вызов на дуэль</div>' +
+      '<div class="tmq-sub">Победы: ' + state.pvpWins + ' / ' + CONFIG.pvpWins + '</div>' +
+      '<div class="tmq-copy">' +
+        '<p class="is-lead">Живой соперник опаснее портрета: он думает так же медленно и так же торопится.</p>' +
+        '<p>Четыре задачи, двадцать секунд на ход, устройство переходит из рук в руки. Сначала играете вы, потом соперник. Кто решит больше, забирает победу; при равенстве — кто потратил меньше времени. Нужно собрать три победы.</p>' +
+      '</div>' +
+      '<div class="tmq-step">' +
+        '<div class="tmq-step-title">Имя соперника</div>' +
+        '<input class="tmq-input" type="text" id="bg-pvp-name" placeholder="Например, Алексей" ' +
+          'autocomplete="off" maxlength="20">' +
+      '</div>'
+    );
+
+    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="pvp-start">Начать дуэль</button>');
+  }
+
+  function startPvpDuel() {
+    state.pvpTurn = 0;
+    state.pvpIdx = 0;
+    state.pvpScore = [0, 0];
+    state.pvpTime = [0, 0];
+    state.pvpStart = Date.now();
+    renderPvpTurn();
+  }
+
+  function renderPvpHandoff() {
+    state.screen = 'pvp-handoff';
+    var name = state.pvpName || 'Соперник';
+
+    setBody(
+      chapter('IV', 'Вызов', 'передача хода') +
+      '<div class="tmq-done">' +
+        '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
+        '<div class="tmq-kicker">Ваши задачи позади</div>' +
+        '<h2 class="tmq-title">Передайте устройство</h2>' +
+        '<p class="tmq-done-text">' + esc(name) + ', ваша очередь: те же четыре задачи, ' +
+          'двадцать секунд на каждую. Ваш результат: ' + state.pvpScore[0] + ' из ' +
+          PVP_TASKS.length + '.</p>' +
+      '</div>'
+    );
+
+    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="pvp-handoff">Я готов</button>');
+  }
+
+  function renderPvpTurn() {
+    state.screen = 'pvp';
+
+    if (state.pvpIdx >= PVP_TASKS.length) {
+      state.pvpTime[state.pvpTurn] = Date.now() - state.pvpStart;
+
+      if (state.pvpTurn === 0) {
+        state.pvpTurn = 1;
+        state.pvpIdx = 0;
+        state.pvpStart = Date.now();
+        renderPvpHandoff();
+        return;
+      }
+
+      renderPvpResult();
+      return;
+    }
+
+    var task = PVP_TASKS[state.pvpIdx];
+    var name = state.pvpTurn === 0 ? 'Вы' : (state.pvpName || 'Соперник');
+
+    setBody(
+      chapter('IV', 'Вызов', (state.pvpIdx + 1) + ' / ' + PVP_TASKS.length) +
+      '<div class="tmq-stage-head">' +
+        '<span class="tmq-badge">Ходит: ' + esc(name) + '</span>' +
+        '<span class="tmq-sides">решено ' + state.pvpScore[state.pvpTurn] + '</span>' +
+      '</div>' +
+      timerMarkup(CONFIG.pvpSeconds) +
+      '<div class="tmq-question">Мат в один ход. Успейте — соперник дышит в затылок.</div>' +
+      '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
+      '<div id="bg-fb"></div>'
+    );
+
+    var host = dom.body.querySelector('#bg-board');
+
+    state.board = mountBoard(host, task.fen, {
+      solution: { from: task.from, to: task.to },
+      onResult: function (ok) {
+        stopTimer();
+
+        if (ok) {
+          Storm.right();
+          state.pvpScore[state.pvpTurn]++;
+        } else {
+          Storm.wrong();
+        }
+
+        state.pvpIdx++;
+        after(260, function () { renderPvpTurn(); });
+      }
+    });
+
+    startTimer(CONFIG.pvpSeconds, function () {
+      Storm.wrong();
+      state.pvpIdx++;
+      after(200, function () { renderPvpTurn(); });
+    });
+  }
+
+  function renderPvpResult() {
+    state.screen = 'pvp-result';
+
+    var you = state.pvpScore[0];
+    var foe = state.pvpScore[1];
+    var name = state.pvpName || 'Соперник';
+    var won = you > foe || (you === foe && state.pvpTime[0] < state.pvpTime[1]);
+
+    if (won) {
+      state.pvpWins++;
+      save();
+      Storm.fanfare();
+    }
+
+    if (!won) {
+      var alive = loseLife('Поражение в вызове: ' + name);
+      if (!alive) return;
+    }
+
+    var done = state.pvpWins >= CONFIG.pvpWins;
+
+    setBody(
+      chapter('IV', 'Вызов', 'итог') +
+      '<div class="tmq-done">' +
+        '<div class="tmq-done-badge' + (won ? '' : ' is-bad') + '">' +
+          (won ? '<i class="tmq-check" aria-hidden="true"></i>' : '✕') + '</div>' +
+        '<div class="tmq-kicker">' + (won ? 'Дуэль выиграна' : 'Дуэль проиграна') + '</div>' +
+        '<h2 class="tmq-title">' + (won ? 'Вы победили' : esc(name) + ' оказался быстрее') + '</h2>' +
+        '<p class="tmq-done-text">Вы: ' + you + ' из ' + PVP_TASKS.length + ' за ' +
+          (state.pvpTime[0] / 1000).toFixed(1) + ' с. ' + esc(name) + ': ' + foe + ' из ' +
+          PVP_TASKS.length + ' за ' + (state.pvpTime[1] / 1000).toFixed(1) + ' с. ' +
+          'Побед: ' + state.pvpWins + ' / ' + CONFIG.pvpWins + '.</p>' +
+      '</div>'
+    );
+
+    if (done) {
+      setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="pvp-finish">К соперникам эпохи</button>');
+    } else {
+      setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="pvp-next">' +
+        (won ? 'Следующий вызов' : 'Попробовать ещё раз') + '</button>');
+    }
+  }
+
+  /* ==========================================================
+     ЭТАП V — ТРИ ДУЭЛИ
      ========================================================== */
   function renderDuelIntro() {
     state.screen = 'duel-intro';
     var duel = DUELS[state.duelIdx];
-    if (!duel) { finishStage(3); return; }
+    if (!duel) { finishStage(4); return; }
 
     setBody(
-      chapter('IV', 'Три дуэли', (state.duelIdx + 1) + ' / ' + DUELS.length) +
+      chapter('V', 'Три дуэли', (state.duelIdx + 1) + ' / ' + DUELS.length) +
       '<div class="tmq-opp-card">' +
         '<div class="tmq-opp-head">' +
           avatarHtml({ name: duel.name, glyph: duel.glyph }, 'is-opp') +
@@ -1613,10 +1933,10 @@
     state.duelIdx++;
     save();
 
-    if (state.duelIdx >= DUELS.length) { finishStage(3); return; }
+    if (state.duelIdx >= DUELS.length) { finishStage(4); return; }
 
     setBody(
-      chapter('IV', 'Три дуэли', 'победа') +
+      chapter('V', 'Три дуэли', 'победа') +
       '<div class="tmq-done">' +
         '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
         '<div class="tmq-kicker">Дуэль выиграна</div>' +
@@ -1632,7 +1952,7 @@
   function renderDuelBattle() {
     state.screen = 'duel';
     var duel = DUELS[state.duelIdx];
-    if (!duel) { finishStage(3); return; }
+    if (!duel) { finishStage(4); return; }
 
     if (state.duelEnemyHp <= 0) { duelWin(); return; }
 
@@ -1647,7 +1967,7 @@
     var hero = state.hero || {};
 
     setBody(
-      chapter('IV', 'Три дуэли', (state.duelIdx + 1) + ' / ' + DUELS.length) +
+      chapter('V', 'Три дуэли', (state.duelIdx + 1) + ' / ' + DUELS.length) +
       '<div class="tmq-fighter">' +
         avatarHtml({ name: duel.name, glyph: duel.glyph }, 'is-opp') +
         '<div class="tmq-fighter-body">' +
@@ -1708,13 +2028,13 @@
   }
 
   /* ==========================================================
-     ЭТАП V — ДВОЙНИК
+     ЭТАП VI — ДВОЙНИК
      ========================================================== */
   function renderBossIntro() {
     state.screen = 'boss-intro';
 
     setBody(
-      chapter('V', 'Двойник', 'последний рубеж') +
+      chapter('VI', 'Двойник', 'последний рубеж') +
       '<div class="tmq-boss-brief">' +
         '<div class="tmq-boss-brief-glow" aria-hidden="true"></div>' +
         '<h2 class="tmq-boss-brief-title">doppel-ganger</h2>' +
@@ -1739,7 +2059,7 @@
   function renderBossBattle() {
     state.screen = 'boss';
 
-    if (state.bossEnemyHp <= 0) { finishStage(4); return; }
+    if (state.bossEnemyHp <= 0) { finishStage(5); return; }
 
     if (state.bossPlayerHp <= 0) {
       var alive = loseLife('Двойник оказался сильнее');
@@ -1752,7 +2072,7 @@
     var hero = state.hero || {};
 
     setBody(
-      chapter('V', 'Двойник', 'бой') +
+      chapter('VI', 'Двойник', 'бой') +
       '<div class="tmq-fighter">' +
         avatarHtml({ name: 'doppel-ganger', glyph: '♛' }, 'is-opp') +
         '<div class="tmq-fighter-body">' +
@@ -1822,10 +2142,8 @@
     save();
     Storm.fanfare();
 
-    var hero = state.hero || {};
-
     setBody(
-      chapter('V', 'Двойник', 'финал') +
+      chapter('VI', 'Двойник', 'финал') +
       '<div class="tmq-keeper">' +
         avatarHtml({ name: 'doppel-ganger', glyph: '♛' }, 'is-keeper') +
       '</div>' +
@@ -1863,12 +2181,12 @@
         '<div class="tmq-triumph-crown" aria-hidden="true">❄</div>' +
         '<div class="tmq-kicker">Двойник повержен</div>' +
         '<h2 class="tmq-triumph-title">Ты победил себя</h2>' +
-        '<p class="tmq-triumph-text">Пять этапов, три соперника и одна партия с самим собой. ' +
-          'Гамбит сработал: ты отдавал фигуры — и получил корону.</p>' +
+        '<p class="tmq-triumph-text">Шесть этапов, три живых соперника, три соперника эпохи ' +
+          'и одна партия с самим собой. Гамбит сработал: ты отдавал фигуры — и получил корону.</p>' +
         '<div class="tmq-triumph-seal">' +
           avatarHtml(hero, 'is-md') +
           '<div class="tmq-triumph-name">' + esc(hero.name || 'Чемпион') + '</div>' +
-          '<div class="tmq-triumph-line">Пять этапов · ' + state.lives + ' из ' + CONFIG.maxLives + ' жизней</div>' +
+          '<div class="tmq-triumph-line">Шесть этапов · ' + state.lives + ' из ' + CONFIG.maxLives + ' жизней</div>' +
         '</div>' +
       '</div>'
     );
@@ -1902,6 +2220,7 @@
      ========================================================== */
   function enterStage(i) {
     if (i === 0) {
+      state.fire = CONFIG.fireMax;
       renderStorm();
     } else if (i === 1) {
       state.forkFen = GAMES[0].fen;
@@ -1909,8 +2228,15 @@
       state.forkNote = null;
       renderFork();
     } else if (i === 2) {
+      state.coopCode = '';
+      state.coopRole = '';
+      state.coopOrder = null;
+      state.coopStep = 0;
+      state.coopScore = [0, 0];
       renderCoop();
     } else if (i === 3) {
+      renderPvpIntro();
+    } else if (i === 4) {
       renderDuelIntro();
     } else {
       renderBossIntro();
@@ -1918,25 +2244,34 @@
   }
 
   function finishStage(i) {
+    stopFire();
     state.stage = i + 1;
-    state.bonus = 0;
     save();
     renderStageDone(i);
   }
 
   function resetRun() {
+    stopFire();
     state.stage = 0;
     state.lives = CONFIG.maxLives;
     state.resume = false;
-    state.bonus = 0;
+    state.fire = 0;
     state.sacIdx = 0;
     state.forkFen = '';
     state.forkStep = 0;
     state.forkNote = null;
     state.coopCode = '';
+    state.coopRole = '';
     state.coopOrder = null;
     state.coopStep = 0;
     state.coopScore = [0, 0];
+    state.pvpName = '';
+    state.pvpWins = 0;
+    state.pvpTurn = 0;
+    state.pvpIdx = 0;
+    state.pvpScore = [0, 0];
+    state.pvpTime = [0, 0];
+    state.pvpStart = 0;
     state.duelIdx = 0;
     state.duelEnemyHp = 0;
     state.duelPlayerHp = 0;
@@ -1947,7 +2282,11 @@
   }
 
   function save() {
-    store.set(CONFIG.storageKey, JSON.stringify({ stage: state.stage, lives: state.lives }));
+    store.set(CONFIG.storageKey, JSON.stringify({
+      stage: state.stage,
+      lives: state.lives,
+      pvpWins: state.pvpWins
+    }));
   }
 
   function load() {
@@ -1990,12 +2329,6 @@
 
       if (act === 'enter') {
         Storm.click();
-        if (state.stage === 2) {
-          var inp = dom.body.querySelector('#bg-coop-code');
-          var v = inp ? inp.value.replace(/\D/g, '') : '';
-          state.coopCode = v.length === 4 ? v : '';
-          state.coopOrder = null;
-        }
         enterStage(state.stage);
         return;
       }
@@ -2028,15 +2361,90 @@
         return;
       }
 
+      if (act === 'coop-role') {
+        var inp = dom.body.querySelector('#bg-coop-code');
+        var code = inp ? inp.value.replace(/\D/g, '') : '';
+        var err = dom.body.querySelector('#bg-coop-err');
+
+        if (code.length !== 4) {
+          if (err) { err.hidden = false; err.textContent = 'Код комнаты — ровно четыре цифры.'; }
+          Storm.wrong();
+          if (inp) inp.focus();
+          return;
+        }
+
+        Storm.click();
+        state.coopCode = code;
+        state.coopRole = btn.getAttribute('data-role') === 'B' ? 'B' : 'A';
+        state.coopOrder = coopHalf(code, state.coopRole);
+        state.coopStep = 0;
+        state.coopScore = [0, 0];
+        renderCoop();
+        return;
+      }
+
       if (act === 'coop-next') {
         Storm.click();
         renderCoop();
         return;
       }
 
-      if (act === 'coop-finish') {
-        Storm.click();
+      if (act === 'coop-seal') {
+        var sealInp = dom.body.querySelector('#bg-coop-seal');
+        var sealErr = dom.body.querySelector('#bg-coop-seal-err');
+        var otherRole = state.coopRole === 'A' ? 'B' : 'A';
+        var want = sealFor(state.coopCode, otherRole);
+        var mine = sealFor(state.coopCode, state.coopRole);
+        var v = sealInp ? sealInp.value.replace(/\D/g, '') : '';
+
+        if (v === mine) {
+          if (sealErr) {
+            sealErr.hidden = false;
+            sealErr.textContent = 'Это ваша печать. Нужна печать товарища — с его устройства.';
+          }
+          Storm.wrong();
+          return;
+        }
+
+        if (v !== want) {
+          if (sealErr) {
+            sealErr.hidden = false;
+            sealErr.textContent = 'Печать не подошла. Сверьте код комнаты и печать товарища.';
+          }
+          Storm.wrong();
+          return;
+        }
+
+        Storm.chime();
         finishStage(2);
+        return;
+      }
+
+      if (act === 'pvp-start') {
+        var nameInp = dom.body.querySelector('#bg-pvp-name');
+        var nm = nameInp ? nameInp.value.trim() : '';
+        state.pvpName = nm || ('Соперник ' + (state.pvpWins + 1));
+        Storm.click();
+        startPvpDuel();
+        return;
+      }
+
+      if (act === 'pvp-handoff') {
+        Storm.click();
+        renderPvpTurn();
+        return;
+      }
+
+      if (act === 'pvp-next') {
+        Storm.click();
+        state.pvpName = '';
+        renderPvpIntro();
+        return;
+      }
+
+      if (act === 'pvp-finish') {
+        Storm.click();
+        finishStage(3);
         return;
       }
 
@@ -2060,9 +2468,9 @@
 
       if (act === 'judge') {
         var pin = dom.body.querySelector('#bg-pin');
-        var err = dom.body.querySelector('#bg-pin-err');
+        var pinErr = dom.body.querySelector('#bg-pin-err');
         if (!pin || pin.value.trim() !== CONFIG.judgeCode) {
-          if (err) err.hidden = false;
+          if (pinErr) pinErr.hidden = false;
           Storm.wrong();
           return;
         }
@@ -2142,6 +2550,7 @@
 
     clearTimers();
     stopTimer();
+    stopFire();
     Storm.click();
 
     dom.overlay.classList.remove('tmq-open');
@@ -2206,6 +2615,7 @@
     if (saved && saved.stage > 0 && saved.stage <= STAGES.length && saved.lives > 0) {
       state.stage = Math.min(saved.stage, STAGES.length - 1);
       state.lives = saved.lives;
+      state.pvpWins = Math.max(0, Math.min(CONFIG.pvpWins - 1, saved.pvpWins || 0));
       state.resume = true;
     }
 
@@ -2231,22 +2641,11 @@
 /* ==========================================================
    CSS, который нужен этому файлу — блок в конце css/baikal.css.
 
-   Интерфейс квеста — классы .tmq-* из css/time-machine.css:
-     .tmq-overlay / .tmq-open, .tmq-card, .tmq-head, .tmq-era,
-     .tmq-head-sub, .tmq-lives / .tmq-life / .tmq-lives-num,
-     .tmq-close, .tmq-beat, .tmq-body, .tmq-foot,
-     .tmq-welcome, .tmq-plate, .tmq-story, .tmq-stakes, .tmq-cta,
-     .tmq-link, .tmq-btn, .tmq-chapter, .tmq-question, .tmq-sides,
-     .tmq-opt, .tmq-options, .tmq-feedback, .tmq-actions,
-     .tmq-brief, .tmq-brief-row, .tmq-stage-head, .tmq-badge,
-     .tmq-opp-*, .tmq-fighter, .tmq-hpbar, .tmq-boss-brief*,
-     .tmq-done*, .tmq-triumph*, .tmq-judge, .tmq-secret, .tmq-step,
-     .tmq-input, .tmq-err, .tmq-crown, .tmq-go-*, .tmq-title,
-     .tmq-sub, .tmq-kicker, .tmq-copy, .tmq-sub.
-   Доска — css/board.css (классы .tmq-board* приходят из BoardKit).
-
-   Свои классы только для метели и таймера:
+   Интерфейс — классы .tmq-* из css/time-machine.css и доска
+   из css/board.css. Своё, с префиксом bg-/bgs-:
      .bgs-blizzard / .is-on / .is-burst / canvas / -frost / .bgs-flash
      .bgs-timer / -label / -track / -sec
-     .bg-ava-glyph — заглушка портрета, если у карточки нет аватара
+     .bg-fire / .bg-fire-flame(.is-low) / .bg-fire-body / -label / -track / -sec
+     .bg-ava-glyph
+   Метель выше окна: .bgs-blizzard — 9996, .tmq-overlay — 1300.
    ========================================================== */
