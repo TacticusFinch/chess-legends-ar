@@ -360,70 +360,71 @@
 }
 
 /* ==========================================================
-   4. ОГОНЬ ЭТАПА «ШТОРМ»
-   Пламя сжимается вместе с запасом: --heat от 0 до 1
-   выставляет paintFire() в baikal.js.
+   4. ИНЕЙ ЭТАПА «ШТОРМ»
+   Доска покрывается льдом снаружи к центру: --hole (100 → 0)
+   выставляет paintCold() в baikal.js. В центре остаётся
+   проталина, пока игрок находит жертвы.
    ========================================================== */
-.bg-fire {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 1px solid rgba(255, 170, 80, 0.26);
-  border-left: 2px solid rgba(255, 170, 80, 0.72);
-  border-radius: 2px 10px 10px 2px;
-  background: linear-gradient(90deg, rgba(255, 150, 60, 0.1), rgba(255, 150, 60, 0.01));
+.bg-frost-host { position: relative; }
+
+.bg-frost {
+  position: absolute;
+  inset: -5px;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: 12px;
+  --hole: 100;
+  background:
+    radial-gradient(circle at 50% 50%,
+      rgba(220, 244, 255, 0) calc(var(--hole) * 1% - 12%),
+      rgba(186, 230, 255, 0.32) calc(var(--hole) * 1%),
+      rgba(214, 241, 255, 0.78) calc(var(--hole) * 1% + 20%),
+      rgba(236, 250, 255, 0.95) 100%);
+  box-shadow: inset 0 0 26px rgba(200, 240, 255, 0.5);
+  transition: box-shadow 0.3s ease;
 }
 
-.bg-fire-flame {
-  position: relative;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%;
-  background: radial-gradient(circle at 50% 74%,
-    #fff6d8 0%, #ffcb55 28%, #ff8c2b 58%,
-    rgba(255, 92, 20, 0.18) 78%, transparent 84%);
-  box-shadow: 0 0 24px rgba(255, 150, 60, 0.6);
-  transform: scale(calc(0.35 + var(--heat, 1) * 0.65));
-  transform-origin: 50% 100%;
-  transition: transform 0.25s ease, box-shadow 0.3s ease;
-  animation: bgFlicker 1.5s ease-in-out infinite;
-}
-
-/* светлое ядро пламени */
-.bg-fire-flame::after {
+/* Ледяная кромка по верху доски */
+.bg-frost::before {
   content: '';
   position: absolute;
-  left: 50%;
-  bottom: 10%;
-  width: 52%;
-  height: 42%;
-  margin-left: -26%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 225, 0.95), transparent 70%);
+  left: 4px;
+  right: 4px;
+  top: 0;
+  height: 10px;
+  background: repeating-linear-gradient(90deg,
+    rgba(238, 251, 255, 0.95) 0 5px,
+    rgba(238, 251, 255, 0) 5px 15px);
+  -webkit-mask-image: linear-gradient(#000, transparent);
+  mask-image: linear-gradient(#000, transparent);
+  opacity: calc((100 - var(--hole)) / 100);
 }
 
-.bg-fire-flame.is-low {
-  animation-duration: 0.7s;
-  box-shadow: 0 0 12px rgba(255, 110, 50, 0.45);
-  filter: saturate(0.85) brightness(0.9);
+.bg-frost.is-low { animation: bgFrostPulse 1.4s ease-in-out infinite; }
+
+@keyframes bgFrostPulse {
+  0%, 100% { box-shadow: inset 0 0 26px rgba(200, 240, 255, 0.5); }
+  50% { box-shadow: inset 0 0 46px rgba(190, 235, 255, 0.95); }
 }
 
-@keyframes bgFlicker {
-  0%, 100% { filter: brightness(1); }
-  50% { filter: brightness(1.18); }
+/* Доска дрожит, когда иней почти сомкнулся */
+.bg-frost-host.is-freezing .tmq-board { animation: bgBoardShiver 2.4s ease-in-out infinite; }
+
+@keyframes bgBoardShiver {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-0.6px, 0.4px, 0); }
+  50% { transform: translate3d(0.5px, -0.4px, 0); }
+  75% { transform: translate3d(-0.4px, 0.3px, 0); }
 }
 
-.bg-fire-body {
-  flex: 1 1 auto;
+/* Термометр */
+.bg-cold {
   display: flex;
   align-items: center;
   gap: 9px;
-  min-width: 0;
 }
 
-.bg-fire-label {
+.bg-cold-label {
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 1.8px;
@@ -431,7 +432,7 @@
   color: #6f93a8;
 }
 
-.bg-fire-track {
+.bg-cold-track {
   flex: 1 1 auto;
   height: 6px;
   border-radius: 4px;
@@ -439,21 +440,21 @@
   overflow: hidden;
 }
 
-.bg-fire-track i {
+.bg-cold-track i {
   display: block;
   height: 100%;
-  width: 100%;
+  width: 0%;
   border-radius: 4px;
-  background: #ffb347;
+  background: #7de3ff;
   transition: width 0.12s linear, background-color 0.3s ease;
 }
 
-.bg-fire-sec {
-  min-width: 26px;
+.bg-cold-num {
+  min-width: 44px;
   text-align: right;
   font-size: 13px;
   font-weight: 800;
-  color: #ffe2b0;
+  color: #d6f2ff;
   font-variant-numeric: tabular-nums;
 }
 
@@ -477,7 +478,8 @@
 @media (prefers-reduced-motion: reduce) {
   .bgs-flash.is-flash { animation: none; }
   .bgs-blizzard.is-burst { animation: none; }
-  .bg-fire-flame { animation: none; }
+  .bg-frost.is-low { animation: none; }
+  .bg-frost-host.is-freezing .tmq-board { animation: none; }
   #bg-overlay .tmq-triumph-rays,
   #bg-overlay .tmq-triumph-sparks i,
   #bg-overlay .tmq-triumph-crown,
