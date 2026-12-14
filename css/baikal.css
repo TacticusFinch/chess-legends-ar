@@ -7,7 +7,8 @@
    от css/time-machine.css: правка чужого квеста не нужна.
 
    Здесь только новогоднее: снегопад, полярное сияние, карта
-   этапов, штурм на время, финальный двойник.
+   этапов, штурм на время, финальный двойник, метель перехода
+   и окно квеста.
    ========================================================== */
 
 @import url('ui.css');
@@ -609,4 +610,473 @@
   .bg-snowfall i { animation: none; }
   .bg-flakes,
   .bg-snowfall { display: none; }
+}
+
+/* ==========================================================
+   МЕТЕЛЬ ПЕРЕХОДА
+   Слой (#bg-blizzard) и окно квеста (#bg-quest) создаются
+   из js/baikal.js — разметки в index.html для них нет.
+   ========================================================== */
+body.quest-open { overflow: hidden; }
+
+.blizzard {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  will-change: opacity, transform;
+}
+
+.blizzard.is-on { opacity: 1; }
+
+/* Тряска кадра: масштаб чуть больше единицы, чтобы не открылись края */
+.blizzard.is-burst { animation: blizzardShake 0.66s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+
+@keyframes blizzardShake {
+  0% { transform: translate3d(0, 0, 0) scale(1.03); }
+  12% { transform: translate3d(-9px, 5px, 0) scale(1.05); }
+  28% { transform: translate3d(8px, -6px, 0) scale(1.04); }
+  46% { transform: translate3d(-5px, 3px, 0) scale(1.03); }
+  68% { transform: translate3d(4px, -2px, 0) scale(1.02); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.blizzard canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Ледяное свечение по краям кадра — «мы внутри бури» */
+.blizzard-frost {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(72% 58% at 50% -10%, rgba(198, 238, 255, 0.34), transparent 62%),
+    radial-gradient(64% 52% at 50% 110%, rgba(216, 242, 255, 0.30), transparent 62%),
+    radial-gradient(46% 62% at -8% 50%, rgba(182, 228, 255, 0.26), transparent 62%),
+    radial-gradient(46% 62% at 108% 50%, rgba(182, 228, 255, 0.26), transparent 62%);
+  mix-blend-mode: screen;
+}
+
+/* Тёмная рамка поверх свечения: держит контраст текста */
+.blizzard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    radial-gradient(118% 96% at 50% 50%, transparent 32%, rgba(3, 8, 13, 0.52) 74%, rgba(2, 6, 10, 0.92) 100%);
+}
+
+.blizzard-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: radial-gradient(70% 70% at 50% 45%, #f4fcff, #c3eaff 52%, rgba(160, 220, 255, 0) 100%);
+  opacity: 0;
+}
+
+.blizzard-flash.is-flash { animation: iceFlash 0.95s cubic-bezier(0.16, 0.84, 0.32, 1); }
+
+/* Двойной удар света: вспышка, полутон, второй импульс, распад */
+@keyframes iceFlash {
+  0% { opacity: 0; }
+  6% { opacity: 0.92; }
+  22% { opacity: 0.3; }
+  34% { opacity: 0.62; }
+  100% { opacity: 0; }
+}
+
+/* ==========================================================
+   ОКНО КВЕСТА
+   ========================================================== */
+.quest-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.quest-layer.is-on {
+  opacity: 1;
+  pointer-events: auto;
+  backdrop-filter: blur(3px) saturate(1.15);
+  -webkit-backdrop-filter: blur(3px) saturate(1.15);
+}
+
+.quest-window {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: min(88vh, 860px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 22px 20px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(125, 227, 255, 0.3);
+  background: linear-gradient(170deg, rgba(9, 24, 36, 0.94), rgba(4, 10, 16, 0.97));
+  box-shadow:
+    0 40px 90px -40px #000,
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 0 60px -20px rgba(125, 227, 255, 0.5);
+  transform: translateY(22px) scale(0.97);
+  opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.45s ease;
+}
+
+.quest-layer.is-on .quest-window { transform: none; opacity: 1; }
+
+.quest-window::-webkit-scrollbar { width: 8px; }
+.quest-window::-webkit-scrollbar-thumb {
+  background: rgba(125, 227, 255, 0.25);
+  border-radius: 4px;
+}
+
+.quest-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  color: #8ba3b4;
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.quest-close:hover { color: #fff; border-color: rgba(125, 227, 255, 0.5); }
+
+/* ---------- Приветствие ---------- */
+.qw-greet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 4px;
+  overflow: hidden;
+}
+
+.qw-snow {
+  position: absolute;
+  inset: -12px 0 auto;
+  height: 180px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.qw-snow i {
+  position: absolute;
+  top: -16px;
+  color: #dff3ff;
+  opacity: 0;
+  animation-name: qwFall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  text-shadow: 0 0 10px rgba(125, 227, 255, 0.85);
+}
+
+@keyframes qwFall {
+  0% { opacity: 0; transform: translate3d(0, -16px, 0) rotate(0deg); }
+  12% { opacity: 0.8; }
+  88% { opacity: 0.35; }
+  100% { opacity: 0; transform: translate3d(18px, 200px, 0) rotate(280deg); }
+}
+
+.qw-kicker {
+  margin: 0;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--bg-ice);
+}
+
+.qw-title {
+  margin: 8px 0 0;
+  font-size: clamp(28px, 8vw, 36px);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f4fbff;
+  text-shadow: 0 0 34px rgba(125, 227, 255, 0.4);
+}
+
+.qw-lead {
+  max-width: 32ch;
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.62;
+  color: #cfe3ef;
+}
+
+.qw-text {
+  max-width: 38ch;
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #a3b8c7;
+  text-align: left;
+}
+
+.qw-plate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid rgba(212, 180, 117, 0.3);
+  border-radius: 12px;
+  background: rgba(212, 180, 117, 0.06);
+  text-align: left;
+}
+
+.qw-ava {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 180, 117, 0.45);
+  background: rgba(125, 227, 255, 0.08);
+  font-size: 22px;
+  color: #e3f4ff;
+}
+
+.qw-plate-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.qw-plate-kicker {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #d4b475;
+}
+
+.qw-plate-name { font-size: 14px; font-weight: 700; }
+.qw-plate-title { font-size: 10.5px; color: #8ba3b4; }
+
+.qw-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  margin-top: 14px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6d8496;
+}
+
+.qw-stats b { margin-right: 4px; font-size: 12px; color: var(--bg-ice); }
+
+.qw-route {
+  list-style: none;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+
+.qw-stage {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  opacity: 0.62;
+}
+
+.qw-stage.is-now {
+  opacity: 1;
+  border-color: rgba(125, 227, 255, 0.45);
+  background: linear-gradient(120deg, rgba(125, 227, 255, 0.12), rgba(4, 10, 16, 0.6));
+}
+
+.qw-stage-num {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #8ea6b7;
+}
+
+.qw-stage.is-now .qw-stage-num {
+  border-color: var(--bg-ice);
+  background: rgba(125, 227, 255, 0.16);
+  color: #eaf9ff;
+}
+
+.qw-stage-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.qw-stage-body b { font-size: 12.5px; font-weight: 700; }
+.qw-stage-body i { font-size: 9.5px; font-style: normal; color: #74899a; }
+
+.qw-stage-state {
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #5d7385;
+}
+
+.qw-stage.is-now .qw-stage-state { color: var(--bg-ice); }
+
+/* ---------- Кнопки окна ---------- */
+.qw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.btn {
+  flex: 1 1 140px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: filter 0.2s, transform 0.15s, background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn.primary {
+  background: linear-gradient(120deg, #d7f4ff, #7de3ff 55%, #3aa7c8);
+  color: #04141c;
+  box-shadow: 0 18px 40px -24px rgba(125, 227, 255, 0.95);
+}
+
+.btn.primary:hover { filter: brightness(1.07); }
+
+.btn.ghost {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #b7cbd8;
+}
+
+.btn.ghost:hover { border-color: rgba(125, 227, 255, 0.4); color: #eaf9ff; }
+
+.qw-fine {
+  margin: 14px 0 0;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  color: #5a7183;
+}
+
+/* ---------- Брифинг этапа ---------- */
+.qw-brief {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: 4px;
+}
+
+.qw-route-bar { display: flex; gap: 6px; margin-bottom: 14px; }
+
+.qw-pill {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 9px;
+  font-weight: 700;
+  color: #7f95a6;
+}
+
+.qw-pill.is-now {
+  border-color: var(--bg-ice);
+  background: rgba(125, 227, 255, 0.16);
+  color: #eaf9ff;
+}
+
+.qw-pill.is-done { border-color: rgba(126, 224, 176, 0.5); color: #8ef0c0; }
+
+.qw-brief-title {
+  margin: 6px 0 0;
+  font-size: clamp(24px, 7vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f4fbff;
+}
+
+.qw-list {
+  list-style: none;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+
+.qw-list li {
+  position: relative;
+  padding: 9px 12px 9px 26px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #b6cbd8;
+}
+
+.qw-list li::before {
+  content: "❄";
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  font-size: 10px;
+  color: var(--bg-ice);
+}
+
+/* ---------- Мобильные ---------- */
+@media (max-width: 460px) {
+  .quest-layer { padding: 10px; }
+  .quest-window { padding: 18px 14px 16px; border-radius: 16px; }
+  .qw-lead { font-size: 12.5px; }
+  .qw-title { font-size: 27px; }
+}
+
+/* ---------- Меньше движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .qw-snow i { animation: none; }
+  .qw-snow { display: none; }
+  .blizzard-flash.is-flash { animation: none; }
+  .blizzard.is-burst { animation: none; }
+  .quest-window { transition: opacity 0.2s ease; transform: none; }
 }
