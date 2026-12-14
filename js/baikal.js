@@ -1,12 +1,15 @@
 /* ==========================================================
-   БАЙКАЛЬСКИЙ ГАМБИТ — квест целиком в одном файле.
+   БАЙКАЛЬСКИЙ ГАМБИТ — квест в одном файле.
+   Интерфейс — тот же, что у «Машины времени»: шапка с эпохой,
+   полоска реплики, жизни-деления, .tmq-chapter, .tmq-opt,
+   .tmq-feedback, .tmq-cta. Свои стили здесь только для метели
+   и таймера (префикс bgs-).
 
-   Доска и движок — ваши: BoardKit (js/board.js) + chess.js +
-   chessboard.js. Своего движка здесь нет.
+   Доска и движок — BoardKit (js/board.js).
 
    Этапы:
      I.   Шторм     — серия жертв на время
-     II.  Развилка  — партия с начала, «Вперёд» до вопросов
+     II.  Развилка  — партия с нуля, «Вперёд» до вопросов
      III. Товарищ   — штурм вдвоём, общий зачёт
      IV.  Три дуэли — Таль, Фишер, Карлсен
      V.   Двойник   — doppel-ganger, победить себя
@@ -32,9 +35,10 @@
     bossSeconds: 20,
     judgeCode: '2027',
     winPhrase: 'байкальский гамбит',
-    storageKey: 'bg_v3_progress',
+    storageKey: 'bg_v4_progress',
     botUrl: 'https://lichess.org/@/doppel-ganger',
-    eventDate: '19–20 декабря 2026'
+    eventCity: '19–20 декабря',
+    eventYear: '2026'
   };
 
   var store = (function () {
@@ -61,34 +65,44 @@
      ========================================================== */
   var STAGES = [
     {
-      num: 'I', key: 'storm', title: 'Шторм', tag: 'жертвы на время',
-      lead: 'Фигуру отдают не от отчаяния. Её отдают, чтобы выиграть.',
-      text: 'Пять позиций. В каждой нужно найти ход, который отдаёт материал — и приводит к победе. На решение 25 секунд, верный ответ добавляет 3 секунды форы на следующую задачу.',
-      bullets: ['5 задач на жертву', '25 секунд на решение', 'Верный ответ: +3 секунды форы']
+      num: 'I', key: 'storm', title: 'Шторм', sub: 'Жертвы на время', glyph: '❄',
+      why: 'Гамбит — это когда отдают фигуру, чтобы получить большее. Пять позиций, в каждой нужно найти жертву и успеть: на ход двадцать пять секунд, верный ответ добавляет три секунды форы на следующую задачу.',
+      brief: [
+        ['Что будет', 'Пять позиций, в каждой нужно найти ход, который отдаёт материал — и приводит к победе.'],
+        ['Как играть', 'Нажмите фигуру — подсветятся её ходы. Затем нажмите поле. Верный ход добавляет время, неверный отнимает жизнь.']
+      ]
     },
     {
-      num: 'II', key: 'fork', title: 'Развилка', tag: 'партия с вопросами',
-      lead: 'Одна партия, сыгранная больше ста лет назад, — и до сих пор в учебниках.',
-      text: 'Партия начинается с первого хода. Нажимайте «Вперёд» — фигуры пойдут сами. В ключевые моменты партия остановится и спросит, что делать дальше.',
-      bullets: ['Партия с нуля, ход за ходом', 'Остановки: выбор плана или свой ход', 'Разбор после каждого ответа']
+      num: 'II', key: 'fork', title: 'Развилка', sub: 'Партия с вопросами', glyph: '❖',
+      why: 'Одна партия, сыгранная больше ста лет назад, — и до сих пор в учебниках. Она начинается с первого хода: нажимайте «Вперёд», фигуры пойдут сами. В ключевые моменты партия остановится и спросит, что делать дальше.',
+      brief: [
+        ['Что будет', 'Партия Легаль — Сен-Бри с нуля: ходы идут по кнопке, на развилках — вопрос или свой ход.'],
+        ['Как играть', 'Выберите вариант плана — фигуры пойдут по нему. Или сделайте ход на доске, если партия просит.']
+      ]
     },
     {
-      num: 'III', key: 'coop', title: 'Товарищ', tag: 'штурм вдвоём',
-      lead: 'Одному штурмовать холодно.',
-      text: 'Код-сид даёт вам с товарищем одинаковый набор задач. Играете по очереди на одном устройстве или на двух с одним кодом: жизни общие, результат — сумма решённых.',
-      bullets: ['Код-сид: одинаковый набор у обоих', 'Общие жизни на двоих', 'Итог = сумма решённых']
+      num: 'III', key: 'coop', title: 'Товарищ', sub: 'Штурм вдвоём', glyph: '⚔',
+      why: 'Одному штурмовать холодно. Код-сид даёт вам с товарищем одинаковый набор задач: играете по очереди, жизни общие, результат — сумма решённых. Второе устройство с тем же кодом получит те же позиции.',
+      brief: [
+        ['Что будет', 'Шесть матов в один ход. Игрок 1 и Игрок 2 ходят по очереди, жизни общие.'],
+        ['Как играть', 'Введите код товарища, если он у него есть, — или начните со своим и назовите его товарищу.']
+      ]
     },
     {
-      num: 'IV', key: 'duels', title: 'Три дуэли', tag: 'арена',
-      lead: 'Три соперника. Три эпохи. Ни одного проходного.',
-      text: 'Механика арены: 36 HP, атака, защита и коронный ход. Верное решение бьёт по сопернику, ошибка — по тебе. Победа открывает следующий рубеж.',
-      bullets: ['Таль · Фишер · Карлсен', 'Победа = пропуск дальше', 'Поражение стоит жизни']
+      num: 'IV', key: 'duels', title: 'Три дуэли', sub: 'Соперники эпохи', glyph: '♞',
+      why: 'Три соперника. Три эпохи. Ни одного проходного. Механика арены: тридцать шесть HP, атака, защита и коронный ход. Верное решение бьёт по сопернику, ошибка — по тебе.',
+      brief: [
+        ['Что будет', 'Поединки с Талем, Фишером и Карлсеном. У каждого свой характер и свои задачи.'],
+        ['Как играть', 'Найдите лучший ход. Верное решение снимает HP соперника, ошибка — твоё. Победа открывает следующий рубеж.']
+      ]
     },
     {
-      num: 'V', key: 'boss', title: 'Двойник', tag: 'финальный босс',
-      lead: 'В конце пути ты встретишь себя.',
-      text: 'doppel-ganger знает твои ходы, потому что это твоя копия. Шесть задач, двадцать секунд на каждую. Победить себя труднее всего.',
-      bullets: ['doppel-ganger — цифровая копия', '6 задач, 20 секунд на ход', 'Победа подтверждается словом судьи']
+      num: 'V', key: 'boss', title: 'Двойник', sub: 'Финал', glyph: '♚',
+      why: 'В конце пути ты встретишь себя. doppel-ganger знает твои ходы, потому что это твоя копия. Шесть задач, двадцать секунд на каждую — и победа над собой.',
+      brief: [
+        ['Что будет', 'Шесть задач против цифровой копии: шестьдесят HP, двадцать секунд на ход.'],
+        ['Как играть', 'Найдите ход, который он не ждёт. Победа подтверждается словом судьи.']
+      ]
     }
   ];
 
@@ -130,10 +144,6 @@
 
   /* ==========================================================
      ЭТАП II — ПАРТИЯ С НУЛЯ
-     Партия начинается с начальной позиции. Игрок нажимает
-     «Вперёд» — ходы идут сами. На ключевых точках остановка:
-       quiz — выбор плана, выбранный вариант двигает фигуры;
-       move — ход на доске делает сам игрок.
      ========================================================== */
   var GAMES = [
     {
@@ -281,7 +291,7 @@
 
   function mountBoard(host, fen, opts) {
     if (typeof window.BoardKit === 'undefined' || !window.BoardKit.create) {
-      host.innerHTML = '<div class="bgs-feedback is-bad">Движок доски не загружен. ' +
+      host.innerHTML = '<div class="tmq-feedback is-bad">Движок доски не загружен. ' +
         'Проверьте js/board.js — он подключается после chess.js и chessboard.js.</div>';
       return null;
     }
@@ -506,9 +516,7 @@
   })();
 
   /* ==========================================================
-     МЕТЕЛЬ
-     Живёт только на приветствии: после кнопки «Начать
-     приключение» слой убирается и ветер стихает.
+     МЕТЕЛЬ — только на приветствии
      ========================================================== */
   function createBlizzard(canvas) {
     var ctx = canvas.getContext('2d');
@@ -906,7 +914,8 @@
   }
 
   /* ==========================================================
-     DOM: слой метели и окно квеста создаются из JS
+     DOM — тот же каркас, что у «Машины времени»:
+     .tmq-overlay > .tmq-card > .tmq-head + .tmq-beat + .tmq-body + .tmq-foot
      ========================================================== */
   function ensureDOM() {
     if (dom) return dom;
@@ -920,29 +929,48 @@
       '<div class="bgs-blizzard-frost"></div>' +
       '<div class="bgs-flash" id="bgs-flash"></div>';
 
-    var quest = document.createElement('div');
-    quest.className = 'bgs-quest';
-    quest.id = 'bgs-quest';
-    quest.setAttribute('aria-hidden', 'true');
-    quest.innerHTML =
-      '<div class="bgs-window" role="dialog" aria-modal="true" aria-label="Байкальский гамбит">' +
-        '<button class="bgs-close" type="button" id="bgs-close" aria-label="Закрыть">✕</button>' +
-        '<div id="bgs-content"></div>' +
-        '<div id="bgs-foot" hidden></div>' +
+    var overlay = document.createElement('div');
+    overlay.className = 'tmq-overlay';
+    overlay.id = 'bg-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    overlay.innerHTML =
+      '<div class="tmq-card" role="dialog" aria-modal="true" aria-label="Байкальский гамбит">' +
+        '<header class="tmq-head">' +
+          '<div class="tmq-head-main">' +
+            '<div class="tmq-era">' +
+              '<span id="bg-era-city">—</span>' +
+              '<span class="tmq-era-sep">·</span>' +
+              '<span class="tmq-era-year" id="bg-era-year">—</span>' +
+            '</div>' +
+            '<div class="tmq-head-sub" id="bg-head-sub">—</div>' +
+          '</div>' +
+          '<div class="tmq-head-side">' +
+            '<div class="tmq-lives" id="bg-lives"></div>' +
+            '<button class="tmq-close" type="button" id="bg-close" aria-label="Закрыть квест">✕</button>' +
+          '</div>' +
+        '</header>' +
+        '<div class="tmq-beat" id="bg-beat" aria-live="polite"></div>' +
+        '<div class="tmq-body" id="bg-body"></div>' +
+        '<div class="tmq-foot" id="bg-foot" hidden></div>' +
       '</div>';
 
-    document.body.appendChild(quest);
+    document.body.appendChild(overlay);
     document.body.appendChild(layer);
 
     dom = {
       layer: layer,
       canvas: layer.querySelector('#bgs-blizzard-canvas'),
       flash: layer.querySelector('#bgs-flash'),
-      quest: quest,
-      win: quest.querySelector('.bgs-window'),
-      content: quest.querySelector('#bgs-content'),
-      foot: quest.querySelector('#bgs-foot'),
-      closeBtn: quest.querySelector('#bgs-close'),
+      overlay: overlay,
+      card: overlay.querySelector('.tmq-card'),
+      body: overlay.querySelector('#bg-body'),
+      beat: overlay.querySelector('#bg-beat'),
+      lives: overlay.querySelector('#bg-lives'),
+      city: overlay.querySelector('#bg-era-city'),
+      year: overlay.querySelector('#bg-era-year'),
+      headSub: overlay.querySelector('#bg-head-sub'),
+      foot: overlay.querySelector('#bg-foot'),
+      closeBtn: overlay.querySelector('#bg-close'),
       burstTimer: 0
     };
 
@@ -950,8 +978,8 @@
 
     dom.closeBtn.addEventListener('click', close);
 
-    quest.addEventListener('click', function (e) {
-      if (e.target === quest) close();
+    overlay.addEventListener('click', function (e) {
+      if (e.target === overlay) close();
     });
 
     document.addEventListener('keydown', function (e) {
@@ -959,6 +987,10 @@
     });
 
     return dom;
+  }
+
+  function isOpen() {
+    return !!dom && dom.overlay.classList.contains('tmq-open');
   }
 
   function flashScreen() {
@@ -999,6 +1031,53 @@
     }, quick ? 320 : 480);
   }
 
+  /* ==========================================================
+     ШАПКА, РЕПЛИКА, ТЕЛО, ПОДВАЛ
+     ========================================================== */
+  function renderHead() {
+    if (!dom) return;
+
+    dom.city.textContent = CONFIG.eventCity;
+    dom.year.textContent = CONFIG.eventYear;
+
+    var q = state.hero || {};
+    dom.headSub.textContent = (q.name || 'Чемпион');
+
+    var out = '';
+    for (var i = 1; i <= CONFIG.maxLives; i++) {
+      out += '<i class="tmq-life' + (i <= state.lives ? '' : ' is-off') + '"></i>';
+    }
+    dom.lives.innerHTML = out + '<b class="tmq-lives-num">' + state.lives + '/' + CONFIG.maxLives + '</b>';
+  }
+
+  function renderLives(shake) {
+    renderHead();
+    if (shake && dom.lives) {
+      dom.lives.classList.remove('is-broken');
+      void dom.lives.offsetWidth;
+      dom.lives.classList.add('is-broken');
+      dom.body.classList.remove('is-shaking');
+      void dom.body.offsetWidth;
+      dom.body.classList.add('is-shaking');
+    }
+  }
+
+  function say(text) {
+    if (!dom || !dom.beat || !text) return;
+    dom.beat.textContent = text;
+    dom.beat.classList.remove('is-in');
+    void dom.beat.offsetWidth;
+    dom.beat.classList.add('is-in');
+  }
+
+  function chapter(num, title, note) {
+    return '<div class="tmq-chapter">' +
+      '<span class="tmq-chapter-num">' + esc(num) + '</span>' +
+      '<span class="tmq-chapter-title">' + esc(title) + '</span>' +
+      '<span class="tmq-chapter-note">' + esc(note || '') + '</span>' +
+    '</div>';
+  }
+
   function setBody(html) {
     stopTimer();
     if (state.board && state.board.destroy) {
@@ -1006,10 +1085,11 @@
     }
     state.board = null;
 
-    dom.content.innerHTML = html;
+    renderHead();
+    dom.body.innerHTML = html;
+    dom.body.scrollTop = 0;
     dom.foot.innerHTML = '';
     dom.foot.hidden = true;
-    dom.win.scrollTop = 0;
   }
 
   function setFoot(html) {
@@ -1017,58 +1097,27 @@
     dom.foot.hidden = !html;
   }
 
-  function say(text) {
-    var el = dom && dom.content.querySelector('#bgs-say');
-    if (!el) return;
-    el.textContent = text;
-    el.classList.remove('is-in');
-    void el.offsetWidth;
-    el.classList.add('is-in');
+  function avatarHtml(hero, cls) {
+    var src = hero && hero.avatar;
+    var name = esc((hero && hero.name) || 'Чемпион');
+    var glyph = (hero && hero.glyph) || '♚';
+    var inner = src
+      ? '<img src="' + esc(src) + '" alt="Портрет: ' + name + '" loading="lazy">'
+      : '<span class="bg-ava-glyph" aria-hidden="true">' + glyph + '</span>';
+    return '<span class="tmq-ava ' + (cls || '') + '">' + inner + '</span>';
   }
 
-  function focusFirst() {
-    var first = dom.foot.querySelector('.bgs-btn') || dom.content.querySelector('.bgs-btn');
-    if (first) first.focus({ preventScroll: true });
-  }
-
-  function hearts() {
-    var out = '';
-    for (var i = 0; i < CONFIG.maxLives; i++) {
-      out += '<i class="bgs-heart' + (i < state.lives ? '' : ' is-off') + '">♥</i>';
-    }
-    return out;
-  }
-
-  function hud(num, title, pos, total) {
-    return '<div class="bgs-hud">' +
-      '<span class="bgs-step">Этап ' + num + ' · ' + esc(title) + '</span>' +
-      (pos ? '<span class="bgs-pos">' + pos + ' / ' + total + '</span>' : '') +
-      '<span class="bgs-lives" id="bgs-lives">' + hearts() + '</span>' +
-    '</div>' +
-    '<div class="bgs-say" id="bgs-say" aria-live="polite"></div>';
-  }
-
+  /* Таймер и полосы HP — единственное, чего нет в «Машине времени» */
   function timerMarkup(seconds) {
     return '<div class="bgs-timer">' +
       '<span class="bgs-timer-label">Время</span>' +
-      '<span class="bgs-timer-track"><i id="bgs-timer-fill"></i></span>' +
-      '<span class="bgs-timer-sec" id="bgs-timer-sec">' + seconds + '</span>' +
+      '<span class="bgs-timer-track"><i id="bg-timer-fill"></i></span>' +
+      '<span class="bgs-timer-sec" id="bg-timer-sec">' + seconds + '</span>' +
     '</div>';
   }
 
-  function bars(name, enemyHp, max, playerHp) {
-    return '<div class="bgs-bars">' +
-      '<div class="bgs-bar-row">' +
-        '<span class="bgs-bar-name">' + esc(name) + '</span>' +
-        '<span class="bgs-bar"><i class="bgs-bar-fill is-enemy" style="width:' + pct(enemyHp, max) + '%"></i></span>' +
-        '<span class="bgs-bar-num">' + Math.max(0, enemyHp) + '</span>' +
-      '</div>' +
-      '<div class="bgs-bar-row">' +
-        '<span class="bgs-bar-name">Ты</span>' +
-        '<span class="bgs-bar"><i class="bgs-bar-fill is-me" style="width:' + pct(playerHp, max) + '%"></i></span>' +
-        '<span class="bgs-bar-num">' + Math.max(0, playerHp) + '</span>' +
-      '</div>' +
-    '</div>';
+  function hpBar(value, max, cls) {
+    return '<div class="tmq-hpbar"><i class="' + cls + '" style="width:' + pct(value, max) + '%"></i></div>';
   }
 
   /* ==========================================================
@@ -1082,13 +1131,13 @@
   }
 
   function paintTimer(left, total) {
-    var fill = dom && dom.content.querySelector('#bgs-timer-fill');
-    var sec = dom && dom.content.querySelector('#bgs-timer-sec');
+    var fill = dom && dom.body.querySelector('#bg-timer-fill');
+    var sec = dom && dom.body.querySelector('#bg-timer-sec');
     if (!fill || !sec) return;
 
     var p = Math.max(0, Math.min(100, (left / total) * 100));
     fill.style.width = p.toFixed(1) + '%';
-    fill.style.background = p < 30 ? '#e0655f' : (p < 60 ? '#d4b475' : '#7de3ff');
+    fill.style.background = p < 30 ? '#e0655f' : (p < 60 ? '#d4b475' : '#35d6f0');
     sec.textContent = String(Math.ceil(left / 1000));
   }
 
@@ -1101,7 +1150,7 @@
     var last = Date.now();
 
     state.timerId = setInterval(function () {
-      if (!state.opened || !dom || !dom.content.querySelector('#bgs-timer-fill')) {
+      if (!isOpen() || !dom.body.querySelector('#bg-timer-fill')) {
         stopTimer();
         return;
       }
@@ -1127,80 +1176,62 @@
   function loseLife(reason) {
     state.lives = Math.max(0, state.lives - 1);
     save();
-
-    var el = dom.content.querySelector('#bgs-lives');
-    if (el) {
-      el.innerHTML = hearts();
-      el.classList.remove('is-hit');
-      void el.offsetWidth;
-      el.classList.add('is-hit');
-    }
+    Storm.wrong();
+    renderLives(true);
 
     if (state.lives <= 0) {
-      after(700, function () { renderGameOver(reason); });
+      after(650, function () { renderGameOver(reason); });
       return false;
     }
     return true;
   }
 
   /* ==========================================================
-     ЭКРАНЫ
+     ЭКРАН 0 — ПРИВЕТСТВИЕ
      ========================================================== */
-  function pills(index) {
-    return STAGES.map(function (it, i) {
-      var cls = i < index ? ' is-done' : i === index ? ' is-now' : '';
-      return '<span class="bgs-pill' + cls + '">' + it.num + '</span>';
-    }).join('');
-  }
-
   function renderGreet() {
     state.screen = 'greet';
-    var hero = state.hero;
+    var hero = state.hero || {};
 
     setBody(
-      '<div class="bgs-greet">' +
-        '<p class="bgs-kicker">' + esc(CONFIG.eventDate) + ' · благотворительный турнир</p>' +
-        '<h2 class="bgs-title">Байкальский<br>гамбит</h2>' +
-        '<p class="bgs-lead">Гамбит — это когда отдают фигуру, чтобы получить большее. ' +
-          'Здесь ты будешь отдавать снова и снова — и каждый раз выигрывать.</p>' +
-        (hero
-          ? '<div class="bgs-plate">' +
-              '<span class="bgs-ava" aria-hidden="true">' + esc(hero.glyph || '♚') + '</span>' +
-              '<span class="bgs-plate-body">' +
-                '<span class="bgs-plate-kicker">твоя карточка</span>' +
-                '<span class="bgs-plate-name">' + esc(hero.name || 'Чемпион') + '</span>' +
-                '<span class="bgs-plate-title">' + esc(hero.title || '') + '</span>' +
-              '</span>' +
-            '</div>'
-          : '') +
-        '<div class="bgs-stats">' +
-          '<span><b>' + STAGES.length + '</b> этапов</span>' +
+      '<div class="tmq-welcome">' +
+        '<h2 class="tmq-welcome-title">Добро пожаловать<br>на турнир «Байкальский гамбит»</h2>' +
+        '<div class="tmq-plate">' +
+          '<span class="tmq-plate-ava">' + avatarHtml(hero, 'is-plate') + '</span>' +
+          '<span class="tmq-plate-body">' +
+            '<span class="tmq-plate-eyebrow">' + esc(CONFIG.eventCity + ' · ' + CONFIG.eventYear) + '</span>' +
+            '<span class="tmq-plate-name">' + esc(hero.name || 'Чемпион') + '</span>' +
+            '<span class="tmq-plate-rule" aria-hidden="true"></span>' +
+            '<span class="tmq-plate-title">' + esc(hero.title || 'Чемпион мира по шахматам') + '</span>' +
+          '</span>' +
+        '</div>' +
+        '<div class="tmq-story">' +
+          '<p class="is-lead">Гамбит — это когда отдают фигуру, чтобы получить большее.</p>' +
+          '<p>Здесь ты будешь отдавать снова и снова: пешки, фигуры, ферзя. И каждый раз — чтобы выиграть.</p>' +
+          '<p>Пять этапов: Шторм, Развилка, Товарищ, три дуэли и Двойник. Победить себя труднее всего.</p>' +
+        '</div>' +
+        '<div class="tmq-stakes">' +
+          '<span><b>5</b> этапов</span>' +
           '<span><b>' + CONFIG.maxLives + '</b> жизней</span>' +
           '<span><b>1</b> двойник</span>' +
         '</div>' +
-        '<ol class="bgs-route">' +
-          STAGES.map(function (s, i) {
-            return '<li class="bgs-stage' + (i === 0 ? ' is-now' : '') + '">' +
-              '<span class="bgs-stage-num">' + s.num + '</span>' +
-              '<span class="bgs-stage-body"><b>' + esc(s.title) + '</b><i>' + esc(s.tag) + '</i></span>' +
-              '<span class="bgs-stage-state">' + (i === 0 ? 'сейчас' : 'впереди') + '</span>' +
-            '</li>';
-          }).join('') +
-        '</ol>' +
-        '<div class="bgs-actions">' +
-          '<button class="bgs-btn is-primary" type="button" data-act="start">' +
-            (state.resume ? 'Продолжить путь' : 'Начать приключение') +
-          '</button>' +
-          (state.resume
-            ? '<button class="bgs-btn is-ghost" type="button" data-act="restart">Начать заново</button>'
-            : '') +
-        '</div>' +
+        '<button class="tmq-cta" type="button" data-act="start">' +
+          (state.resume ? 'Продолжить путь' : 'Начать приключение') +
+        '</button>' +
+        (state.resume
+          ? '<div class="tmq-linkrow">' +
+              '<button class="tmq-link" type="button" data-act="restart">Начать заново</button>' +
+            '</div>'
+          : '') +
       '</div>'
     );
 
-    focusFirst();
+    say('Карточка ожила. Дальше её держит только время.');
   }
 
+  /* ==========================================================
+     БРИФИНГ ЭТАПА
+     ========================================================== */
   function renderIntro(i) {
     state.screen = 'intro';
     state.stage = i;
@@ -1209,38 +1240,38 @@
     var s = STAGES[i];
     if (!s) { renderVictory(); return; }
 
-    var extra = '';
-    if (s.key === 'coop') {
-      extra =
-        '<div class="bgs-judge">' +
-          '<label class="bgs-label" for="bgs-coop-code">Код товарища (необязательно)</label>' +
-          '<input class="bgs-input" type="text" id="bgs-coop-code" placeholder="4 цифры" ' +
+    var rows = (s.brief || []).map(function (row) {
+      return '<div class="tmq-brief-row">' +
+        '<span class="tmq-brief-key">' + esc(row[0]) + '</span>' +
+        '<span class="tmq-brief-val">' + esc(row[1]) + '</span>' +
+      '</div>';
+    }).join('');
+
+    var coop = s.key === 'coop'
+      ? '<div class="tmq-step">' +
+          '<div class="tmq-step-title">Код товарища</div>' +
+          '<input class="tmq-input" type="text" id="bg-coop-code" placeholder="4 цифры" ' +
             'inputmode="numeric" maxlength="4" autocomplete="off">' +
-          '<div class="bgs-fine">Без кода будет создан свой — назовите его товарищу.</div>' +
-        '</div>';
-    }
+          '<div class="tmq-err" style="color: var(--tmq-text-3)">Оставьте пустым — код создастся сам, назовите его товарищу.</div>' +
+        '</div>'
+      : '';
 
     setBody(
-      '<div class="bgs-brief">' +
-        '<div class="bgs-route-bar" aria-hidden="true">' + pills(i) + '</div>' +
-        '<p class="bgs-kicker">этап ' + s.num + ' · ' + esc(s.tag) + '</p>' +
-        '<h2 class="bgs-brief-title">' + esc(s.title) + '</h2>' +
-        '<p class="bgs-lead">' + esc(s.lead) + '</p>' +
-        '<p class="bgs-text">' + esc(s.text) + '</p>' +
-        '<ul class="bgs-list">' +
-          s.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') +
-        '</ul>' +
-        extra +
-      '</div>'
+      '<div class="tmq-title">' + esc(s.title) + '</div>' +
+      '<div class="tmq-sub">' + esc(s.sub) + '</div>' +
+      '<div class="tmq-copy">' +
+        '<p class="is-lead">' + esc(s.why) + '</p>' +
+      '</div>' +
+      '<div class="tmq-brief">' + rows + '</div>' +
+      coop
     );
 
-    setFoot('<button class="bgs-btn is-primary" type="button" data-act="enter">Начать этап</button>');
-    focusFirst();
+    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="enter">Начать этап</button>');
   }
 
   var DONE_TITLES = [
     'Этап «Шторм» пройден',
-    'Этап «Развилка» пройден',
+    'Этап «Развилка» пройдена',
     'Этап «Товарищ» пройден',
     'Три дуэли позади',
     'Двойник повержен'
@@ -1256,95 +1287,19 @@
 
   function renderStageDone(i) {
     state.screen = 'done';
-    var s = STAGES[i];
     Storm.fanfare();
 
     setBody(
-      '<div class="bgs-done">' +
-        '<div class="bgs-done-badge">✓</div>' +
-        '<p class="bgs-kicker">этап ' + s.num + ' из V</p>' +
-        '<h2 class="bgs-brief-title">' + esc(DONE_TITLES[i] || 'Этап пройден') + '</h2>' +
-        '<p class="bgs-text">' + esc(DONE_TEXTS[i] || '') + '</p>' +
+      '<div class="tmq-done">' +
+        '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
+        '<div class="tmq-kicker">Этап ' + STAGES[i].num + ' из V</div>' +
+        '<h2 class="tmq-title">' + esc(DONE_TITLES[i] || 'Этап пройден') + '</h2>' +
+        '<p class="tmq-done-text">' + esc(DONE_TEXTS[i] || '') + '</p>' +
       '</div>'
     );
 
-    setFoot('<button class="bgs-btn is-primary" type="button" data-act="next">' +
+    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="next">' +
       (i === STAGES.length - 1 ? 'Завершить квест' : 'Дальше') + '</button>');
-    focusFirst();
-  }
-
-  function renderGameOver(reason) {
-    state.screen = 'gameover';
-    Storm.wrong();
-
-    setBody(
-      '<div class="bgs-done is-bad">' +
-        '<div class="bgs-done-badge is-bad">✕</div>' +
-        '<p class="bgs-kicker">путь прерван</p>' +
-        '<h2 class="bgs-brief-title">Жизни закончились</h2>' +
-        '<p class="bgs-text">' + esc(reason) + '</p>' +
-        '<div class="bgs-judge">' +
-          '<label class="bgs-label" for="bgs-pin">Мастер-код судьи</label>' +
-          '<div class="bgs-row">' +
-            '<input class="bgs-input" type="password" id="bgs-pin" placeholder="Код" autocomplete="off">' +
-            '<button class="bgs-btn is-ghost" type="button" data-act="judge">Судейский сброс</button>' +
-          '</div>' +
-          '<div class="bgs-err" id="bgs-pin-err" hidden>Неверный код.</div>' +
-        '</div>' +
-      '</div>'
-    );
-
-    setFoot('<button class="bgs-btn is-primary" type="button" data-act="retry">Начать заново</button>');
-  }
-
-  function renderVictory() {
-    state.screen = 'victory';
-    state.stage = STAGES.length;
-    save();
-    Storm.fanfare();
-
-    var hero = state.hero;
-
-    setBody(
-      '<div class="bgs-victory">' +
-        '<div class="bgs-victory-glow" aria-hidden="true"></div>' +
-        '<div class="bgs-victory-crown" aria-hidden="true">❄</div>' +
-        '<p class="bgs-kicker">двойник повержен</p>' +
-        '<h2 class="bgs-victory-title">Ты победил себя</h2>' +
-        '<p class="bgs-text">Пять этапов, три соперника и одна партия с самим собой. ' +
-          'Гамбит сработал: ты отдавал фигуры — и получил корону.</p>' +
-        (hero
-          ? '<div class="bgs-seal">' +
-              '<span class="bgs-seal-name">' + esc(hero.name || 'Чемпион') + '</span>' +
-              '<span class="bgs-seal-line">' + state.lives + ' из ' + CONFIG.maxLives + ' жизней</span>' +
-            '</div>'
-          : '') +
-        '<div class="bgs-judge">' +
-          '<label class="bgs-label" for="bgs-word">Слово двойника</label>' +
-          '<div class="bgs-row">' +
-            '<input class="bgs-input" type="text" id="bgs-word" placeholder="Спросите у судьи" autocomplete="off">' +
-            '<button class="bgs-btn is-primary" type="button" data-act="confirm">Подтвердить победу</button>' +
-          '</div>' +
-          '<div class="bgs-err" id="bgs-word-err" hidden>Слово не подошло. Спросите его у судьи турнира.</div>' +
-        '</div>' +
-      '</div>'
-    );
-  }
-
-  function renderTriumph() {
-    state.screen = 'triumph';
-    setBody(
-      '<div class="bgs-victory">' +
-        '<div class="bgs-victory-crown" aria-hidden="true">♛</div>' +
-        '<p class="bgs-kicker">квест пройден</p>' +
-        '<h2 class="bgs-victory-title">Байкальский гамбит</h2>' +
-        '<p class="bgs-text">Слово принято. Позади Шторм, Развилка, парный штурм, ' +
-          'три дуэли и двойник.</p>' +
-        '<div class="bgs-actions">' +
-          '<button class="bgs-btn is-primary" type="button" data-act="close">К карточке</button>' +
-        '</div>' +
-      '</div>'
-    );
   }
 
   /* ==========================================================
@@ -1360,20 +1315,20 @@
     state.bonus = 0;
 
     setBody(
-      hud('I', 'Шторм', state.sacIdx + 1, total) +
+      chapter('I', 'Шторм', (state.sacIdx + 1) + ' / ' + total) +
       timerMarkup(seconds) +
-      '<div class="bgs-task">' + esc(task.task) + '</div>' +
-      '<div class="bgs-board-wrap" id="bgs-board"></div>' +
-      '<div id="bgs-fb"></div>'
+      '<div class="tmq-question">' + esc(task.task) + '</div>' +
+      '<div class="tmq-sides">Ход белых · нажмите фигуру, затем поле</div>' +
+      '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
+      '<div id="bg-fb"></div>'
     );
 
-    var host = dom.content.querySelector('#bgs-board');
+    var host = dom.body.querySelector('#bg-board');
 
     state.board = mountBoard(host, task.fen, {
       solution: { from: task.from, to: task.to },
       onResult: function (ok) {
         if (!ok) {
-          Storm.wrong();
           say('Не та жертва. В гамбите важно не отдать, а отдать вовремя.');
           loseLife('Неверный ход в задаче на жертву');
           return;
@@ -1384,19 +1339,18 @@
         state.sacIdx++;
         state.bonus = CONFIG.rushBonus;
 
-        var fb = dom.content.querySelector('#bgs-fb');
+        var fb = dom.body.querySelector('#bg-fb');
         if (fb) {
-          fb.innerHTML = '<div class="bgs-feedback is-ok"><b>Жертва найдена.</b> ' +
+          fb.innerHTML = '<div class="tmq-feedback is-ok"><b>Жертва найдена.</b> ' +
             esc(task.why) + '</div>';
         }
 
-        setFoot('<button class="bgs-btn is-primary" type="button" data-act="next-task">' +
+        setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="next-task">' +
           (state.sacIdx < total ? 'Дальше' : 'К следующему этапу') + '</button>');
       }
     });
 
     startTimer(seconds, function () {
-      Storm.wrong();
       say('Время вышло. Штурм не прощает пауз.');
       var alive = loseLife('Время вышло в тактическом штурме');
       if (alive) after(500, function () { renderStorm(); });
@@ -1408,9 +1362,9 @@
      ========================================================== */
   function quizButtons(step) {
     return step.options.map(function (o, i) {
-      return '<button class="bgs-option" type="button" data-opt="' + i + '">' +
-        '<span class="bgs-option-mark">' + String.fromCharCode(1040 + i) + '</span>' +
-        '<span class="bgs-option-text">' + esc(o.text) + '</span>' +
+      return '<button class="tmq-opt" type="button" data-opt="' + i + '">' +
+        '<span class="tmq-opt-mark">' + String.fromCharCode(1040 + i) + '</span>' +
+        '<span class="tmq-opt-text">' + esc(o.text) + '</span>' +
       '</button>';
     }).join('');
   }
@@ -1424,28 +1378,34 @@
 
     var text = '';
     var extra = '';
+    var sides = '';
 
     if (step.type === 'move') {
-      text = '<div class="bgs-task">' + esc(step.task) + '</div>';
+      text = '<div class="tmq-question">' + esc(step.task) + '</div>';
+      sides = '<div class="tmq-sides">Ход белых · нажмите фигуру, затем поле</div>';
     } else if (step.type === 'auto') {
-      text = '<div class="bgs-task">' + esc(step.note) + '</div>';
+      text = '<div class="tmq-question">' + esc(step.note) + '</div>';
     } else {
-      text = '<div class="bgs-task">' + esc(step.q) + '</div>';
-      extra = '<div class="bgs-quiz" id="bgs-quiz">' + quizButtons(step) + '</div>';
+      text = '<div class="tmq-question">' + esc(step.q) + '</div>';
+      extra = '<div class="tmq-options" id="bg-quiz">' + quizButtons(step) + '</div>';
     }
 
     setBody(
-      hud('II', 'Развилка', state.forkStep + 1, g.steps.length) +
-      '<div class="bgs-game-head"><b>' + esc(g.title) + '</b><span>' + esc(g.place) + '</span></div>' +
+      chapter('II', 'Развилка', (state.forkStep + 1) + ' / ' + g.steps.length) +
+      '<div class="tmq-stage-head">' +
+        '<span class="tmq-badge">' + esc(g.title) + '</span>' +
+        '<span class="tmq-sides">' + esc(g.place) + '</span>' +
+      '</div>' +
       text +
-      '<div class="bgs-board-wrap" id="bgs-board"></div>' +
+      sides +
+      '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
       extra +
-      '<div id="bgs-fb">' +
-        (state.forkNote ? '<div class="bgs-feedback is-ok">' + state.forkNote + '</div>' : '') +
+      '<div id="bg-fb">' +
+        (state.forkNote ? '<div class="tmq-feedback is-ok">' + state.forkNote + '</div>' : '') +
       '</div>'
     );
 
-    var host = dom.content.querySelector('#bgs-board');
+    var host = dom.body.querySelector('#bg-board');
 
     state.board = mountBoard(host, state.forkFen, {
       solution: step.type === 'move' ? { from: step.from, to: step.to } : null,
@@ -1454,7 +1414,6 @@
         if (step.type !== 'move') return;
 
         if (!ok) {
-          Storm.wrong();
           say('Не тот ход. В этой партии белые не считали материал.');
           loseLife('Неверный ход в партии чемпиона');
           return;
@@ -1469,10 +1428,10 @@
     });
 
     if (step.type === 'auto') {
-      setFoot('<button class="bgs-btn is-primary" type="button" data-act="fork-next">Вперёд</button>');
+      setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="fork-next">Вперёд</button>');
     }
 
-    var quiz = dom.content.querySelector('#bgs-quiz');
+    var quiz = dom.body.querySelector('#bg-quiz');
     if (quiz) {
       quiz.addEventListener('click', function (e) {
         var btn = e.target.closest ? e.target.closest('[data-opt]') : null;
@@ -1485,7 +1444,7 @@
         if (opt.correct) {
           Storm.right();
           Array.prototype.forEach.call(quiz.querySelectorAll('button'), function (b) { b.disabled = true; });
-          btn.classList.add('is-ok');
+          btn.classList.add('is-correct');
 
           if (opt.move) state.forkFen = applyUci(state.forkFen, opt.move.from, opt.move.to);
 
@@ -1494,15 +1453,13 @@
           after(260, function () { renderFork(); });
         } else {
           Storm.wrong();
-          btn.classList.add('is-bad');
+          btn.classList.add('is-wrong');
           btn.disabled = true;
           say(opt.comment || 'Неверно.');
           loseLife('Неверный ответ о партии чемпиона');
         }
       });
     }
-
-    focusFirst();
   }
 
   /* ==========================================================
@@ -1548,25 +1505,24 @@
     var who = player === 0 ? 'Игрок 1' : 'Игрок 2';
 
     setBody(
-      hud('III', 'Товарищ', state.coopStep + 1, state.coopOrder.length) +
-      '<div class="bgs-coop-head">' +
-        '<span class="bgs-coop-code">Код: <b>' + esc(state.coopCode) + '</b></span>' +
-        '<span class="bgs-coop-score">И1 ' + state.coopScore[0] + ' · И2 ' + state.coopScore[1] + '</span>' +
+      chapter('III', 'Товарищ', (state.coopStep + 1) + ' / ' + state.coopOrder.length) +
+      '<div class="tmq-stage-head">' +
+        '<span class="tmq-badge">Код ' + esc(state.coopCode) + '</span>' +
+        '<span class="tmq-sides">И1 ' + state.coopScore[0] + ' · И2 ' + state.coopScore[1] + '</span>' +
       '</div>' +
-      '<div class="bgs-turn' + (player ? ' is-two' : '') + '">Ходит ' + who + '</div>' +
+      '<div class="tmq-sub">Ходит ' + who + '</div>' +
       timerMarkup(CONFIG.coopSeconds) +
-      '<div class="bgs-task">Мат в один ход. Жизни общие, счёт — общий.</div>' +
-      '<div class="bgs-board-wrap" id="bgs-board"></div>' +
-      '<div id="bgs-fb"></div>'
+      '<div class="tmq-question">Мат в один ход. Жизни общие, счёт — общий.</div>' +
+      '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
+      '<div id="bg-fb"></div>'
     );
 
-    var host = dom.content.querySelector('#bgs-board');
+    var host = dom.body.querySelector('#bg-board');
 
     state.board = mountBoard(host, task.fen, {
       solution: { from: task.from, to: task.to },
       onResult: function (ok) {
         if (!ok) {
-          Storm.wrong();
           say('Мимо. Жизни общие — ошибка бьёт по обоим.');
           loseLife('Ошибка в парном штурме');
           return;
@@ -1577,19 +1533,18 @@
         state.coopScore[player]++;
         state.coopStep++;
 
-        var fb = dom.content.querySelector('#bgs-fb');
+        var fb = dom.body.querySelector('#bg-fb');
         if (fb) {
-          fb.innerHTML = '<div class="bgs-feedback is-ok"><b>' + who + ' решил.</b> ' +
+          fb.innerHTML = '<div class="tmq-feedback is-ok"><b>' + who + ' решил.</b> ' +
             esc(task.why) + '</div>';
         }
 
-        setFoot('<button class="bgs-btn is-primary" type="button" data-act="coop-next">' +
+        setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="coop-next">' +
           (state.coopStep < state.coopOrder.length ? 'Дальше' : 'Итог штурма') + '</button>');
       }
     });
 
     startTimer(CONFIG.coopSeconds, function () {
-      Storm.wrong();
       say('Время вышло. Штурм не прощает пауз.');
       var alive = loseLife('Время вышло в парном штурме');
       if (alive) after(500, function () { renderCoop(); });
@@ -1604,18 +1559,18 @@
     var check = (Number(state.coopCode) * 7 + sum * 13) % 10000;
 
     setBody(
-      hud('III', 'Товарищ') +
-      '<div class="bgs-done">' +
-        '<div class="bgs-done-badge">✓</div>' +
-        '<p class="bgs-kicker">штурм вдвоём</p>' +
-        '<h2 class="bgs-brief-title">Вместе: ' + sum + ' из ' + total + '</h2>' +
-        '<p class="bgs-text">Игрок 1 — ' + state.coopScore[0] + ', Игрок 2 — ' + state.coopScore[1] + '. ' +
+      chapter('III', 'Товарищ', 'итог') +
+      '<div class="tmq-done">' +
+        '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
+        '<div class="tmq-kicker">Штурм вдвоём</div>' +
+        '<h2 class="tmq-title">Вместе: ' + sum + ' из ' + total + '</h2>' +
+        '<p class="tmq-done-text">Игрок 1 — ' + state.coopScore[0] + ', Игрок 2 — ' + state.coopScore[1] + '. ' +
           'Код партии ' + esc(state.coopCode) + ', контрольная сумма ' + check + '. ' +
           'Товарищ на втором устройстве с тем же кодом получит тот же набор задач — сверьте суммы.</p>' +
       '</div>'
     );
 
-    setFoot('<button class="bgs-btn is-primary" type="button" data-act="coop-finish">К дуэлям</button>');
+    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="coop-finish">К дуэлям</button>');
   }
 
   /* ==========================================================
@@ -1627,22 +1582,22 @@
     if (!duel) { finishStage(3); return; }
 
     setBody(
-      hud('IV', 'Три дуэли', state.duelIdx + 1, DUELS.length) +
-      '<div class="bgs-opp">' +
-        '<div class="bgs-opp-head">' +
-          '<span class="bgs-ava" aria-hidden="true">' + duel.glyph + '</span>' +
-          '<div class="bgs-opp-meta">' +
-            '<span class="bgs-kicker">соперник</span>' +
-            '<b class="bgs-opp-name">' + esc(duel.name) + '</b>' +
-            '<span class="bgs-opp-years">' + esc(duel.years) + '</span>' +
+      chapter('IV', 'Три дуэли', (state.duelIdx + 1) + ' / ' + DUELS.length) +
+      '<div class="tmq-opp-card">' +
+        '<div class="tmq-opp-head">' +
+          avatarHtml({ name: duel.name, glyph: duel.glyph }, 'is-opp') +
+          '<div class="tmq-opp-meta">' +
+            '<div class="tmq-opp-role">Соперник эпохи</div>' +
+            '<div class="tmq-opp-name">' + esc(duel.name) + '</div>' +
+            '<div class="tmq-opp-title">' + esc(duel.years) + '</div>' +
           '</div>' +
         '</div>' +
-        '<blockquote class="bgs-quote">' + esc(duel.quote) + '</blockquote>' +
-        '<p class="bgs-text">' + esc(duel.why) + '</p>' +
+        '<blockquote class="tmq-opp-quote">' + esc(duel.quote) + '</blockquote>' +
+        '<p class="tmq-opp-story">' + esc(duel.why) + '</p>' +
       '</div>'
     );
 
-    setFoot('<button class="bgs-btn is-primary" type="button" data-act="arena">Выйти на арену</button>');
+    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="arena">Выйти на арену</button>');
   }
 
   function startDuelBattle() {
@@ -1661,16 +1616,17 @@
     if (state.duelIdx >= DUELS.length) { finishStage(3); return; }
 
     setBody(
-      hud('IV', 'Три дуэли') +
-      '<div class="bgs-done">' +
-        '<div class="bgs-done-badge">✓</div>' +
-        '<p class="bgs-kicker">дуэль выиграна</p>' +
-        '<h2 class="bgs-brief-title">' + esc(duel.name) + ' повержен</h2>' +
-        '<p class="bgs-text">' + esc(duel.why) + '</p>' +
+      chapter('IV', 'Три дуэли', 'победа') +
+      '<div class="tmq-done">' +
+        '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
+        '<div class="tmq-kicker">Дуэль выиграна</div>' +
+        '<h2 class="tmq-title">' + esc(duel.name) + ' повержен</h2>' +
+        '<blockquote class="tmq-concede">' + esc(duel.why) +
+          '<cite>' + esc(duel.name) + '</cite></blockquote>' +
       '</div>'
     );
 
-    setFoot('<button class="bgs-btn is-primary" type="button" data-act="duel-next">Следующий соперник</button>');
+    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="duel-next">Следующий соперник</button>');
   }
 
   function renderDuelBattle() {
@@ -1688,17 +1644,34 @@
     }
 
     var task = duel.tasks[state.duelTaskIdx % duel.tasks.length];
+    var hero = state.hero || {};
 
     setBody(
-      hud('IV', 'Три дуэли', state.duelIdx + 1, DUELS.length) +
-      bars(duel.name, state.duelEnemyHp, CONFIG.duelHp, state.duelPlayerHp) +
+      chapter('IV', 'Три дуэли', (state.duelIdx + 1) + ' / ' + DUELS.length) +
+      '<div class="tmq-fighter">' +
+        avatarHtml({ name: duel.name, glyph: duel.glyph }, 'is-opp') +
+        '<div class="tmq-fighter-body">' +
+          '<div class="tmq-fighter-top"><span>' + esc(duel.name) + '</span>' +
+            '<b>' + Math.max(0, state.duelEnemyHp) + '/' + CONFIG.duelHp + '</b></div>' +
+          hpBar(state.duelEnemyHp, CONFIG.duelHp, 'is-enemy') +
+          '<div class="tmq-fighter-quote">' + esc(duel.quote) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tmq-fighter">' +
+        avatarHtml(hero, 'is-sm') +
+        '<div class="tmq-fighter-body">' +
+          '<div class="tmq-fighter-top"><span>' + esc(hero.name || 'Вы') + '</span>' +
+            '<b>' + Math.max(0, state.duelPlayerHp) + '/' + CONFIG.duelHp + '</b></div>' +
+          hpBar(state.duelPlayerHp, CONFIG.duelHp, 'is-player') +
+        '</div>' +
+      '</div>' +
       timerMarkup(CONFIG.duelSeconds) +
-      '<div class="bgs-task">Найдите лучший ход. Верное решение бьёт по сопернику, ошибка — по тебе.</div>' +
-      '<div class="bgs-board-wrap" id="bgs-board"></div>' +
-      '<div id="bgs-fb"></div>'
+      '<div class="tmq-question">Найдите лучший ход. Верное решение бьёт по сопернику, ошибка — по тебе.</div>' +
+      '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
+      '<div id="bg-fb"></div>'
     );
 
-    var host = dom.content.querySelector('#bgs-board');
+    var host = dom.body.querySelector('#bg-board');
 
     state.board = mountBoard(host, task.fen, {
       solution: { from: task.from, to: task.to },
@@ -1717,9 +1690,9 @@
         state.duelEnemyHp -= CONFIG.duelHit;
         state.duelTaskIdx++;
 
-        var fb = dom.content.querySelector('#bgs-fb');
+        var fb = dom.body.querySelector('#bg-fb');
         if (fb) {
-          fb.innerHTML = '<div class="bgs-feedback is-ok"><b>Удар.</b> ' + esc(task.why) + '</div>';
+          fb.innerHTML = '<div class="tmq-feedback is-ok"><b>Удар.</b> ' + esc(task.why) + '</div>';
         }
 
         after(650, function () { renderDuelBattle(); });
@@ -1741,19 +1714,19 @@
     state.screen = 'boss-intro';
 
     setBody(
-      hud('V', 'Двойник') +
-      '<div class="bgs-boss">' +
-        '<div class="bgs-boss-glow" aria-hidden="true"></div>' +
-        '<h2 class="bgs-boss-title">doppel-ganger</h2>' +
-        '<p class="bgs-lead">Он — это ты. Только без сомнений.</p>' +
-        '<p class="bgs-text">Он знает каждый твой ход, потому что сам их придумал. ' +
-          'Он не устаёт, не радуется и не боится проиграть. ' +
-          'Шесть задач, двадцать секунд на каждую — и победа над собой.</p>' +
-        '<div class="bgs-quote">«Я уже видел, как ты играешь. Удиви меня»</div>' +
+      chapter('V', 'Двойник', 'последний рубеж') +
+      '<div class="tmq-boss-brief">' +
+        '<div class="tmq-boss-brief-glow" aria-hidden="true"></div>' +
+        '<h2 class="tmq-boss-brief-title">doppel-ganger</h2>' +
+        '<p class="tmq-boss-brief-lead">Он — это ты. Только без сомнений.</p>' +
+        '<p class="tmq-boss-brief-text">Он знает каждый твой ход, потому что сам их придумал. ' +
+          'Он не устаёт, не радуется и не боится проиграть. Шесть задач, двадцать секунд на каждую — ' +
+          'и победа над собой.</p>' +
+        '<div class="tmq-boss-brief-quote">«Я уже видел, как ты играешь. Удиви меня»</div>' +
       '</div>'
     );
 
-    setFoot('<button class="bgs-btn is-primary" type="button" data-act="boss">Выйти на бой</button>');
+    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="boss">Выйти на бой</button>');
   }
 
   function startBossBattle() {
@@ -1776,17 +1749,34 @@
     }
 
     var task = BOSS_TASKS[state.bossTaskIdx % BOSS_TASKS.length];
+    var hero = state.hero || {};
 
     setBody(
-      hud('V', 'Двойник') +
-      bars('doppel-ganger', state.bossEnemyHp, CONFIG.bossHp, state.bossPlayerHp) +
+      chapter('V', 'Двойник', 'бой') +
+      '<div class="tmq-fighter">' +
+        avatarHtml({ name: 'doppel-ganger', glyph: '♛' }, 'is-opp') +
+        '<div class="tmq-fighter-body">' +
+          '<div class="tmq-fighter-top"><span>doppel-ganger</span>' +
+            '<b>' + Math.max(0, state.bossEnemyHp) + '/' + CONFIG.bossHp + '</b></div>' +
+          hpBar(state.bossEnemyHp, CONFIG.bossHp, 'is-enemy') +
+          '<div class="tmq-fighter-quote">«Я уже видел, как ты играешь»</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tmq-fighter">' +
+        avatarHtml(hero, 'is-sm') +
+        '<div class="tmq-fighter-body">' +
+          '<div class="tmq-fighter-top"><span>' + esc(hero.name || 'Вы') + '</span>' +
+            '<b>' + Math.max(0, state.bossPlayerHp) + '/' + CONFIG.bossHp + '</b></div>' +
+          hpBar(state.bossPlayerHp, CONFIG.bossHp, 'is-player') +
+        '</div>' +
+      '</div>' +
       timerMarkup(CONFIG.bossSeconds) +
-      '<div class="bgs-task">Он повторяет твои ошибки. Найдите ход, который он не ждёт.</div>' +
-      '<div class="bgs-board-wrap" id="bgs-board"></div>' +
-      '<div id="bgs-fb"></div>'
+      '<div class="tmq-question">Он повторяет твои ошибки. Найдите ход, который он не ждёт.</div>' +
+      '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
+      '<div id="bg-fb"></div>'
     );
 
-    var host = dom.content.querySelector('#bgs-board');
+    var host = dom.body.querySelector('#bg-board');
 
     state.board = mountBoard(host, task.fen, {
       solution: { from: task.from, to: task.to },
@@ -1805,9 +1795,9 @@
         state.bossEnemyHp -= CONFIG.bossHit;
         state.bossTaskIdx++;
 
-        var fb = dom.content.querySelector('#bgs-fb');
+        var fb = dom.body.querySelector('#bg-fb');
         if (fb) {
-          fb.innerHTML = '<div class="bgs-feedback is-ok"><b>Двойник не ожидал.</b> ' +
+          fb.innerHTML = '<div class="tmq-feedback is-ok"><b>Двойник не ожидал.</b> ' +
             esc(task.why) + '</div>';
         }
 
@@ -1821,6 +1811,90 @@
       state.bossTaskIdx++;
       after(300, function () { renderBossBattle(); });
     });
+  }
+
+  /* ==========================================================
+     ФИНАЛ: СЛОВО СУДЬИ И ПОБЕДА
+     ========================================================== */
+  function renderVictory() {
+    state.screen = 'victory';
+    state.stage = STAGES.length;
+    save();
+    Storm.fanfare();
+
+    var hero = state.hero || {};
+
+    setBody(
+      chapter('V', 'Двойник', 'финал') +
+      '<div class="tmq-keeper">' +
+        avatarHtml({ name: 'doppel-ganger', glyph: '♛' }, 'is-keeper') +
+      '</div>' +
+      '<div class="tmq-judge">' +
+        '<span class="tmq-judge-label">После победы</span>' +
+        '<p>Вернитесь к судье турнира и назовите имя, под которым вы сражались с двойником. ' +
+          'Он сверит его со списком и вручит вам последний ключ — слово, которое знает только он.</p>' +
+      '</div>' +
+      '<div class="tmq-secret">' +
+        '<label class="tmq-secret-label" for="bg-word">Слово двойника</label>' +
+        '<div class="tmq-secret-row">' +
+          '<input class="tmq-input tmq-secret-input" type="text" id="bg-word" ' +
+            'placeholder="Спросите у судьи" autocomplete="off" autocapitalize="off" spellcheck="false">' +
+          '<button class="tmq-cta tmq-secret-btn" type="button" data-act="confirm">Подтвердить победу</button>' +
+        '</div>' +
+        '<div class="tmq-err" id="bg-word-err" hidden>Слово не подошло. Спросите его у судьи турнира.</div>' +
+      '</div>'
+    );
+
+    say('Двойник уже за доской. Он ждал.');
+  }
+
+  function renderTriumph() {
+    state.screen = 'triumph';
+    Storm.fanfare();
+
+    var hero = state.hero || {};
+
+    setBody(
+      '<div class="tmq-triumph">' +
+        '<div class="tmq-triumph-rays" aria-hidden="true"></div>' +
+        '<div class="tmq-triumph-sparks" aria-hidden="true">' +
+          '<i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>' +
+        '</div>' +
+        '<div class="tmq-triumph-crown" aria-hidden="true">❄</div>' +
+        '<div class="tmq-kicker">Двойник повержен</div>' +
+        '<h2 class="tmq-triumph-title">Ты победил себя</h2>' +
+        '<p class="tmq-triumph-text">Пять этапов, три соперника и одна партия с самим собой. ' +
+          'Гамбит сработал: ты отдавал фигуры — и получил корону.</p>' +
+        '<div class="tmq-triumph-seal">' +
+          avatarHtml(hero, 'is-md') +
+          '<div class="tmq-triumph-name">' + esc(hero.name || 'Чемпион') + '</div>' +
+          '<div class="tmq-triumph-line">Пять этапов · ' + state.lives + ' из ' + CONFIG.maxLives + ' жизней</div>' +
+        '</div>' +
+      '</div>'
+    );
+
+    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="close">К карточке</button>');
+  }
+
+  function renderGameOver(reason) {
+    state.screen = 'gameover';
+    Storm.wrong();
+
+    setBody(
+      '<div class="tmq-crown tmq-crown-red">ПУТЬ ПРЕРВАН</div>' +
+      '<div class="tmq-title">Жизни закончились</div>' +
+      '<div class="tmq-sub">0 из ' + CONFIG.maxLives + '</div>' +
+      '<div class="tmq-go-reason"><b>Причина:</b> ' + esc(reason) + '</div>' +
+      '<div class="tmq-go-note">В турнирном режиме пересдачу открывает судья мастер-кодом. Здесь можно начать заново.</div>' +
+      '<div class="tmq-step">' +
+        '<div class="tmq-step-title">Мастер-код судьи</div>' +
+        '<input class="tmq-input" type="password" id="bg-pin" placeholder="Код" autocomplete="off">' +
+        '<div class="tmq-err" id="bg-pin-err" hidden>Неверный код.</div>' +
+        '<button class="tmq-btn" type="button" data-act="judge">Судейский сброс</button>' +
+      '</div>'
+    );
+
+    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="retry">Начать заново</button>');
   }
 
   /* ==========================================================
@@ -1886,7 +1960,7 @@
      ДЕЙСТВИЯ ИНТЕРФЕЙСА
      ========================================================== */
   function bindActions() {
-    dom.quest.addEventListener('click', function (e) {
+    dom.overlay.addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('[data-act]') : null;
       if (!btn) return;
 
@@ -1917,7 +1991,7 @@
       if (act === 'enter') {
         Storm.click();
         if (state.stage === 2) {
-          var inp = dom.content.querySelector('#bgs-coop-code');
+          var inp = dom.body.querySelector('#bg-coop-code');
           var v = inp ? inp.value.replace(/\D/g, '') : '';
           state.coopCode = v.length === 4 ? v : '';
           state.coopOrder = null;
@@ -1985,8 +2059,8 @@
       }
 
       if (act === 'judge') {
-        var pin = dom.content.querySelector('#bgs-pin');
-        var err = dom.content.querySelector('#bgs-pin-err');
+        var pin = dom.body.querySelector('#bg-pin');
+        var err = dom.body.querySelector('#bg-pin-err');
         if (!pin || pin.value.trim() !== CONFIG.judgeCode) {
           if (err) err.hidden = false;
           Storm.wrong();
@@ -2000,8 +2074,8 @@
       }
 
       if (act === 'confirm') {
-        var word = dom.content.querySelector('#bgs-word');
-        var werr = dom.content.querySelector('#bgs-word-err');
+        var word = dom.body.querySelector('#bg-word');
+        var werr = dom.body.querySelector('#bg-word-err');
         if (checkWord(word ? word.value : '')) {
           Storm.chime();
           renderTriumph();
@@ -2045,11 +2119,11 @@
     burst(1);
     after(260, flashScreen);
 
-    document.body.classList.add('bgs-quest-open');
-    dom.quest.classList.add('is-on');
-    dom.quest.setAttribute('aria-hidden', 'false');
+    dom.overlay.classList.add('tmq-open');
+    dom.overlay.setAttribute('aria-hidden', 'false');
     dom.layer.classList.add('is-on');
     dom.layer.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('tmq-running');
 
     renderGreet();
 
@@ -2070,9 +2144,9 @@
     stopTimer();
     Storm.click();
 
-    dom.quest.classList.remove('is-on');
-    dom.quest.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('bgs-quest-open');
+    dom.overlay.classList.remove('tmq-open');
+    dom.overlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('tmq-running');
 
     burst(0.55);
     blizzard.setIntensity(reduced.matches ? 0.22 : 0.9);
@@ -2157,18 +2231,22 @@
 /* ==========================================================
    CSS, который нужен этому файлу — блок в конце css/baikal.css.
 
-   Классы с префиксом bgs-:
+   Интерфейс квеста — классы .tmq-* из css/time-machine.css:
+     .tmq-overlay / .tmq-open, .tmq-card, .tmq-head, .tmq-era,
+     .tmq-head-sub, .tmq-lives / .tmq-life / .tmq-lives-num,
+     .tmq-close, .tmq-beat, .tmq-body, .tmq-foot,
+     .tmq-welcome, .tmq-plate, .tmq-story, .tmq-stakes, .tmq-cta,
+     .tmq-link, .tmq-btn, .tmq-chapter, .tmq-question, .tmq-sides,
+     .tmq-opt, .tmq-options, .tmq-feedback, .tmq-actions,
+     .tmq-brief, .tmq-brief-row, .tmq-stage-head, .tmq-badge,
+     .tmq-opp-*, .tmq-fighter, .tmq-hpbar, .tmq-boss-brief*,
+     .tmq-done*, .tmq-triumph*, .tmq-judge, .tmq-secret, .tmq-step,
+     .tmq-input, .tmq-err, .tmq-crown, .tmq-go-*, .tmq-title,
+     .tmq-sub, .tmq-kicker, .tmq-copy, .tmq-sub.
+   Доска — css/board.css (классы .tmq-board* приходят из BoardKit).
+
+   Свои классы только для метели и таймера:
      .bgs-blizzard / .is-on / .is-burst / canvas / -frost / .bgs-flash
-     .bgs-quest / ::before / .bgs-window / .bgs-close / #bgs-foot
-     .bgs-hud / .bgs-step / .bgs-pos / .bgs-lives / .bgs-heart
-     .bgs-say / .bgs-timer* / .bgs-task / .bgs-board-wrap
-     .bgs-feedback(.is-ok/.is-bad) / .bgs-quiz / .bgs-option
-     .bgs-bars / .bgs-bar* / .bgs-turn / .bgs-coop-* / .bgs-opp*
-     .bgs-boss* / .bgs-victory* / .bgs-done* / .bgs-judge / .bgs-input
-     .bgs-btn(.is-primary/.is-ghost)
-
-   Доска — ваша: .tmq-board / .tmq-sq / .tmq-pc / .tmq-dot / .tmq-ring
-   из ui.css. Своих классов для доски здесь нет.
-
-   Метель выше окна: .bgs-blizzard — 9996, .bgs-quest — 9990.
+     .bgs-timer / -label / -track / -sec
+     .bg-ava-glyph — заглушка портрета, если у карточки нет аватара
    ========================================================== */
