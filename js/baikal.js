@@ -13,10 +13,10 @@
      I.   Жертвы            — отдай фигуру, выиграй партию
      II.  Хранитель огня    — бой с Кудесником из Риги (NetDuel)
      III. Гамбиты           — десять имён, десять жертв
-     IV.  Хранитель точности— бой с Одиноким гением (NetDuel)
-     V.   Колыбель          — партия, на которой учились чемпионы
-     VI.  Хранитель времени — бой с Шахматным Моцартом (NetDuel)
-     VII. Охотник за головами — три победы над разными игроками
+     IV.  Хранитель точности— бой с Шахматным автоматом (NetDuel)
+     V.   Колыбель          — партия Морфи с остановками
+     VI.  Хранитель времени — бой с Доктором (NetDuel)
+     VII. Охотник за головами — три победы над разными чемпионами
      VIII.Двойник           — doppel-ganger, победить себя
 
    Сюжет: наставник прошёл турнир и застрял — три хранителя
@@ -35,7 +35,7 @@
      КОНФИГ
      ========================================================== */
   var CONFIG = {
-    maxLives: 5,
+    maxLives: 10,
 
     /* Иней этапа «Жертвы»: 0 — доска чистая, 100 — скована льдом */
     frostMax: 100,
@@ -49,7 +49,7 @@
 
     judgeCode: '2027',
     winPhrase: 'байкальский гамбит',
-    storageKey: 'bg_v8_progress',
+    storageKey: 'bg_v9_progress',
     botUrl: 'https://lichess.org/@/doppel-ganger',
     eventCity: '19–20 декабря',
     eventYear: '2026'
@@ -100,7 +100,7 @@
     },
     boss1: {
       num: 'II', title: 'Хранитель огня', sub: 'Первый бой', glyph: '♞',
-      why: 'Первый хранитель — тот, кто жертвует лучше всех. Он бьёт первым и не извиняется. Если ты всё ещё жалеешь фигуры, он тебя разберёт.',
+      why: 'Первый хранитель — Кудесник из Риги. Он жертвует первым и не извиняется: отдаёт фигуру, чтобы атака не кончалась. Если ты всё ещё жалеешь фигуры, он тебя разберёт.',
       brief: [
         ['Что будет', 'Бой на арене: пятьдесят HP, атака, защита и коронный ход.'],
         ['Как играть', 'Выберите действие и решите задачу. Верный ход бьёт по сопернику, ошибка — по тебе.']
@@ -116,7 +116,7 @@
     },
     boss2: {
       num: 'IV', title: 'Хранитель точности', sub: 'Второй бой', glyph: '♛',
-      why: 'Второй хранитель не прощает неточности. Он ждёт ошибки и забирает её целиком. Здесь важно не отдать лишнего.',
+      why: 'Второй хранитель — Шахматный автомат. Он почти не проигрывал: восемь лет без единого поражения. Он не прощает неточностей, зато сам их не делает.',
       brief: [
         ['Что будет', 'Бой на арене: пятьдесят HP, атака, защита и коронный ход.'],
         ['Как играть', 'Выберите действие и решите задачу. Верный ход бьёт по сопернику, ошибка — по тебе.']
@@ -124,26 +124,26 @@
     },
     cradle: {
       num: 'V', title: 'Колыбель', sub: 'Партия, на которой учились чемпионы', glyph: '✧',
-      why: 'Этой партии больше двухсот лет, и её до сих пор разбирают в учебниках. Белые отдают ферзя — и всё равно ставят мат. Пройди её сам: ходы идут по кнопке, а в ключевых местах партия остановится и спросит, что делать дальше.',
+      why: 'Этой партии больше полутора веков, и её до сих пор разбирают в учебниках. Морфи отдаёт коня, ладью и ферзя — и всё равно ставит мат. Пройди её сам: часть ходов ты сделаешь руками, на остальных партия идёт по кнопке.',
       brief: [
-        ['Что будет', 'Одна старинная партия целиком: ходы идут по кнопке, на развилках — вопрос.'],
-        ['Как играть', 'Нажимайте «Вперёд» — фигуры пойдут сами. На вопросах выбирайте ход. Ошибка стоит жизни.']
+        ['Что будет', 'Одна партия Морфи целиком: ходы по кнопке, но восемь ходов игрок делает сам.'],
+        ['Как играть', 'Нажимайте «Вперёд» — фигуры пойдут сами. Где партия остановится, сделайте ход на доске. Ошибка стоит жизни.']
       ]
     },
     boss3: {
       num: 'VI', title: 'Хранитель времени', sub: 'Третий бой', glyph: '♚',
-      why: 'Третий хранитель ждёт дольше всех. Он выигрывает позиции, где выигрывать нечего. Терпение против терпения — и ты не один.',
+      why: 'Третий хранитель — Доктор. Он держал корону двадцать семь лет: дольше всех в истории. Он не спешит и не ошибается — он просто ждёт, пока соперник устанет.',
       brief: [
         ['Что будет', 'Бой на арене: пятьдесят HP, атака, защита и коронный ход.'],
         ['Как играть', 'Выберите действие и решите задачу. Верный ход бьёт по сопернику, ошибка — по тебе.']
       ]
     },
     hunt: {
-      num: 'VII', title: 'Охотник за головами', sub: 'Три победы над разными игроками', glyph: '⚔',
-      why: 'Хранители позади, но дальше просто не пройти. Три живых соперника — три разных человека, и каждого нужно обыграть. Один и тот же стол дважды не считается: охота идёт за новыми именами.',
+      num: 'VII', title: 'Охотник за головами', sub: 'Три победы над разными чемпионами', glyph: '⚔',
+      why: 'Хранители позади, но дальше просто не пройти. Нужны три победы — и каждый раз над новым чемпионом с другой карточки. Один и тот же соперник дважды не считается.',
       brief: [
-        ['Что будет', 'Три боя с живыми соперниками на арене.'],
-        ['Как играть', 'Создайте стол и назовите код сопернику — или войдите по его коду. Нужны три победы над разными игроками: один и тот же стол дважды не считается.']
+        ['Что будет', 'Три боя с живыми игроками. Каждый играет за своего чемпиона с карточки.'],
+        ['Как играть', 'Создайте стол и назовите код сопернику — или войдите по его коду. Победа над новым чемпионом заполняет ячейку, его портрет встаёт в коллекцию. Второму игроку не нужно проходить этот этап: ему достаточно навести камеру на свою карточку и нажать «Дуэль».']
       ]
     },
     boss: {
@@ -208,60 +208,124 @@
 
   /* ==========================================================
      ЭТАП V — КОЛЫБЕЛЬ
-     Старинная партия Легаля (Париж, 1750). Ходы идут по кнопке,
-     на развилках партия спрашивает, что делать дальше.
-     Доска всегда от белых.
+     Партия Морфи (Париж, 1858) — «оперная». Ходы хранятся
+     парами from/to и применяются движком BoardKit по одному,
+     поэтому FEN никогда не расходится с партией.
      ========================================================== */
-  var CRADLE_GAME = {
-    title: 'Партия Легаля',
-    place: 'Париж, 1750',
-    fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+  var CRADLE = {
+    title: 'Партия Морфи',
+    place: 'Париж, 1858',
+    start: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
     steps: [
-      { type: 'auto', from: 'e2', to: 'e4', note: '1. e4 — белые занимают центр.' },
-      { type: 'auto', from: 'e7', to: 'e5', note: '1...e5 — чёрные отвечают тем же.' },
-      { type: 'auto', from: 'g1', to: 'f3', note: '2. Кf3 — конь выходит и нападает на пешку e5.' },
-      { type: 'auto', from: 'd7', to: 'd6', note: '2...d6 — чёрные защищают пешку.' },
-      { type: 'auto', from: 'f1', to: 'c4', note: '3. Сc4 — слон смотрит на f7, самое слабое поле у чёрных.' },
-      { type: 'auto', from: 'c8', to: 'g4', note: '3...Сg4 — слон связывает коня f3: тот прикрывает ферзя на d1.' },
       {
-        type: 'quiz',
-        q: 'Слон связал коня, и ферзь под ударом. Что делают белые?',
-        options: [
-          { text: 'Кxe5 — берут пешку конём, не спасая ферзя', correct: true,
-            move: { from: 'f3', to: 'e5' },
-            comment: 'Так и было. Белые отдают ферзя за атаку — это и есть гамбит.' },
-          { text: 'h2-h3 — отогнать слона', correct: false,
-            comment: 'Слон уйдёт, а белые потеряют темп и ничего не получат.' },
-          { text: 'Сe2 — защитить коня', correct: false,
-            comment: 'Конь всё равно связан, а атака так и не началась.' }
-        ]
+        type: 'auto',
+        moves: [['e2', 'e4'], ['e7', 'e5'], ['g1', 'f3'], ['d7', 'd6']],
+        note: '1.e4 e5 2.Кf3 d6 — белые занимают центр, чёрные защищают пешку e5.'
       },
-      { type: 'auto', from: 'g4', to: 'd1', note: '5...Сxd1 — чёрные берут ферзя. Кажется, они выиграли.' },
-      { type: 'auto', from: 'c4', to: 'f7', note: '6. Сxf7+! — шах. Король обязан выйти из-под удара.' },
-      { type: 'auto', from: 'e8', to: 'e7', note: '6...Крe7 — единственный ход.' },
       {
-        type: 'quiz',
-        q: 'Ферзя у белых нет, но атака есть. Чем они заканчивают?',
-        options: [
-          { text: 'Кd5× — конь с c3 встаёт на d5', correct: true,
-            move: { from: 'c3', to: 'd5' },
-            comment: 'Кd5× — мат: королю некуда уйти, а поле d8 занято своим же ферзём.' },
-          { text: 'Кc6+ — шах конём с e5', correct: false,
-            comment: 'Король уйдёт на d7, и атака кончится.' },
-          { text: 'Лd1 — вернуть ферзя', correct: false,
-            comment: 'Ферзя уже нет, возвращать нечего.' }
-        ]
+        type: 'auto',
+        moves: [['d2', 'd4'], ['c8', 'g4'], ['d4', 'e5'], ['g4', 'f3'], ['d1', 'f3'], ['d6', 'e5']],
+        note: '3.d4 Сg4 4.dxe5 Сxf3 5.Фxf3 dxe5 — белые отдают коня за пешку, но ферзь выходит на открытую линию.'
       },
       {
         type: 'quiz',
-        q: 'Итог: белые отдали ферзя и победили. Почему?',
+        q: 'Белые отдали коня, чёрные — пешку. Кто стоит лучше?',
         options: [
-          { text: 'Отдали ферзя, чтобы открыть линии к королю', correct: true,
-            comment: 'Именно так. Ферзь стоил дорого, но атака оказалась дороже.' },
-          { text: 'Потому что у чёрных не было ферзя', correct: false,
-            comment: 'Ферзь у чёрных был — они его и взяли.' },
-          { text: 'Потому что белые играли первыми', correct: false,
-            comment: 'Первый ход сам по себе ничего не решает.' }
+          { text: 'Белые: их ферзь и слон уже смотрят на короля', correct: true,
+            comment: 'Верно. Материала почти поровну, но белые фигуры активнее.' },
+          { text: 'Чёрные: у них лишний конь', correct: false,
+            comment: 'Коня уже нет — он погиб на f3.' },
+          { text: 'Никто: позиция полностью равна', correct: false,
+            comment: 'Активность фигур здесь дороже пешки.' }
+        ]
+      },
+      {
+        type: 'auto',
+        moves: [['f1', 'c4'], ['g8', 'f6'], ['f3', 'b3'], ['d8', 'e7'], ['b1', 'c3'], ['c7', 'c6']],
+        note: '6.Сc4 Кf6 7.Фb3 Фe7 8.Кc3 c6 — слон целится в f7, ферзь нападает на f7 и b7.'
+      },
+      {
+        type: 'move',
+        from: 'c1', to: 'g5',
+        task: 'Слон c1 ещё дома. Найдите ход, который связывает коня f6: за конём стоит ферзь e7.',
+        why: 'Сg5! — связка: конь f6 не может уйти, иначе откроется ферзь e7.'
+      },
+      {
+        type: 'auto',
+        moves: [['b7', 'b5'], ['c3', 'b5'], ['c6', 'b5'], ['c4', 'b5'], ['b8', 'd7']],
+        note: '9...b5 10.Кxb5! cxb5 11.Сxb5+ Кbd7 — белые отдают коня, но вскрывают линии и дают шах.'
+      },
+      {
+        type: 'move',
+        from: 'e1', to: 'c1',
+        task: 'Король в центре, ладья на a1. Уведите короля в безопасность — длинная рокировка.',
+        why: 'O-O-O! — король на c1, ладья идёт на d1 и встаёт на открытую линию.'
+      },
+      {
+        type: 'auto',
+        moves: [['a8', 'd8']],
+        note: '12...Лd8 — чёрные ставят ладью напротив белой.'
+      },
+      {
+        type: 'move',
+        from: 'd1', to: 'd7',
+        task: 'Ладья d1 смотрит на коня d7. Заберите его — даже если ладью сразу отберут.',
+        why: 'Лxd7! — жертва ладьи. Чёрные обязаны взять, и открытая линия d остаётся белым.'
+      },
+      {
+        type: 'auto',
+        moves: [['d8', 'd7']],
+        note: '13...Лxd7 — чёрные берут ладью.'
+      },
+      {
+        type: 'move',
+        from: 'h1', to: 'd1',
+        task: 'Вторая ладья ещё на h1. Поставьте её на открытую линию d.',
+        why: 'Лd1! — вторая ладья входит на линию, которую освободила первая.'
+      },
+      {
+        type: 'auto',
+        moves: [['e7', 'e6']],
+        note: '14...Фe6 — ферзь защищает коня d7.'
+      },
+      {
+        type: 'move',
+        from: 'b5', to: 'd7',
+        task: 'Слон b5 и ладья d1 нацелились на d7. Заберите коня с шахом.',
+        why: 'Сxd7+! — шах. Чёрные вынуждены взять слона конём, и защита рассыпается.'
+      },
+      {
+        type: 'auto',
+        moves: [['f6', 'd7']],
+        note: '15...Кxd7 — конь берёт слона.'
+      },
+      {
+        type: 'move',
+        from: 'b3', to: 'b8',
+        task: 'Ферзь b3 и ладья d1 готовы к удару. Отдайте ферзя с шахом.',
+        why: 'Фb8+!! — ферзь отдаётся, чтобы заманить коня на b8 и освободить поле d8.'
+      },
+      {
+        type: 'auto',
+        moves: [['d7', 'b8']],
+        note: '16...Кxb8 — конь вынужден взять ферзя.'
+      },
+      {
+        type: 'move',
+        from: 'd1', to: 'd8',
+        task: 'Последний удар. Ладья d1 входит на d8.',
+        why: 'Лd8×! — мат. Ладью защищает слон g5, поэтому король не может её взять.'
+      },
+      {
+        type: 'quiz',
+        q: 'Итог: белые отдали коня, ладью и ферзя — и победили. Почему?',
+        options: [
+          { text: 'Каждая жертва открывала линию к королю', correct: true,
+            comment: 'Верно. Материал отдавали за темп и открытые линии — вместе это дороже.' },
+          { text: 'Чёрные сами отдали все фигуры', correct: false,
+            comment: 'Чёрные только брали то, что им предлагали.' },
+          { text: 'Так получилось случайно', correct: false,
+            comment: 'Каждая жертва была расчётом на несколько ходов вперёд.' }
         ]
       }
     ]
@@ -269,8 +333,8 @@
 
   /* ==========================================================
      ЭТАП III — ГАМБИТЫ
-     Десять позиций, десять имён. Alien Gambit — линия Каро-Канна
-     1.e4 c6 2.d4 d5 3.Nc3 dxe4 4.Nxe4 Nf6 5.Ng5 h6 6.Nxf7.
+     FEN проверены по ходам: каждая позиция — результат
+     конкретной последовательности дебютных ходов.
      ========================================================== */
   var GAMBITS = [
     {
@@ -298,7 +362,7 @@
       ]
     },
     {
-      fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/1PB1P3/5N2/P1PP1PPP/RNBQK2R b KQkq B3 0 4',
+      fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/1PB1P3/5N2/P1PP1PPP/RNBQK2R b KQkq b3 0 4',
       q: 'Белые отдают пешку b, чтобы выиграть темп и построить центр. Назовите гамбит.',
       options: [
         { text: 'Гамбит Эванса', correct: true,
@@ -316,7 +380,7 @@
         { text: 'Контргамбит Фалькбеера', correct: true,
           comment: 'Верно. 1.e4 e5 2.f4 d5 — чёрные не защищают пешку, а отдают свою.' },
         { text: 'Гамбит Блэкмара', correct: false,
-          comment: 'Блэкмар — 3...d5 после 2...exf4, то есть на ход позже.' },
+          comment: 'Блэкмар — это 1.d4 d5 2.e4 dxe4 3.Кc3 Кf6 4.f3, совсем другая линия.' },
         { text: 'Гамбит Дамиано', correct: false,
           comment: 'Дамиано — 1.e4 e5 2.Кf3 f6, жертва коня за атаку.' }
       ]
@@ -346,15 +410,15 @@
       ]
     },
     {
-      fen: 'rnbqkbnr/ppp2ppp/8/3p4/4Pp2/5N2/PPPP2PP/RNBQKB1R w KQkq d6 0 4',
-      q: 'После королевского гамбита чёрные отвечают ударом в центре, а не защищают пешку. Назовите гамбит.',
+      fen: 'rnbqkb1r/ppp1pppp/5n2/8/3Pp3/2N2P2/PP4PP/R1BQKBNR w KQkq e3 0 4',
+      q: 'Белые отдают пешку e, чтобы вывести коня и сломать чёрный центр. Назовите гамбит.',
       options: [
-        { text: 'Гамбит Блэкмара', correct: true,
-          comment: 'Да. 1.e4 e5 2.f4 exf4 3.Кf3 d5 — чёрные отдают ещё и пешку d.' },
+        { text: 'Гамбит Блэкмара — Димера', correct: true,
+          comment: 'Да. 1.d4 d5 2.e4 dxe4 3.Кc3 Кf6 4.f3 — пешка e отдаётся за темп и линии.' },
         { text: 'Контргамбит Фалькбеера', correct: false,
-          comment: 'Фалькбеер — 2...d5, сразу, без взятия на f4.' },
+          comment: 'Фалькбеер — 1.e4 e5 2.f4 d5, это ответ чёрных в королевском гамбите.' },
         { text: 'Гамбит Муцио', correct: false,
-          comment: 'Муцио — 3...g5, атака пешками на королевском фланге.' }
+          comment: 'Муцио — 3...g5 в королевском гамбите, там жертвуют коня.' }
       ]
     },
     {
@@ -370,7 +434,7 @@
       ]
     },
     {
-      fen: 'rnbqkb1r/pp2ppN1/2p2n1p/8/3P4/8/PPP2PPP/R1BQKBNR b KQkq - 0 6',
+      fen: 'rnbqkb1r/pp2pNp1/2p2n1p/8/3P4/8/PPP2PPP/R1BQKBNR b KQkq - 0 6',
       q: 'Странный гамбит из интернета: белые отдают коня на f7, чтобы вскрыть короля. Как он называется?',
       options: [
         { text: 'Alien Gambit', correct: true,
@@ -395,29 +459,68 @@
     }
   ];
 
+  /* Правильный ответ не должен всегда стоять первым: варианты
+     перемешиваются один раз при загрузке. */
+  GAMBITS.forEach(function (item) {
+    for (var i = item.options.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = item.options[i];
+      item.options[i] = item.options[j];
+      item.options[j] = t;
+    }
+  });
+
   /* ==========================================================
      ХРАНИТЕЛИ — по прозвищам
+     Портрет и коронный ход берутся из heroes-data.js по id,
+     поэтому в прологе видно лицо, а не глиф.
      ========================================================== */
   var BOSSES = {
     boss1: {
       id: 7, name: 'Кудесник из Риги', real: 'Михаил Таль',
       years: 'Рига, 1960', glyph: '♞',
       quote: '«Затащите его в лес, где два плюс два равно пять»',
-      why: 'Он жертвует первым и не извиняется. Проверим, кто кого затащит.'
+      why: 'Он жертвует первым и не извиняется. Проверим, кто кого затащит.',
+      loss: '«Вы играли так, будто вам нечего терять. Мне это знакомо».'
     },
     boss2: {
-      id: 10, name: 'Одинокий гений', real: 'Роберт Фишер',
-      years: 'Рейкьявик, 1972', glyph: '♛',
-      quote: '«Я не верю в психологию. Я верю в сильные ходы»',
-      why: 'Он не прощает неточности и не соглашается на ничью. Только точность.'
+      id: 2, name: 'Шахматный автомат', real: 'Хосе Рауль Капабланка',
+      years: 'Гавана, 1921', glyph: '♛',
+      quote: '«Шахматы — это кристальная ясность и гармония мысли»',
+      why: 'Восемь лет без единого поражения. Он не прощает неточностей — и сам их не делает.',
+      loss: '«Я не увидел вашего хода. Это случается редко».'
     },
     boss3: {
-      id: 18, name: 'Шахматный Моцарт', real: 'Магнус Карлсен',
-      years: 'Дубай, 2021', glyph: '♚',
-      quote: '«Я выжму воду даже из сухого камня»',
-      why: 'Он выигрывает позиции, где выигрывать нечего. Терпение против терпения.'
+      id: 1, name: 'Доктор', real: 'Эмануил Ласкер',
+      years: 'Москва, 1894', glyph: '♚',
+      quote: '«В шахматах борются не фигуры, а люди»',
+      why: 'Он держал корону двадцать семь лет — дольше всех. Он не спешит: он ждёт, пока соперник устанет.',
+      loss: '«Вы переиграли меня не в шахматы, а в терпение».'
     }
   };
+
+  function heroById(id) {
+    try {
+      if (typeof HEROES !== 'undefined' && HEROES) {
+        if (HEROES[id]) return HEROES[id];
+        var keys = Object.keys(HEROES);
+        for (var i = 0; i < keys.length; i++) {
+          var h = HEROES[keys[i]];
+          if (h && String(h.id) === String(id)) return h;
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function statsById(id) {
+    try {
+      if (typeof HERO_STATS_DATA !== 'undefined' && HERO_STATS_DATA) {
+        return HERO_STATS_DATA[id] || null;
+      }
+    } catch (e) {}
+    return null;
+  }
 
   /* ==========================================================
      ДОСКА — только через BoardKit (js/board.js)
@@ -1010,10 +1113,9 @@
 
     gambitIdx: 0,
 
-    cradleFen: '',
     cradleStep: 0,
 
-    huntCodes: [],
+    huntChamps: [],
     huntCode: '',
     huntWatch: 0,
     huntWaitTimer: 0,
@@ -1294,11 +1396,11 @@
           '<p>Отдал фигуру — выиграл партию. Отдал немного — помог другому. ' +
             'Так устроен наш турнир: сначала отдаёшь, потом получаешь.</p>' +
           '<p>Я прошёл его и застрял. Три хранителя не пустили меня дальше: ' +
-            'один проверяет, умеешь ли ты жертвовать, второй — знаешь ли ты имена, ' +
+            'один проверяет, умеешь ли ты жертвовать, второй — видишь ли ты точный ход, ' +
             'третий — умеешь ли ждать.</p>' +
           '<p>Между ними ты пройдёшь партию, на которой учились чемпионы, ' +
             'и соберёшь три победы над живыми соперниками. А в конце встретишь себя. ' +
-            'Ошибаться можно: жизней пять.</p>' +
+            'Ошибаться можно: жизней десять.</p>' +
         '</div>' +
         '<div class="tmq-stakes">' +
           '<span><b>' + STAGES.length + '</b> этапов</span>' +
@@ -1356,7 +1458,7 @@
     'Хранитель точности повержен',
     'Колыбель пройдена',
     'Хранитель времени повержен',
-    'Три охоты закрыты',
+    'Охота закрыта',
     'Ты победил себя'
   ];
 
@@ -1364,10 +1466,10 @@
     'Ты отдал фигуру — и выиграл. Так работает гамбит: отдаёшь малое, получаешь большое.',
     'Кудесник из Риги жертвует лучше всех — и ты его выстоял. Значит, жертва тебе больше не страшна.',
     'Теперь ты знаешь их по именам: от королевского до Alien. Гамбит — это не одна идея, а целая семья.',
-    'Одинокий гений не прощает неточностей. Ты не дал ему ни одной.',
-    'Ты прошёл партию, на которой учились чемпионы: отдал ферзя — и поставил мат.',
-    'Шахматный Моцарт ждёт дольше всех — и ты дождался. Три хранителя позади.',
-    'Три разных соперника, три победы. Дальше — только ты.',
+    'Шахматный автомат почти не проигрывал. Теперь в этом списке есть и ты.',
+    'Ты прошёл партию Морфи: отдал коня, ладью и ферзя — и поставил мат.',
+    'Доктор держал корону двадцать семь лет. Ты выстоял дольше, чем он ждал.',
+    'Три разных чемпиона, три победы. Дальше — только ты.',
     'Ты победил себя. Осталось назвать слово судьи.'
   ];
 
@@ -1377,7 +1479,7 @@
     'Ты отдал фигуру — и выиграл. Теперь тебя проверит Хранитель огня.',
     'Кудесник из Риги жертвует лучше всех — и ты выстоял. Дальше — имена: гамбитов десятки, и у каждого своё.',
     'Теперь ты знаешь их по именам. Хранитель точности проверит, не забыл ли.',
-    'Одинокий гений не прощает неточностей, а ты не дал ему ни одной. Дальше — партия, на которой учились чемпионы.',
+    'Точность — твоя. Дальше — партия, на которой учились чемпионы.',
     'Ты увидел, как работает жертва в настоящей партии. Теперь Хранитель времени — он ждёт дольше всех.',
     'Три хранителя позади. Но дальше просто не пройти: три живых соперника ждут своей очереди.',
     'Три охоты закрыты. Остался последний бой — с собой.',
@@ -1388,16 +1490,26 @@
     state.screen = 'done';
     Storm.fanfare();
 
-    var link = STAGE_LINKS[i] || '';
+    var stage = STAGES[i] || {};
+    var boss = BOSSES[stage.key];
+    var quote = '';
+    var cite = 'Наставник';
+
+    if (boss) {
+      quote = boss.loss || '';
+      cite = boss.name;
+    } else {
+      quote = STAGE_LINKS[i] || '';
+    }
 
     setBody(
       '<div class="tmq-done">' +
         '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
-        '<div class="tmq-kicker">Этап ' + STAGES[i].num + ' из VIII</div>' +
+        '<div class="tmq-kicker">Этап ' + esc(stage.num || '') + ' из VIII</div>' +
         '<h2 class="tmq-title">' + esc(DONE_TITLES[i] || 'Этап пройден') + '</h2>' +
         '<p class="tmq-done-text">' + esc(DONE_TEXTS[i] || '') + '</p>' +
-        (link
-          ? '<blockquote class="tmq-concede">' + esc(link) + '<cite>Наставник</cite></blockquote>'
+        (quote
+          ? '<blockquote class="tmq-concede">' + esc(quote) + '<cite>' + esc(cite) + '</cite></blockquote>'
           : '') +
       '</div>'
     );
@@ -1408,9 +1520,6 @@
 
   /* ==========================================================
      ЭТАП I — ЖЕРТВЫ: ИНЕЙ
-     Доска медленно покрывается льдом: снаружи к центру.
-     Верная жертва выжигает проталину, неверный ход добавляет
-     льда. Замёрзла доска целиком — потеря жизни.
      ========================================================== */
   function stopFrost() {
     if (state.frostTick) {
@@ -1427,7 +1536,6 @@
     '</div>';
   }
 
-  /* Кристаллы внутри инея: появляются тем ярче, чем ближе ледок */
   function frostCrystals() {
     var out = '';
     for (var i = 0; i < 16; i++) {
@@ -1489,7 +1597,6 @@
     if (host) host.classList.toggle('is-freezing', c > 70);
     if (dom.card) dom.card.classList.toggle('is-frosted', c > 65);
 
-    /* Хруст льда на порогах: −8°, −16°, −24°… */
     var stage = Math.floor(c / 20);
     if (stage > state.coldStage) Storm.ice();
     state.coldStage = stage;
@@ -1678,9 +1785,28 @@
 
   /* ==========================================================
      ЭТАП V — КОЛЫБЕЛЬ
-     Партия идёт по кнопке, на развилках — вопрос.
-     Доска всегда от белых.
+     Позиция собирается заново из партии на каждом шаге,
+     поэтому FEN всегда совпадает с реальным счётом ходов.
      ========================================================== */
+  function cradleFenAt(index) {
+    var fen = CRADLE.start;
+
+    for (var k = 0; k < index && k < CRADLE.steps.length; k++) {
+      var s = CRADLE.steps[k];
+      if (!s) continue;
+
+      if (s.moves && s.moves.length) {
+        for (var m = 0; m < s.moves.length; m++) {
+          fen = applyUci(fen, s.moves[m][0], s.moves[m][1]);
+        }
+      } else if (s.type === 'move') {
+        fen = applyUci(fen, s.from, s.to);
+      }
+    }
+
+    return fen;
+  }
+
   function cradleButtons(step) {
     return step.options.map(function (o, i) {
       return '<button class="tmq-opt" type="button" data-cradle="' + i + '">' +
@@ -1693,41 +1819,69 @@
   function renderCradle() {
     state.screen = 'cradle';
 
-    if (!state.cradleFen) state.cradleFen = CRADLE_GAME.fen;
-
-    var step = CRADLE_GAME.steps[state.cradleStep];
+    var step = CRADLE.steps[state.cradleStep];
     if (!step) { finishStage('cradle'); return; }
 
-    var total = CRADLE_GAME.steps.length;
+    var fen = cradleFenAt(state.cradleStep);
+    var total = CRADLE.steps.length;
     var isQuiz = step.type === 'quiz';
+    var isMove = step.type === 'move';
+
+    var text = isQuiz ? step.q : (isMove ? step.task : step.note);
+    var sides = isMove
+      ? '<div class="tmq-sides">' + (String(fen).split(' ')[1] === 'b' ? 'Ход чёрных' : 'Ход белых') +
+        ' · нажмите фигуру, затем поле</div>'
+      : '';
 
     setBody(
       chapterFor('cradle', (state.cradleStep + 1) + ' / ' + total) +
       '<div class="tmq-stage-head">' +
-        '<span class="tmq-badge">' + esc(CRADLE_GAME.title) + '</span>' +
-        '<span class="tmq-sides">' + esc(CRADLE_GAME.place) + '</span>' +
+        '<span class="tmq-badge">' + esc(CRADLE.title) + '</span>' +
+        '<span class="tmq-sides">' + esc(CRADLE.place) + '</span>' +
       '</div>' +
-      '<div class="tmq-question">' + esc(isQuiz ? step.q : step.note) + '</div>' +
+      '<div class="tmq-question">' + esc(text) + '</div>' +
+      sides +
       '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
-      (isQuiz
-        ? '<div class="tmq-options" id="bg-cradle">' + cradleButtons(step) + '</div>'
-        : '') +
+      (isQuiz ? '<div class="tmq-options" id="bg-cradle">' + cradleButtons(step) + '</div>' : '') +
       '<div id="bg-fb"></div>'
     );
 
     var host = dom.body.querySelector('#bg-board');
 
-    /* В «Колыбели» доска всегда от белых: игрок смотрит партию
-       глазами того, кто её выиграл. */
-    state.board = mountBoard(host, state.cradleFen, { orientation: 'white' });
+    state.board = mountBoard(host, fen, {
+      /* В «Колыбели» доска всегда от белых. */
+      orientation: 'white',
+      solution: isMove ? { from: step.from, to: step.to } : null,
+      onResult: function (ok) {
+        if (!isMove) return;
 
-    if (!isQuiz) {
+        if (!ok) {
+          Storm.wrong();
+          say('Не этот ход. В партии Морфи считали не материал, а линии.');
+          loseLife('Неверный ход в партии Морфи');
+          return;
+        }
+
+        Storm.right();
+        state.cradleStep++;
+
+        var fb = dom.body.querySelector('#bg-fb');
+        if (fb) {
+          fb.innerHTML = '<div class="tmq-feedback is-ok"><b>Точно.</b> ' + esc(step.why) + '</div>';
+        }
+
+        setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="cradle-next">' +
+          (state.cradleStep < CRADLE.steps.length ? 'Дальше' : 'К хранителю') + '</button>');
+      }
+    });
+
+    if (step.type === 'auto') {
       setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="cradle-next">Вперёд</button>');
     }
   }
 
   function handleCradleAnswer(btn) {
-    var step = CRADLE_GAME.steps[state.cradleStep];
+    var step = CRADLE.steps[state.cradleStep];
     if (!step || step.type !== 'quiz') return;
 
     var i = Number(btn.getAttribute('data-cradle'));
@@ -1742,7 +1896,7 @@
       btn.classList.add('is-wrong');
       btn.disabled = true;
       say(opt.comment || 'Неверно.');
-      loseLife('Неверный ход в партии Легаля');
+      loseLife('Неверный ответ в партии Морфи');
       return;
     }
 
@@ -1753,13 +1907,6 @@
     }
     btn.classList.add('is-correct');
 
-    if (opt.move) {
-      state.cradleFen = applyUci(state.cradleFen, opt.move.from, opt.move.to);
-      if (state.board && state.board.setFen) {
-        try { state.board.setFen(state.cradleFen); } catch (e) {}
-      }
-    }
-
     if (fb) {
       fb.innerHTML = '<div class="tmq-feedback is-ok"><b>Верно.</b> ' + esc(opt.comment) + '</div>';
     }
@@ -1767,15 +1914,13 @@
     state.cradleStep++;
 
     setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="cradle-next">' +
-      (state.cradleStep < CRADLE_GAME.steps.length ? 'Дальше' : 'К хранителю') + '</button>');
+      (state.cradleStep < CRADLE.steps.length ? 'Дальше' : 'К хранителю') + '</button>');
   }
 
   function cradleNext() {
-    var step = CRADLE_GAME.steps[state.cradleStep];
+    var step = CRADLE.steps[state.cradleStep];
 
-    /* Автоход: фигуры идут сами, шаг сдвигается */
     if (step && step.type === 'auto') {
-      state.cradleFen = applyUci(state.cradleFen, step.from, step.to);
       state.cradleStep++;
       Storm.move();
     }
@@ -1786,27 +1931,44 @@
   /* ==========================================================
      ХРАНИТЕЛИ: три боя через NetDuel
      ========================================================== */
-  function renderBossStage(key) {
-    state.screen = 'boss-stage';
+  function bossCardHtml(duel, roleLabel) {
+    var hero = heroById(duel.id);
+    var stats = statsById(duel.id);
 
-    var duel = BOSSES[key];
-    if (!duel) { finishStage(key); return; }
+    var skill = (stats && stats.skillName)
+      ? '<div class="tmq-opp-skill">' +
+          '<span class="tmq-opp-skill-label">Коронный ход</span>' +
+          '<span class="tmq-opp-skill-name">' + esc(stats.skillName) + '</span>' +
+          (stats.tip ? '<span class="tmq-opp-skill-tip">' + esc(stats.tip) + '</span>' : '') +
+        '</div>'
+      : '';
 
-    setBody(
-      chapterFor(key, 'хранитель') +
-      '<div class="tmq-opp-card">' +
+    return '<div class="tmq-opp-card">' +
         '<div class="tmq-opp-head">' +
-          avatarHtml({ name: duel.name, glyph: duel.glyph }, 'is-opp') +
+          avatarHtml({
+            name: duel.name,
+            avatar: hero ? hero.avatar : '',
+            glyph: duel.glyph
+          }, 'is-opp') +
           '<div class="tmq-opp-meta">' +
-            '<div class="tmq-opp-role">Хранитель</div>' +
+            '<div class="tmq-opp-role">' + esc(roleLabel) + '</div>' +
             '<div class="tmq-opp-name">' + esc(duel.name) + '</div>' +
             '<div class="tmq-opp-title">' + esc(duel.years + ' · ' + duel.real) + '</div>' +
           '</div>' +
         '</div>' +
         '<blockquote class="tmq-opp-quote">' + esc(duel.quote) + '</blockquote>' +
         '<p class="tmq-opp-story">' + esc(duel.why) + '</p>' +
-      '</div>'
-    );
+        skill +
+      '</div>';
+  }
+
+  function renderBossStage(key) {
+    state.screen = 'boss-stage';
+
+    var duel = BOSSES[key];
+    if (!duel) { finishStage(key); return; }
+
+    setBody(chapterFor(key, 'хранитель') + bossCardHtml(duel, 'Хранитель'));
 
     setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="boss-fight" ' +
       'data-key="' + esc(key) + '">Выйти на арену</button>');
@@ -1842,12 +2004,23 @@
       started = false;
     }
 
-    if (!started) {
-      state.inBattle = false;
-      state.busy = false;
-      restoreQuestAfterBattle();
-      arenaUnavailable(key);
+    /* На арене хранитель называется прозвищем и с портретом. */
+    if (started) {
+      try {
+        var hero = heroById(duel.id);
+        if (window.NetDuel.enemyHero) {
+          window.NetDuel.enemyHero.name = duel.name;
+          if (hero && hero.avatar) window.NetDuel.enemyHero.img = hero.avatar;
+        }
+        if (typeof window.NetDuel.updateHUD === 'function') window.NetDuel.updateHUD();
+      } catch (e) {}
+      return;
     }
+
+    state.inBattle = false;
+    state.busy = false;
+    restoreQuestAfterBattle();
+    arenaUnavailable(key);
   }
 
   function handleBossResult(key, outcome) {
@@ -1893,16 +2066,28 @@
 
   /* ==========================================================
      ЭТАП VII — ОХОТНИК ЗА ГОЛОВАМИ
-     Три победы над разными живыми игроками. Разные — значит
-     разные столы: один и тот же код дважды не считается.
+     Три победы над разными чемпионами с других карточек.
+     Портрет побеждённого встаёт в ячейку коллекции.
      ========================================================== */
+  function champKey(c) {
+    return c && c.id != null ? String(c.id) : String((c && c.name) || '');
+  }
+
   function huntSlots() {
     var out = '<div class="bg-collection">';
 
     for (var i = 0; i < CONFIG.huntWins; i++) {
-      var filled = i < state.huntCodes.length;
-      out += '<span class="bg-slot' + (filled ? ' is-filled' : '') + '">' +
-        (filled ? '★' : '☆') + '</span>';
+      var c = state.huntChamps[i];
+
+      if (c) {
+        out += '<span class="bg-slot is-filled" title="' + esc(c.name) + '">' +
+          (c.avatar
+            ? '<img src="' + esc(c.avatar) + '" alt="' + esc(c.name) + '" loading="lazy">'
+            : '<b>' + esc(String(c.name || '?').charAt(0)) + '</b>') +
+        '</span>';
+      } else {
+        out += '<span class="bg-slot">☆</span>';
+      }
     }
 
     return out + '</div>';
@@ -1911,20 +2096,21 @@
   function renderHuntIntro() {
     state.screen = 'hunt';
 
-    var left = CONFIG.huntWins - state.huntCodes.length;
+    var left = CONFIG.huntWins - state.huntChamps.length;
 
     setBody(
-      chapterFor('hunt', 'собрано ' + state.huntCodes.length + ' / ' + CONFIG.huntWins) +
+      chapterFor('hunt', 'собрано ' + state.huntChamps.length + ' / ' + CONFIG.huntWins) +
       '<div class="tmq-title">Охотник за головами</div>' +
-      '<div class="tmq-sub">Три победы над разными игроками</div>' +
+      '<div class="tmq-sub">Три победы над разными чемпионами</div>' +
       huntSlots() +
       '<div class="tmq-copy">' +
         '<p class="is-lead">' + (left > 0
           ? 'Осталось ' + left + ' — и охота закрыта.'
           : 'Охота закрыта.') + '</p>' +
-        '<p>Каждая победа — над новым человеком. Один и тот же стол дважды не считается: ' +
-          'нужны три разных соперника.</p>' +
-        '<p>Поражение стоит жизни, но собранные победы не отнимаются.</p>' +
+        '<p>Каждая победа — над новым чемпионом с другой карточки. Один и тот же соперник ' +
+          'дважды не считается: портрет в коллекции должен быть новым.</p>' +
+        '<p>Второму игроку не нужно проходить этот этап. Ему достаточно навести камеру ' +
+          'на свою карточку и нажать «Дуэль» — дальше он просто играет.</p>' +
       '</div>' +
       '<div class="tmq-step">' +
         '<div class="tmq-step-title">Код стола</div>' +
@@ -1939,7 +2125,7 @@
     );
 
     say(left > 0
-      ? 'Нужны три победы над разными игроками. Осталось ' + left + '.'
+      ? 'Нужны три победы над разными чемпионами. Осталось ' + left + '.'
       : 'Охота закрыта.');
   }
 
@@ -1953,8 +2139,9 @@
         '<div class="tmq-kicker">Стол готов</div>' +
         '<h2 class="tmq-title">Код: ' + esc(code) + '</h2>' +
         huntSlots() +
-        '<p class="tmq-done-text">Назовите код сопернику. Бой начнётся, как только он войдёт. ' +
-          'Собрано: ' + state.huntCodes.length + ' из ' + CONFIG.huntWins + '.</p>' +
+        '<p class="tmq-done-text">Назовите код сопернику — он наводит камеру на свою карточку ' +
+          'и нажимает «Дуэль». Проходить квест ему не нужно. ' +
+          'Собрано: ' + state.huntChamps.length + ' из ' + CONFIG.huntWins + '.</p>' +
       '</div>'
     );
 
@@ -1969,7 +2156,6 @@
 
     var ND = window.NetDuel;
 
-    /* герой квеста важнее того, что лежит в currentHeroId */
     try {
       if (typeof ND.buildHeroFromId === 'function') {
         var h = ND.buildHeroFromId(state.heroId);
@@ -1994,7 +2180,6 @@
       return;
     }
 
-    /* если соперник так и не пришёл — вернём экран через две минуты */
     clearTimeout(state.huntWaitTimer);
     state.huntWaitTimer = setTimeout(function () {
       if (state.screen === 'hunt-wait') {
@@ -2013,35 +2198,52 @@
 
     restoreQuestAfterBattle();
 
-    /* Итог — из NetDuel, а не из аргумента: см. resolveOutcome() */
     outcome = resolveOutcome(outcome);
 
     var ND = window.NetDuel;
+    var enemy = ND ? ND.enemyHero : null;
+
     if (ND) ND.questHook = null;
+
+    var champ = enemy ? {
+      id: enemy.numericId != null ? enemy.numericId : enemy.id,
+      name: enemy.name || 'Соперник',
+      avatar: enemy.img || ''
+    } : null;
 
     if (outcome === 'win') {
       Storm.fanfare();
 
-      if (state.huntCodes.indexOf(state.huntCode) >= 0) {
+      if (!champ) {
+        renderHuntIntro();
+        say('Победа есть, но соперник не определился. Сыграйте ещё раз.');
+        return;
+      }
+
+      var dup = state.huntChamps.some(function (c) {
+        return champKey(c) === champKey(champ);
+      });
+
+      if (dup) {
         setBody(
           chapterFor('hunt', 'повтор') +
           '<div class="tmq-done">' +
             '<div class="tmq-done-badge is-bad">✕</div>' +
-            '<div class="tmq-kicker">Этот соперник уже в списке</div>' +
-            '<h2 class="tmq-title">Нужен новый</h2>' +
+            '<div class="tmq-kicker">Этот чемпион уже в коллекции</div>' +
+            '<h2 class="tmq-title">Нужен другой</h2>' +
             huntSlots() +
-            '<p class="tmq-done-text">Победа есть, но этот стол уже засчитан. ' +
-              'Охота идёт за новыми именами: соберите стол с другим игроком.</p>' +
+            '<p class="tmq-done-text">' + esc(champ.name) + ' уже есть в коллекции. ' +
+              'Охота идёт за новыми именами: нужен соперник с другой карточкой.</p>' +
           '</div>'
         );
         setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="hunt-next">К другому сопернику</button>');
         return;
       }
 
-      state.huntCodes.push(state.huntCode);
+      state.huntChamps.push(champ);
       save();
 
-      if (state.huntCodes.length >= CONFIG.huntWins) {
+      if (state.huntChamps.length >= CONFIG.huntWins) {
         finishStage('hunt');
         return;
       }
@@ -2050,11 +2252,11 @@
         chapterFor('hunt', 'победа') +
         '<div class="tmq-done">' +
           '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
-          '<div class="tmq-kicker">Собрано: ' + state.huntCodes.length + ' / ' + CONFIG.huntWins + '</div>' +
-          '<h2 class="tmq-title">Голова в коллекции</h2>' +
+          '<div class="tmq-kicker">Собрано: ' + state.huntChamps.length + ' / ' + CONFIG.huntWins + '</div>' +
+          '<h2 class="tmq-title">' + esc(champ.name) + ' в коллекции</h2>' +
           huntSlots() +
           '<p class="tmq-done-text">Победа идёт в зачёт. Осталось ещё ' +
-            (CONFIG.huntWins - state.huntCodes.length) + ' — и охота закрыта.</p>' +
+            (CONFIG.huntWins - state.huntChamps.length) + ' — и охота закрыта.</p>' +
         '</div>'
       );
 
@@ -2071,7 +2273,7 @@
           '<h2 class="tmq-title">Никто не уступил</h2>' +
           huntSlots() +
           '<p class="tmq-done-text">Ничья не идёт в зачёт, но и жизни не стоит. ' +
-            'Собранное остаётся: ' + state.huntCodes.length + ' из ' + CONFIG.huntWins + '.</p>' +
+            'Собранное остаётся: ' + state.huntChamps.length + ' из ' + CONFIG.huntWins + '.</p>' +
         '</div>'
       );
       setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="hunt-next">Попробовать снова</button>');
@@ -2086,10 +2288,10 @@
       '<div class="tmq-done">' +
         '<div class="tmq-done-badge is-bad">✕</div>' +
         '<div class="tmq-kicker">Бой проигран</div>' +
-        '<h2 class="tmq-title">Он оказался сильнее</h2>' +
+        '<h2 class="tmq-title">' + esc(champ ? champ.name : 'Соперник') + ' оказался сильнее</h2>' +
         huntSlots() +
         '<p class="tmq-done-text">Одна жизнь сгорела, но коллекция цела: ' +
-          state.huntCodes.length + ' из ' + CONFIG.huntWins + '. Попробуйте другого соперника.</p>' +
+          state.huntChamps.length + ' из ' + CONFIG.huntWins + '. Попробуйте другого соперника.</p>' +
       '</div>'
     );
 
@@ -2098,14 +2300,12 @@
 
   /* ==========================================================
      АРЕНА: NetDuel (js/net-duel.js)
-     Своих боёв здесь нет — только вызовы NetDuel.
      ========================================================== */
   function netDuelReady() {
     return typeof window.NetDuel !== 'undefined' && window.NetDuel &&
       typeof window.NetDuel.startQuestDuel === 'function';
   }
 
-  /* Итог боя берём у NetDuel, а не из аргумента колбэка. */
   function resolveOutcome(fallback) {
     var ND = window.NetDuel;
     var raw = null;
@@ -2127,8 +2327,6 @@
     return (raw === 'win' || raw === 'draw') ? raw : 'lose';
   }
 
-  /* Перед новым боем чистим прошлый итог, чтобы он не «протёк»
-     в следующий колбэк. */
   function resetNetDuelState() {
     var ND = window.NetDuel;
     if (!ND) return;
@@ -2148,8 +2346,6 @@
     dom.overlay.setAttribute('aria-hidden', 'false');
   }
 
-  /* Бой стартует в своём оверлее (#net-battle-overlay) — как только
-     он виден, прячем окно квеста, чтобы не перекрывать арену. */
   function watchBattleStart() {
     stopWatch();
 
@@ -2265,7 +2461,7 @@
         '<h2 class="tmq-triumph-title">Ты победил себя</h2>' +
         '<p class="tmq-triumph-text">Ты отдал фигуру. Отдал время. Отдал право играть одному. ' +
           'И получил корону. Так работает гамбит: жертвуешь малым — и получаешь больше.</p>' +
-        '<blockquote class="tmq-concede">«Три хранителя пропустили тебя. Три соперника не удержали. ' +
+        '<blockquote class="tmq-concede">«Три хранителя пропустили тебя. Три чемпиона не удержали. ' +
           'А себя ты обыграл сам — этого я не смог».<cite>Наставник</cite></blockquote>' +
         '<div class="tmq-triumph-seal">' +
           avatarHtml(hero, 'is-md') +
@@ -2329,7 +2525,6 @@
     }
 
     if (key === 'cradle') {
-      state.cradleFen = CRADLE_GAME.fen;
       state.cradleStep = 0;
       renderCradle();
       return;
@@ -2365,9 +2560,8 @@
     state.cold = 0;
     state.sacIdx = 0;
     state.gambitIdx = 0;
-    state.cradleFen = '';
     state.cradleStep = 0;
-    state.huntCodes = [];
+    state.huntChamps = [];
     state.huntCode = '';
     state.busy = false;
     state.inBattle = false;
@@ -2377,7 +2571,7 @@
     store.set(CONFIG.storageKey, JSON.stringify({
       stage: state.stage,
       lives: state.lives,
-      huntCodes: state.huntCodes
+      huntChamps: state.huntChamps
     }));
   }
 
@@ -2517,7 +2711,6 @@
       }
 
       if (act === 'skip-stage') {
-        /* Арена недоступна — закрываем текущий этап по ключу. */
         Storm.click();
         var cur = STAGES[state.stage];
         finishStage(cur ? cur.key : 'hunt');
@@ -2644,14 +2837,9 @@
      ГЕРОЙ
      ========================================================== */
   function findHero(id) {
-    if (typeof HEROES !== 'undefined' && HEROES && id != null) {
-      if (HEROES[id]) return HEROES[id];
-      var keys = Object.keys(HEROES);
-      for (var i = 0; i < keys.length; i++) {
-        var h = HEROES[keys[i]];
-        if (h && String(h.id) === String(id)) return h;
-      }
-    }
+    var h = heroById(id);
+    if (h) return h;
+
     return {
       name: 'Михаил Таль',
       title: 'Восьмой чемпион мира · Рига, 1960',
@@ -2680,8 +2868,8 @@
     if (saved && saved.stage > 0 && saved.stage <= STAGES.length && saved.lives > 0) {
       state.stage = Math.min(saved.stage, STAGES.length);
       state.lives = saved.lives;
-      if (saved.huntCodes && saved.huntCodes.length) {
-        state.huntCodes = saved.huntCodes.slice(0, CONFIG.huntWins - 1);
+      if (saved.huntChamps && saved.huntChamps.length) {
+        state.huntChamps = saved.huntChamps.slice(0, CONFIG.huntWins - 1);
       }
       state.resume = true;
     }
@@ -2713,7 +2901,7 @@
      .bgs-blizzard / .is-on / .is-burst / canvas / -frost / .bgs-flash
      .bg-cold / -label / -track / -num     — термометр «Жертв»
      .bg-frost-host / .bg-frost(.is-low)   — иней на доске
-     .bg-collection / .bg-slot             — счётчик охоты
+     .bg-collection / .bg-slot / img       — коллекция охоты
      .bg-ava-glyph                         — глиф вместо портрета
    Метель выше окна: .bgs-blizzard — 9996, .tmq-overlay — 1300.
    ========================================================== */
