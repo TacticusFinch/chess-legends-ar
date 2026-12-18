@@ -9,13 +9,16 @@
    Доска и движок — BoardKit (js/board.js).
    Дуэли — NetDuel (js/net-duel.js): свои бои здесь не рисуются.
 
-   Этапы:
-     I.   Шторм     — жертвы, пока иней не сковал доску
-     II.  Развилка  — партия с нуля, «Вперёд» до вопросов
-     III. Товарищ   — штурм вдвоём, в одиночку не пройти
-     IV.  Вызов     — три победы над живым игроком (NetDuel)
-     V.   Три дуэли — Таль, Фишер, Карлсен (NetDuel)
-     VI.  Двойник   — doppel-ganger, победить себя
+   Этапы (порядок задан в STORY ниже):
+     I.   Жертвы            — отдай фигуру, выиграй партию
+     II.  Колыбель          — партия, на которой учились чемпионы
+     III. Три дуэли         — Таль, Фишер, Карлсен (NetDuel)
+     IV.  Товарищ           — три задания вместе с другом
+     V.   Дуэль с товарищем — до трёх побед (NetDuel)
+     VI.  Двойник           — doppel-ganger, победить себя
+
+   Сквозная мысль: гамбит — это когда отдаёшь малое, чтобы
+   победить вместе. Так же устроен и благотворительный турнир.
 
    API: BaikalGambit.start(heroId) / .close()
    ========================================================== */
@@ -137,6 +140,89 @@
   ];
 
   /* ==========================================================
+     СЮЖЕТ: порядок и тексты этапов
+
+     Порядок приключения задан здесь, а не порядком объявления
+     механик. Механики остались прежними, меняются номера,
+     названия и тексты:
+
+       I   Жертвы            — отдай фигуру, выиграй партию
+       II  Колыбель          — партия, на которой учились чемпионы
+       III Три дуэли         — три боя на арене
+       IV  Товарищ           — три задания вместе с другом
+       V   Дуэль с товарищем — до трёх побед
+       VI  Двойник           — победи себя
+
+     Сквозная мысль: гамбит — это когда отдаёшь малое, чтобы
+     победить вместе. Так же устроен и благотворительный турнир:
+     отдаёшь немного — помогаешь другому.
+     ========================================================== */
+  var STORY = {
+    storm: {
+      num: 'I', title: 'Жертвы', sub: 'Отдай фигуру — выиграй партию', glyph: '❄',
+      why: 'Гамбит — это когда отдаёшь маленькое, чтобы победить вместе. Отдай фигуру — и получишь победу. Как на нашем турнире: отдаёшь немного — помогаешь другим. Только не тяни: доска замерзает.',
+      brief: [
+        ['Что будет', 'Шесть позиций. В каждой нужно отдать фигуру — и выиграть.'],
+        ['Как играть', 'Нажмите фигуру, затем поле. Верный ход отгоняет иней, неверный отнимает жизнь. Замёрзнет доска — потеряешь жизнь.']
+      ]
+    },
+    fork: {
+      num: 'II', title: 'Колыбель', sub: 'Партия, на которой учились все чемпионы', glyph: '❖',
+      why: 'Давно жил человек, который отдавал фигуры лучше всех. Он отдавал ферзя так, будто это пешка, — и выигрывал партии, которые уже были проиграны. На его партии учились все чемпионы мира. Пройди её вместе с нами, ход за ходом.',
+      brief: [
+        ['Что будет', 'Одна старинная партия с самого начала. Жмите «Вперёд» — фигуры пойдут сами.'],
+        ['Как играть', 'В важный момент партия остановится и спросит: что делать дальше? Выберите ответ или сделайте ход сами.']
+      ]
+    },
+    duels: {
+      num: 'III', title: 'Три дуэли', sub: 'Три боя на арене', glyph: '♞',
+      why: 'Три сильных соперника проверят, чему ты научился. Таль, Фишер и Карлсен. Каждый бьёт по-своему. Побеждает тот, кто не боится отдавать.',
+      brief: [
+        ['Что будет', 'Три боя на арене. У каждого по пятьдесят HP.'],
+        ['Как играть', 'Выберите действие и решите задачу. Верный ход бьёт по сопернику, ошибка — по тебе.']
+      ]
+    },
+    coop: {
+      num: 'IV', title: 'Товарищ', sub: 'Три задания вместе с другом', glyph: '⚔',
+      why: 'Один ты не справишься. Позови друга. Три задания подряд, и в каждом нужны оба: память на двоих, мост через пропасть и цепочка ходов. В конце понадобится знак друга.',
+      brief: [
+        ['Что будет', 'Память на двоих: позиция гаснет через четыре секунды, у каждого свой вопрос. Мост: ошибка роняет пролёт, товарищ должен успеть закрепить. Цепочка: комбинация из трёх ходов по очереди.'],
+        ['Как играть', 'Введите код комнаты и выберите роль. Передавайте телефон по очереди. В конце введите знак друга — свой не подойдёт.']
+      ]
+    },
+    pvp: {
+      num: 'V', title: 'Дуэль с товарищем', sub: 'Три победы над тем, кто помогал', glyph: '⚡',
+      why: 'Вот и поворот. Друг, который только что помогал, теперь стоит напротив. Так устроен турнир: корона достаётся тому, кто остался один. Он не обидится — он знал правило.',
+      brief: [
+        ['Что будет', 'Дуэль с другом до трёх побед.'],
+        ['Как играть', 'Создайте стол и назовите код другу — или войдите по его коду. Победа идёт в зачёт, поражение стоит жизни.']
+      ]
+    },
+    boss: {
+      num: 'VI', title: 'Двойник', sub: 'Победи себя', glyph: '♚',
+      why: 'Последний бой — с самим собой. doppel-ganger — это ты: он играет твои дебюты и сильнее тебя на сто пунктов. Он знает, как ты думаешь. Сыграй иначе — и победишь.',
+      brief: [
+        ['Что будет', 'Шесть задач против твоей копии. Шестьдесят HP, двадцать секунд на ход.'],
+        ['Как играть', 'Найдите ход, который он не ждёт. Победа подтверждается словом судьи.']
+      ]
+    }
+  };
+
+  var STAGE_ORDER = ['storm', 'fork', 'duels', 'coop', 'pvp', 'boss'];
+
+  STAGES.forEach(function (s) {
+    var patch = STORY[s.key];
+    if (!patch) return;
+    for (var k in patch) {
+      if (Object.prototype.hasOwnProperty.call(patch, k)) s[k] = patch[k];
+    }
+  });
+
+  STAGES.sort(function (a, b) {
+    return STAGE_ORDER.indexOf(a.key) - STAGE_ORDER.indexOf(b.key);
+  });
+
+  /* ==========================================================
      ЭТАП I — ЖЕРТВЫ
      ========================================================== */
   var SACRIFICES = [
@@ -181,70 +267,98 @@
   /* ==========================================================
      ЭТАП II — ПАРТИЯ С НУЛЯ
      ========================================================== */
+  /* Старинная партия. Имён и годов не называем: игрок должен
+     пройти её сам, а не прочитать разбор в интернете.
+     Смысл ровно тот же, что у турнира: чёрные отдают пешку —
+     и получают за неё нечто большее. */
   var GAMES = [
     {
-      title: 'Легаль — Сен-Бри',
-      place: 'Париж, 1750',
+      title: 'Старинная партия',
+      place: 'XIX век',
       fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
       steps: [
         { type: 'auto', from: 'e2', to: 'e4', note: '1. e4 — белые занимают центр.' },
-        { type: 'auto', from: 'e7', to: 'e5', note: '1...e5 — симметричный ответ.' },
-        { type: 'auto', from: 'g1', to: 'f3', note: '2. Кf3 — конь нападает на пешку e5.' },
-        { type: 'auto', from: 'b8', to: 'c6', note: '2...Кc6 — пешка e5 защищена.' },
-        { type: 'auto', from: 'f1', to: 'c4', note: '3. Сc4 — итальянская партия. Слон смотрит на f7.' },
-        { type: 'auto', from: 'd7', to: 'd6', note: '3...d6 — чёрные укрепляют e5 пешкой.' },
-        { type: 'auto', from: 'b1', to: 'c3', note: '4. Кc3 — белые выводят последнего коня.' },
-        { type: 'auto', from: 'c8', to: 'g4', note: '4...Сg4 — связка: слон напал на ферзя и связал коня f3.' },
+        { type: 'auto', from: 'e7', to: 'e5', note: '1...e5 — чёрные отвечают тем же.' },
+        { type: 'auto', from: 'f2', to: 'f4', note: '2. f4 — белые отдают пешку, чтобы забрать центр. Это гамбит.' },
+        { type: 'auto', from: 'd7', to: 'd5', note: '2...d5! — чёрные не спасают свою пешку, а отдают ещё одну. Контргамбит.' },
+        { type: 'auto', from: 'e4', to: 'd5', note: '3. exd5 — белые берут. Кажется, что материал выигран.' },
+        { type: 'auto', from: 'e5', to: 'e4', note: '3...e4! — а пешка идёт вперёд, в лагерь белых. Отданная пешка оказалась сильнее взятой.' },
         {
           type: 'quiz',
-          q: 'Связанный конь под боем, ферзь под ударом. Что играют белые?',
+          q: 'Чёрные отдали пешку, но их пешка на e4 стоит в самом центре и мешает белым развиваться. Что делают белые?',
           options: [
             {
-              text: 'Кxe5! — отдать ферзя и начать ловушку',
+              text: 'Кc3 — блокируют пешку конём',
               correct: true,
-              move: { from: 'f3', to: 'e5' },
-              comment: 'Да. Кxe5! — жертва ферзя. Чёрные не устоят: Сxd1 Сxf7+ Крe7 Кd5×.'
+              move: { from: 'b1', to: 'c3' },
+              comment: 'Так и было сыграно. Конь встаёт на пути пешки — но чёрные уже получили то, что хотели: темп.'
             },
             {
-              text: 'Фe2 — увести ферзя из-под удара',
+              text: 'Фe2 — защищают пешку d5',
               correct: false,
-              comment: 'Ферзь спасён, но атаки нет. В этой партии белые не считали материал.'
+              comment: 'Ферзь вышел рано и сам попал под темп. В гамбите так не играют.'
             },
             {
-              text: 'h2-h3 — прогнать слона',
+              text: 'd2-d3 — сразу нападают на пешку',
               correct: false,
-              comment: 'h3? Сxf3 — и чёрные сами разменивают, оставляя белых без инициативы.'
+              comment: 'Рано: пешка ещё сильна, а белые только открывают свои линии.'
             }
           ]
         },
-        { type: 'auto', from: 'g4', to: 'd1', note: '5...Сxd1 — чёрные принимают вызов и забирают ферзя.' },
+        { type: 'auto', from: 'g8', to: 'f6', note: '4...Кf6 — конь выходит и нападает на пешку d5.' },
+        { type: 'auto', from: 'd2', to: 'd3', note: '5. d3 — белые подрывают пешку e4.' },
+        { type: 'auto', from: 'f8', to: 'b4', note: '5...Сb4 — слон связывает коня c3: тот прикован к королю и не может уйти.' },
+        { type: 'auto', from: 'c1', to: 'd2', note: '6. Сd2 — единственный способ закрыться.' },
+        { type: 'auto', from: 'e4', to: 'e3', note: '6...e3! — пешка идёт прямо под удар. Она мешает белым больше, чем помогает чёрным.' },
         {
           type: 'quiz',
-          q: 'Чёрные взяли ферзя. Что играют белые?',
+          q: 'Пешка на e3 стоит под боем. Что делают белые?',
           options: [
             {
-              text: 'Сxf7+ — с шахом, а дальше конь ставит мат',
+              text: 'Берут её слоном — и открывают чёрным линии',
               correct: true,
-              move: { from: 'c4', to: 'f7' },
-              comment: 'Именно так. Слон бьёт f7 с шахом, король уходит на e7, и Кd5× завершает партию.'
+              move: { from: 'd2', to: 'e3' },
+              comment: 'Так и было. Слон уходит с d2, и чёрные фигуры получают дорогу к королю. Взял пешку — отдал темп.'
             },
             {
-              text: 'Крxd1 — забрать слона обратно',
+              text: 'Игнорируют и развивают коня',
               correct: false,
-              comment: 'Материал вернулся бы, но атака исчезла. В этой партии белые не считали материал.'
+              comment: 'Пешка на e3 продолжила бы мешать, а чёрные успели бы вывести всё.'
             },
             {
-              text: 'Лxf7 — удар ладьёй',
+              text: 'Меняют ферзей',
               correct: false,
-              comment: 'Ладья с a1 не достаёт до f7. Такого хода просто нет.'
+              comment: 'Размен ферзей здесь не решает главную проблему — пешку на e3.'
             }
           ]
         },
-        { type: 'auto', from: 'e8', to: 'e7', note: '6...Крe7 — единственное поле для короля.' },
+        { type: 'auto', from: 'f6', to: 'g4', note: '7...Кg4 — конь идёт к пешке e3.' },
+        { type: 'auto', from: 'd1', to: 'e2', note: '8. Фe2 — белые защищают слона.' },
+        { type: 'auto', from: 'g4', to: 'e3', note: '8...Кxe3! — конь забирает слона.' },
+        { type: 'auto', from: 'e2', to: 'e3', note: '9. Фxe3+ — белые отыгрывают фигуру с шахом.' },
+        { type: 'auto', from: 'd8', to: 'e7', note: '9...Фe7 — чёрные закрываются ферзём.' },
+        { type: 'auto', from: 'e3', to: 'e7', note: '10. Фxe7+ — размен ферзей.' },
+        { type: 'auto', from: 'b4', to: 'e7', note: '10...Сxe7 — слон забирает ферзя.' },
         {
-          type: 'move', from: 'c3', to: 'd5',
-          task: 'Мат в один ход. Конь с c3 и слон с f7 должны сработать вместе.',
-          why: 'Кd5×! Королю некуда идти: конь d5 держит f6 и e7, конь e5 — d7 и f7, слон f7 — e8 и e6.'
+          type: 'quiz',
+          q: 'Итог: чёрные отдали пешку. Что они за неё получили?',
+          options: [
+            {
+              text: 'Темп: их пешка увела белых в защиту, а фигуры вышли вперёд',
+              correct: true,
+              comment: 'Именно так. Пешка стоила мало, а дала много: белые весь дебют только отбивались. Это и есть гамбит.'
+            },
+            {
+              text: 'Ничего — они просто потеряли пешку',
+              correct: false,
+              comment: 'Посмотрите на позицию: чёрные фигуры уже в игре, а белые ещё не развиты.'
+            },
+            {
+              text: 'Лишнюю фигуру',
+              correct: false,
+              comment: 'Фигуры остались равны. Выиграно было время, а не материал.'
+            }
+          ]
         }
       ]
     }
@@ -260,6 +374,75 @@
     { fen: '6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1', from: 'd1', to: 'd8', why: 'Фd8× — та же идея, другая линия.' },
     { fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1', from: 'a1', to: 'a8', why: 'Лa8× — ладья входит с края.' },
     { fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4', from: 'f3', to: 'f7', why: 'Фxf7× — ферзь и слон на одной диагонали.' }
+  ];
+
+  /* ==========================================================
+     КООПЕРАТИВ 1 — ПАМЯТЬ НА ДВОИХ
+     Позиция видна четыре секунды, потом фигуры исчезают.
+     У каждого свой вопрос. Оба ответили верно — задание решено.
+     Говорить можно и полезно, но память словами не заменишь.
+     ========================================================== */
+  var MEMORY_TASKS = [
+    {
+      fen: '6k1/5ppp/8/8/8/8/5PPP/1R4K1 w - - 0 1',
+      questions: [
+        { q: 'На какой вертикали стояла белая ладья?', options: [
+          { text: 'b', correct: true }, { text: 'a', correct: false }, { text: 'd', correct: false } ] },
+        { q: 'На каком поле стоял чёрный король?', options: [
+          { text: 'g8', correct: true }, { text: 'h8', correct: false }, { text: 'f8', correct: false } ] }
+      ]
+    },
+    {
+      fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4',
+      questions: [
+        { q: 'На каком поле стоял белый ферзь?', options: [
+          { text: 'f3', correct: true }, { text: 'e2', correct: false }, { text: 'd1', correct: false } ] },
+        { q: 'На каком поле стоял чёрный конь?', options: [
+          { text: 'c6', correct: true }, { text: 'b8', correct: false }, { text: 'f6', correct: false } ] }
+      ]
+    },
+    {
+      fen: '6rk/6pp/8/4N3/8/1Q6/8/7K w - - 0 1',
+      questions: [
+        { q: 'На каком поле стоял белый ферзь?', options: [
+          { text: 'b3', correct: true }, { text: 'c3', correct: false }, { text: 'b6', correct: false } ] },
+        { q: 'На каком поле стоял белый конь?', options: [
+          { text: 'e5', correct: true }, { text: 'd5', correct: false }, { text: 'f5', correct: false } ] }
+      ]
+    }
+  ];
+
+  /* ==========================================================
+     КООПЕРАТИВ 3 — ЦЕПОЧКА
+     Комбинация из трёх ходов. Первый делает Игрок 1, второй
+     (ответ соперника) идёт сам, третий — Игрок 2. Никто не
+     знает замысел другого: надо понять, зачем он пошёл туда.
+     ========================================================== */
+  var CHAIN_TASKS = [
+    {
+      fen: '6rk/6pp/8/4N3/8/1Q6/8/7K w - - 0 1',
+      steps: [
+        { who: 0, from: 'b3', to: 'g8', why: 'Фg8+! — ферзь отдаётся, чтобы ладья перекрыла выход.' },
+        { who: 'auto', from: 'h8', to: 'g8', why: 'Лxg8 — чёрные обязаны взять.' },
+        { who: 1, from: 'e5', to: 'f7', why: 'Кf7× — спёртый мат.' }
+      ]
+    },
+    {
+      fen: 'r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 5',
+      steps: [
+        { who: 0, from: 'f3', to: 'e5', why: 'Кxe5! — жертва ферзя, начало ловушки.' },
+        { who: 'auto', from: 'g4', to: 'd1', why: 'Сxd1 — чёрные принимают вызов.' },
+        { who: 1, from: 'c4', to: 'f7', why: 'Сxf7+ — атака продолжается, королю не уйти.' }
+      ]
+    },
+    {
+      fen: 'r1bq1rk1/pp1nbppp/2p1pn2/3p4/2PP4/2NBPN2/PP3PPP/R1BQ1RK1 w - - 0 1',
+      steps: [
+        { who: 0, from: 'd3', to: 'h7', why: 'Сxh7+! — «греческий подарок».' },
+        { who: 'auto', from: 'g8', to: 'h7', why: 'Крxh7 — король обязан взять.' },
+        { who: 1, from: 'f3', to: 'g5', why: 'Кg5+ — конь подключается с шахом, атака не утихает.' }
+      ]
+    }
   ];
 
   /* ==========================================================
@@ -870,11 +1053,25 @@
 
     coopCode: '',
     coopRole: '',
-    coopOrder: null,
-    coopStep: 0,
-    coopScore: [0, 0],
+    coopStage: 0,
     coopTest: false,
-    coopTestHalf: 0,
+
+    /* 1. Память на двоих */
+    coopMemIdx: 0,
+    coopMemPhase: 'show',
+    coopMemAnswers: [null, null],
+    coopMemTick: 0,
+
+    /* 2. Мост */
+    coopBeams: [0, 0],
+    coopBridgeIdx: 0,
+    coopPending: false,
+    coopPendingTick: 0,
+
+    /* 3. Цепочка */
+    coopChainIdx: 0,
+    coopChainStep: 0,
+    coopChainFen: '',
 
     pvpWins: 0,
     pvpCode: '',
@@ -1093,10 +1290,22 @@
     dom.beat.classList.add('is-in');
   }
 
+  /* Номер и название главы берём из маршрута: порядок этапов
+     задан в STORY, а в вызовах остались старые ярлыки механик. */
+  var CHAPTER_KEY = { I: 'storm', II: 'fork', III: 'coop', IV: 'pvp', V: 'duels', VI: 'boss' };
+
   function chapter(num, title, note) {
+    var key = CHAPTER_KEY[num];
+    var n = num;
+    var t = title;
+
+    for (var i = 0; i < STAGES.length; i++) {
+      if (STAGES[i].key === key) { n = STAGES[i].num; t = STAGES[i].title; break; }
+    }
+
     return '<div class="tmq-chapter">' +
-      '<span class="tmq-chapter-num">' + esc(num) + '</span>' +
-      '<span class="tmq-chapter-title">' + esc(title) + '</span>' +
+      '<span class="tmq-chapter-num">' + esc(n) + '</span>' +
+      '<span class="tmq-chapter-title">' + esc(t) + '</span>' +
       '<span class="tmq-chapter-note">' + esc(note || '') + '</span>' +
     '</div>';
   }
@@ -1104,6 +1313,7 @@
   function setBody(html) {
     stopTimer();
     stopFrost();
+    stopCoopTicks();
     if (state.board && state.board.destroy) {
       try { state.board.destroy(); } catch (e) {}
     }
@@ -1230,11 +1440,11 @@
           '</span>' +
         '</div>' +
         '<div class="tmq-story">' +
-          '<p class="is-lead">Гамбит — это когда отдают фигуру, чтобы получить большее.</p>' +
-          '<p>Шесть этапов впереди. Шторм — пять жертв, пока иней не сковал доску. ' +
-            'Развилка — партия чемпиона с вопросами. Товарищ — штурм вдвоём: в одиночку не пройти.</p>' +
-          '<p>Дальше — Вызов: три победы над живым игроком. Три дуэли с чемпионами эпохи. ' +
-            'И Двойник — тот, кто знает твои ходы лучше тебя.</p>' +
+          '<p class="is-lead">Гамбит — это когда отдаёшь маленькое, чтобы победить вместе.</p>' +
+          '<p>Отдал фигуру — выиграл партию. Отдал немного — помог другому. ' +
+            'Так устроен наш турнир: сначала отдаёшь, потом получаешь.</p>' +
+          '<p>Шесть уроков. Я пройду их с тобой и подскажу, где ты споткнёшься. ' +
+            'Ошибаться можно: жизней пять.</p>' +
         '</div>' +
         '<div class="tmq-stakes">' +
           '<span><b>' + STAGES.length + '</b> этапов</span>' +
@@ -1295,20 +1505,20 @@
   }
 
   var DONE_TITLES = [
-    'Этап «Шторм» пройден',
-    'Этап «Развилка» пройдена',
-    'Этап «Товарищ» пройден',
-    'Три победы в вызовах',
+    'Первый урок пройден',
+    'Второй урок пройден',
     'Три дуэли позади',
-    'Двойник повержен'
+    'Ты нашёл друга',
+    'Ты остался один',
+    'Ты победил себя'
   ];
 
   var DONE_TEXTS = [
-    'Иней так и не сомкнулся, и шесть жертв — ни одной лишней. Фигуру отдают, чтобы получить позицию.',
-    'Ты прошёл партию чемпиона ход за ходом. Теперь ты видел её изнутри.',
-    'Общий штурм выдержан: твоя половина и половина товарища сошлись по печатям.',
-    'Три живых соперника, три победы. За доской они были так же осторожны, как и ты.',
-    'Три соперника позади. Впереди — тот, кто знает тебя лучше всех.',
+    'Ты отдал фигуру — и выиграл. Так работает гамбит: отдаёшь малое, получаешь большое.',
+    'Ты прошёл партию, на которой учились все чемпионы мира. Теперь ты видел, как отдают фигуры.',
+    'Три соперника проверили тебя. Ты выстоял.',
+    'Вдвоём вы сделали то, что один не смог. Это и есть общая победа.',
+    'Друг стал соперником — так устроен турнир. Теперь ты один.',
     'Ты победил себя. Осталось назвать слово судьи.'
   ];
 
@@ -1562,6 +1772,9 @@
     var host = dom.body.querySelector('#bg-board');
 
     state.board = mountBoard(host, state.forkFen, {
+      /* В «Развилке» доска всегда от белых: игрок смотрит партию
+         глазами чемпиона, а не того, чей сейчас ход. */
+      orientation: 'white',
       solution: step.type === 'move' ? { from: step.from, to: step.to } : null,
       onResult: function (ok) {
         /* В тесте и на автопоказе доска только показывает позицию */
@@ -1669,7 +1882,9 @@
       chapter('III', 'Товарищ', 'комната') +
       '<div class="tmq-question">Этот этап проходится только вдвоём</div>' +
       '<div class="tmq-copy">' +
-        '<p>Шесть задач делятся на две половины. Каждое устройство решает свою и выдаёт печать — четыре цифры. В финале этапа нужна печать товарища: своя не подойдёт, а без второго устройства её взять негде.</p>' +
+        '<p>Один ты не справишься. Позови друга: вместе вы решите то, что один не решит.</p>' +
+        '<p>Три задания подряд: память на двоих, мост и цепочка. В каждом нужны оба — по очереди передавайте телефон.</p>' +
+        '<p>В конце понадобится знак друга — четыре цифры. Свой не подойдёт.</p>' +
       '</div>' +
       '<div class="tmq-step">' +
         '<div class="tmq-step-title">Код комнаты</div>' +
@@ -1681,11 +1896,11 @@
       '<div class="tmq-options">' +
         '<button class="tmq-opt" type="button" data-act="coop-role" data-role="A">' +
           '<span class="tmq-opt-mark">1</span>' +
-          '<span class="tmq-opt-text">Я — Игрок 1. Беру задачи 1, 3 и 5</span>' +
+          '<span class="tmq-opt-text">Я — Игрок 1</span>' +
         '</button>' +
         '<button class="tmq-opt" type="button" data-act="coop-role" data-role="B">' +
           '<span class="tmq-opt-mark">2</span>' +
-          '<span class="tmq-opt-text">Я — Игрок 2. Беру задачи 2, 4 и 6</span>' +
+          '<span class="tmq-opt-text">Я — Игрок 2</span>' +
         '</button>' +
       '</div>'
     );
@@ -1693,26 +1908,210 @@
     say('Одному штурмовать холодно. Позовите товарища и назовите ему код комнаты.');
   }
 
+  /* ==========================================================
+     ЭТАП IV — ТРИ КООПЕРАТИВА
+     Три разных задания подряд, и каждое держится на том, что
+     один его не пройдёт:
+
+       1. Память на двоих — позиция гаснет, у каждого свой вопрос
+       2. Мост           — ошибка роняет пролёт, товарищ держит
+       3. Цепочка        — комбинация из трёх ходов по очереди
+     ========================================================== */
+  function coopWho(player) {
+    return player === 0 ? 'Игрок 1' : 'Игрок 2';
+  }
+
   function renderCoop() {
     state.screen = 'coop';
 
     if (!state.coopRole) { renderCoopRole(); return; }
-    if (!state.coopOrder) state.coopOrder = coopHalf(state.coopCode, state.coopRole);
 
-    if (state.coopStep >= state.coopOrder.length) { renderCoopSeal(); return; }
+    if (state.coopStage === 0) renderCoopMemory();
+    else if (state.coopStage === 1) renderCoopBridge();
+    else if (state.coopStage === 2) renderCoopChain();
+    else coopFinish();
+  }
 
-    var task = COOP_TASKS[state.coopOrder[state.coopStep]];
-    var who = state.coopRole === 'A' ? 'Игрок 1' : 'Игрок 2';
-    var mine = state.coopRole === 'A' ? state.coopScore[0] : state.coopScore[1];
+  function coopFinish() {
+    stopCoopTicks();
+    if (state.coopTest) { finishStage(2); return; }
+    renderCoopSeal();
+  }
+
+  function stopCoopTicks() {
+    if (state.coopMemTick) { clearInterval(state.coopMemTick); state.coopMemTick = 0; }
+    if (state.coopPendingTick) { clearInterval(state.coopPendingTick); state.coopPendingTick = 0; }
+  }
+
+  /* ---------- 1. ПАМЯТЬ НА ДВОИХ ---------- */
+  function memoryQuestions(task) {
+    var out = '';
+
+    for (var p = 0; p < 2; p++) {
+      var q = task.questions[p];
+      var picked = state.coopMemAnswers[p];
+
+      var opts = q.options.map(function (o, i) {
+        var cls = 'tmq-opt';
+        if (picked !== null) {
+          if (o.correct) cls += ' is-correct';
+          else if (i === picked) cls += ' is-wrong';
+        }
+        return '<button class="' + cls + '" type="button" data-mem="' + p + ':' + i + '"' +
+          (picked !== null ? ' disabled' : '') + '>' +
+          '<span class="tmq-opt-mark">' + String.fromCharCode(1040 + i) + '</span>' +
+          '<span class="tmq-opt-text">' + esc(o.text) + '</span></button>';
+      }).join('');
+
+      out += '<div class="bg-mem-block">' +
+        '<div class="bg-mem-who">' + coopWho(p) + '</div>' +
+        '<div class="tmq-question">' + esc(q.q) + '</div>' +
+        '<div class="tmq-options">' + opts + '</div>' +
+      '</div>';
+    }
+
+    return out;
+  }
+
+  function renderCoopMemory() {
+    state.screen = 'coop-memory';
+
+    var task = MEMORY_TASKS[state.coopMemIdx];
+    if (!task) { state.coopStage = 1; renderCoop(); return; }
+
+    var hidden = state.coopMemPhase === 'ask';
 
     setBody(
-      chapter('III', 'Товарищ', (state.coopStep + 1) + ' / ' + state.coopOrder.length) +
-      '<div class="tmq-stage-head">' +
-        '<span class="tmq-badge">Комната ' + esc(state.coopCode) + ' · ' + who + '</span>' +
-        '<span class="tmq-sides">решено ' + mine + ' / ' + state.coopOrder.length + '</span>' +
+      chapter('IV', 'Товарищ', 'память · ' + (state.coopMemIdx + 1) + ' / ' + MEMORY_TASKS.length) +
+      '<div class="tmq-question">' + (hidden
+        ? 'Доска пуста. Каждый отвечает на свой вопрос — вспоминайте.'
+        : 'Смотрите на позицию. Через четыре секунды фигуры исчезнут.') + '</div>' +
+      '<div class="tmq-board-host' + (hidden ? ' bg-memory-hidden' : '') + '">' +
+        '<div class="tmq-board-mount" id="bg-board"></div>' +
       '</div>' +
-      timerMarkup(CONFIG.coopSeconds) +
-      '<div class="tmq-question">Мат в один ход. Это ваша половина — товарищ решит свою.</div>' +
+      (hidden
+        ? memoryQuestions(task)
+        : '<div class="bgs-timer">' +
+            '<span class="bgs-timer-label">Смотри</span>' +
+            '<span class="bgs-timer-track"><i id="bg-mem-fill"></i></span>' +
+            '<span class="bgs-timer-sec" id="bg-mem-sec">4</span>' +
+          '</div>')
+    );
+
+    var host = dom.body.querySelector('#bg-board');
+    state.board = mountBoard(host, task.fen, { orientation: 'white' });
+
+    if (!hidden) { startMemoryCountdown(); return; }
+
+  }
+
+  /* Ответ в «Памяти на двоих». Слушатель один — в bindActions,
+     иначе он накапливался бы при каждой перерисовке. */
+  function handleMemoryAnswer(btn) {
+    var task = MEMORY_TASKS[state.coopMemIdx];
+    if (!task) return;
+
+    var parts = btn.getAttribute('data-mem').split(':');
+    var p = Number(parts[0]);
+    var i = Number(parts[1]);
+    var opt = task.questions[p] && task.questions[p].options[i];
+    if (!opt) return;
+
+    state.coopMemAnswers[p] = i;
+
+    if (!opt.correct) {
+      Storm.wrong();
+      say(coopWho(p) + ' не вспомнил. Позиция была перед вами четыре секунды.');
+      var alive = loseLife('Память подвела в парном задании');
+      if (!alive) return;
+      state.coopMemAnswers = [null, null];
+      state.coopMemPhase = 'show';
+      after(500, function () { renderCoopMemory(); });
+      return;
+    }
+
+    Storm.right();
+
+    if (state.coopMemAnswers[0] !== null && state.coopMemAnswers[1] !== null) {
+      state.coopMemIdx++;
+      state.coopMemAnswers = [null, null];
+      state.coopMemPhase = 'show';
+
+      if (state.coopMemIdx >= MEMORY_TASKS.length) {
+        state.coopStage = 1;
+        after(400, function () { renderCoop(); });
+        return;
+      }
+
+      after(400, function () { renderCoopMemory(); });
+      return;
+    }
+
+    renderCoopMemory();
+  }
+
+  function startMemoryCountdown() {
+    stopCoopTicks();
+
+    var left = 4000;
+    var total = 4000;
+    var last = Date.now();
+
+    state.coopMemTick = setInterval(function () {
+      if (!isOpen() || !dom.body.querySelector('#bg-mem-fill')) {
+        stopCoopTicks();
+        return;
+      }
+
+      var now = Date.now();
+      left -= (now - last);
+      last = now;
+
+      var fill = dom.body.querySelector('#bg-mem-fill');
+      var sec = dom.body.querySelector('#bg-mem-sec');
+
+      if (fill) fill.style.width = Math.max(0, (left / total) * 100).toFixed(1) + '%';
+      if (sec) sec.textContent = String(Math.max(0, Math.ceil(left / 1000)));
+
+      if (left <= 0) {
+        stopCoopTicks();
+        state.coopMemPhase = 'ask';
+        Storm.ice();
+        renderCoopMemory();
+      }
+    }, 100);
+  }
+
+  /* ---------- 2. МОСТ ---------- */
+  function bridgeMarkup() {
+    var cells = '';
+    var left = state.coopBeams[0];
+    var right = state.coopBeams[1];
+
+    for (var i = 0; i < 6; i++) {
+      var on = (i < left) || (i >= 6 - right);
+      cells += '<i class="bg-beam' + (on ? ' is-on' : '') + '"></i>';
+    }
+
+    return '<div class="bg-bridge' + (state.coopPending ? ' is-shaking' : '') + '">' +
+      '<span class="bg-bridge-bank is-left"></span>' +
+      '<span class="bg-bridge-span">' + cells + '</span>' +
+      '<span class="bg-bridge-bank is-right"></span>' +
+    '</div>';
+  }
+
+  function renderCoopBridge() {
+    state.screen = 'coop-bridge';
+
+    var task = COOP_TASKS[state.coopBridgeIdx % COOP_TASKS.length];
+    var player = state.coopBridgeIdx % 2;
+    var who = coopWho(player);
+
+    setBody(
+      chapter('IV', 'Товарищ', 'мост · ' + (state.coopBridgeIdx + 1) + ' / ' + COOP_TASKS.length) +
+      bridgeMarkup() +
+      '<div class="tmq-sub">Строит ' + who + '</div>' +
+      '<div class="tmq-question">Мат в один ход. Верный ход — балка. Ошибка — пролёт дрожит, и товарищ должен успеть закрепить.</div>' +
       '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
       '<div id="bg-fb"></div>'
     );
@@ -1722,33 +2121,141 @@
     state.board = mountBoard(host, task.fen, {
       solution: { from: task.from, to: task.to },
       onResult: function (ok) {
+        if (state.coopPending) return;
+
         if (!ok) {
-          say('Мимо. Жизни общие — ошибка бьёт по обоим.');
-          loseLife('Ошибка в парном штурме');
+          Storm.wrong();
+          say('Балка встала криво. Передайте телефон — товарищ должен закрепить пролёт.');
+          startBridgePending(player);
           return;
         }
 
-        stopTimer();
         Storm.right();
-        if (state.coopRole === 'A') state.coopScore[0]++;
-        else state.coopScore[1]++;
-        state.coopStep++;
+        state.coopBeams[player]++;
+        state.coopBridgeIdx++;
 
         var fb = dom.body.querySelector('#bg-fb');
         if (fb) {
-          fb.innerHTML = '<div class="tmq-feedback is-ok"><b>' + who + ' решил.</b> ' +
+          fb.innerHTML = '<div class="tmq-feedback is-ok"><b>Балка на месте.</b> ' +
             esc(task.why) + '</div>';
         }
 
-        setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="coop-next">' +
-          (state.coopStep < state.coopOrder.length ? 'Дальше' : 'К печати') + '</button>');
+        if (state.coopBeams[0] + state.coopBeams[1] >= 6) {
+          state.coopStage = 2;
+          setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="coop-next">Мост сомкнулся</button>');
+          return;
+        }
+
+        setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="coop-next">Дальше</button>');
       }
     });
+  }
 
-    startTimer(CONFIG.coopSeconds, function () {
-      say('Время вышло. Штурм не прощает пауз.');
-      var alive = loseLife('Время вышло в парном штурме');
-      if (alive) after(500, function () { renderCoop(); });
+  function startBridgePending(player) {
+    stopCoopTicks();
+    state.coopPending = true;
+
+    var left = 3;
+    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="bridge-secure">' +
+      'Закрепить пролёт · ' + left + '</button>');
+
+    var bridge = dom.body.querySelector('.bg-bridge');
+    if (bridge) bridge.classList.add('is-shaking');
+
+    state.coopPendingTick = setInterval(function () {
+      if (!isOpen()) { stopCoopTicks(); return; }
+
+      left--;
+
+      if (left <= 0) {
+        stopCoopTicks();
+        state.coopPending = false;
+        state.coopBeams[player] = Math.max(0, state.coopBeams[player] - 2);
+        Storm.ice();
+        say('Пролёт рухнул. Товарищ не успел закрепить.');
+        var alive = loseLife('Пролёт рухнул: товарищ не успел закрепить');
+        if (alive) after(500, function () { renderCoopBridge(); });
+        return;
+      }
+
+      var btn = dom.foot.querySelector('[data-act="bridge-secure"]');
+      if (btn) btn.textContent = 'Закрепить пролёт · ' + left;
+    }, 1000);
+  }
+
+  /* ---------- 3. ЦЕПОЧКА ---------- */
+  function renderCoopChain() {
+    state.screen = 'coop-chain';
+
+    var task = CHAIN_TASKS[state.coopChainIdx];
+    if (!task) { state.coopStage = 3; coopFinish(); return; }
+
+    if (!state.coopChainFen) state.coopChainFen = task.fen;
+
+    var step = task.steps[state.coopChainStep];
+
+    if (!step) {
+      state.coopChainIdx++;
+      state.coopChainStep = 0;
+      state.coopChainFen = '';
+
+      if (state.coopChainIdx >= CHAIN_TASKS.length) {
+        state.coopStage = 3;
+        coopFinish();
+        return;
+      }
+
+      renderCoopChain();
+      return;
+    }
+
+    /* Ответ соперника идёт сам — цепочка не должна рваться */
+    if (step.who === 'auto') {
+      state.coopChainFen = applyUci(state.coopChainFen, step.from, step.to);
+      state.coopChainStep++;
+      Storm.move();
+      after(420, function () { renderCoopChain(); });
+      return;
+    }
+
+    var who = coopWho(step.who);
+
+    setBody(
+      chapter('IV', 'Товарищ', 'цепочка · ' + (state.coopChainIdx + 1) + ' / ' + CHAIN_TASKS.length) +
+      '<div class="tmq-sub">Ходит ' + who + '</div>' +
+      '<div class="tmq-question">Комбинация из трёх ходов. Первый делает Игрок 1, третий — Игрок 2. Поймите замысел друг друга.</div>' +
+      '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
+      '<div id="bg-fb"></div>'
+    );
+
+    var host = dom.body.querySelector('#bg-board');
+
+    state.board = mountBoard(host, state.coopChainFen, {
+      solution: { from: step.from, to: step.to },
+      onResult: function (ok) {
+        if (!ok) {
+          Storm.wrong();
+          say('Цепочка порвалась. ' + who + ' не понял замысел.');
+          var alive = loseLife('Цепочка порвалась в парном задании');
+          if (!alive) return;
+          state.coopChainFen = task.fen;
+          state.coopChainStep = 0;
+          after(500, function () { renderCoopChain(); });
+          return;
+        }
+
+        Storm.right();
+        state.coopChainFen = applyUci(state.coopChainFen, step.from, step.to);
+        state.coopChainStep++;
+
+        var fb = dom.body.querySelector('#bg-fb');
+        if (fb) {
+          fb.innerHTML = '<div class="tmq-feedback is-ok"><b>' + who + ' продолжил.</b> ' +
+            esc(step.why) + '</div>';
+        }
+
+        after(600, function () { renderCoopChain(); });
+      }
     });
   }
 
@@ -1756,43 +2263,6 @@
     state.screen = 'coop-seal';
     var mine = sealFor(state.coopCode, state.coopRole);
     var who = state.coopRole === 'A' ? 'Игрок 1' : 'Игрок 2';
-
-    /* Тест-режим: код комнаты 0000 — обе половины на одном устройстве.
-       В турнире печати приходят с двух телефонов, здесь — с одного. */
-    if (state.coopTest && state.coopTestHalf === 0) {
-      setBody(
-        chapter('III', 'Товарищ', 'тест') +
-        '<div class="tmq-done">' +
-          '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
-          '<div class="tmq-kicker">Тест-режим · первая половина</div>' +
-          '<h2 class="tmq-title">Ваша печать: ' + mine + '</h2>' +
-          '<p class="tmq-done-text">Код 0000 запускает проверку на одном устройстве. ' +
-            'Сейчас сыграете вторую половину как Игрок 2 — и этап закроется.</p>' +
-        '</div>'
-      );
-      setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="coop-test-half">' +
-        'Играть вторую половину</button>');
-      say('Тест-режим: вторая половина — на этом же устройстве.');
-      return;
-    }
-
-    if (state.coopTest && state.coopTestHalf === 1) {
-      setBody(
-        chapter('III', 'Товарищ', 'тест') +
-        '<div class="tmq-done">' +
-          '<div class="tmq-done-badge"><i class="tmq-check" aria-hidden="true"></i></div>' +
-          '<div class="tmq-kicker">Тест-режим · обе половины</div>' +
-          '<h2 class="tmq-title">Печати сошлись</h2>' +
-          '<p class="tmq-done-text">Игрок 1 — ' + sealFor(state.coopCode, 'A') + ', ' +
-            'Игрок 2 — ' + sealFor(state.coopCode, 'B') + '. ' +
-            'В турнире эти печати приходят с двух устройств, здесь — с одного.</p>' +
-        '</div>'
-      );
-      setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="coop-test-finish">' +
-        'Этап пройден</button>');
-      say('Тест пройден. В турнире печать товарища приходит с его устройства.');
-      return;
-    }
 
     setBody(
       chapter('III', 'Товарищ', 'печать') +
@@ -1822,6 +2292,46 @@
   function netDuelReady() {
     return typeof window.NetDuel !== 'undefined' && window.NetDuel &&
       typeof window.NetDuel.startQuestDuel === 'function';
+  }
+
+  /* Итог боя берём у NetDuel, а не из аргумента колбэка.
+     Причина: closeVictoryModal() передаёт lastOutcome, но если
+     бой закончился не через модалку (выход из боя, обрыв,
+     повторный вход), в колбэк может прийти пустое значение или
+     итог предыдущей партии. Тогда поражение засчитывалось как
+     победа. Здесь три источника по убыванию надёжности:
+       1) NetDuel.lastOutcome — выставляется в endBattle();
+       2) HP на момент возврата;
+       3) аргумент колбэка.
+     Всё, что не 'win' и не 'draw', считается поражением. */
+  function resolveOutcome(fallback) {
+    var ND = window.NetDuel;
+    var raw = null;
+
+    if (ND) {
+      if (ND.lastOutcome === 'win' || ND.lastOutcome === 'lose' || ND.lastOutcome === 'draw') {
+        raw = ND.lastOutcome;
+      }
+
+      if (!raw && typeof ND.myHp === 'number' && typeof ND.enemyHp === 'number') {
+        if (ND.myHp <= 0 && ND.enemyHp <= 0) raw = 'draw';
+        else if (ND.enemyHp <= 0) raw = 'win';
+        else if (ND.myHp <= 0) raw = 'lose';
+      }
+    }
+
+    if (!raw) raw = fallback;
+
+    return (raw === 'win' || raw === 'draw') ? raw : 'lose';
+  }
+
+  /* Перед новым боем чистим прошлый итог, чтобы он не «протёк»
+     в следующий колбэк. */
+  function resetNetDuelState() {
+    var ND = window.NetDuel;
+    if (!ND) return;
+    ND.lastOutcome = null;
+    ND.questHook = null;
   }
 
   function hideQuestForBattle() {
@@ -1931,6 +2441,8 @@
     state.pvpCode = code;
     state.pvpWins = state.pvpWins || 0;
 
+    resetNetDuelState();
+
     renderPvpWait(code);
     watchBattleStart();
 
@@ -1969,6 +2481,9 @@
     clearTimeout(state.pvpWaitTimer);
 
     restoreQuestAfterBattle();
+
+    /* Итог — из NetDuel, а не из аргумента: см. resolveOutcome() */
+    outcome = resolveOutcome(outcome);
 
     var ND = window.NetDuel;
     if (ND) ND.questHook = null;
@@ -2072,6 +2587,7 @@
     state.inBattle = true;
 
     hideQuestForBattle();
+    resetNetDuelState();
 
     var started = false;
     try {
@@ -2082,7 +2598,7 @@
           state.inBattle = false;
           state.busy = false;
           restoreQuestAfterBattle();
-          handleDuelResult(duel, outcome);
+          handleDuelResult(duel, resolveOutcome(outcome));
         }
       });
     } catch (e) {
@@ -2306,8 +2822,8 @@
         '<div class="tmq-triumph-crown" aria-hidden="true">❄</div>' +
         '<div class="tmq-kicker">Двойник повержен</div>' +
         '<h2 class="tmq-triumph-title">Ты победил себя</h2>' +
-        '<p class="tmq-triumph-text">Шесть этапов, три живых соперника, три соперника эпохи ' +
-          'и одна партия с самим собой. Гамбит сработал: ты отдавал фигуры — и получил корону.</p>' +
+        '<p class="tmq-triumph-text">Ты отдал фигуру. Отдал свою игру. Отдал друга. ' +
+          'И получил корону. Так работает гамбит: жертвуешь малым — и получаешь больше.</p>' +
         '<div class="tmq-triumph-seal">' +
           avatarHtml(hero, 'is-md') +
           '<div class="tmq-triumph-name">' + esc(hero.name || 'Чемпион') + '</div>' +
@@ -2344,34 +2860,57 @@
      ОБЩЕЕ: этапы, сохранение
      ========================================================== */
   function enterStage(i) {
-    if (i === 0) {
+    var s = STAGES[i];
+    if (!s) { renderVictory(); return; }
+
+    var key = s.key;
+
+    if (key === 'storm') {
       state.cold = 0;
       state.coldStage = 0;
       renderStorm();
-    } else if (i === 1) {
+    } else if (key === 'fork') {
       state.forkFen = GAMES[0].fen;
       state.forkStep = 0;
       state.forkNote = null;
       renderFork();
-    } else if (i === 2) {
+    } else if (key === 'duels') {
+      renderDuelIntro();
+    } else if (key === 'coop') {
       state.coopCode = '';
       state.coopRole = '';
       state.coopTest = false;
-      state.coopTestHalf = 0;
-      state.coopOrder = null;
-      state.coopStep = 0;
-      state.coopScore = [0, 0];
+      state.coopStage = 0;
+      state.coopMemIdx = 0;
+      state.coopMemPhase = 'show';
+      state.coopMemAnswers = [null, null];
+      state.coopBeams = [0, 0];
+      state.coopBridgeIdx = 0;
+      state.coopPending = false;
+      state.coopChainIdx = 0;
+      state.coopChainStep = 0;
+      state.coopChainFen = '';
       renderCoop();
-    } else if (i === 3) {
+    } else if (key === 'pvp') {
       renderPvpIntro();
-    } else if (i === 4) {
-      renderDuelIntro();
     } else {
       renderBossIntro();
     }
   }
 
   function finishStage(i) {
+    /* Вызовы finishStage() остались с прежними номерами механик
+       (0 — жертвы, 1 — партия, 2 — товарищ, 3 — вызов,
+       4 — дуэли, 5 — двойник). Переводим их в новый порядок. */
+    var LEGACY = ['storm', 'fork', 'coop', 'pvp', 'duels', 'boss'];
+    var key = LEGACY[i];
+    var idx = -1;
+
+    for (var k = 0; k < STAGES.length; k++) {
+      if (STAGES[k].key === key) { idx = k; break; }
+    }
+    if (idx >= 0) i = idx;
+
     stopFrost();
     stopWatch();
     state.stage = i + 1;
@@ -2394,10 +2933,16 @@
     state.coopCode = '';
     state.coopRole = '';
     state.coopTest = false;
-    state.coopTestHalf = 0;
-    state.coopOrder = null;
-    state.coopStep = 0;
-    state.coopScore = [0, 0];
+    state.coopStage = 0;
+    state.coopMemIdx = 0;
+    state.coopMemPhase = 'show';
+    state.coopMemAnswers = [null, null];
+    state.coopBeams = [0, 0];
+    state.coopBridgeIdx = 0;
+    state.coopPending = false;
+    state.coopChainIdx = 0;
+    state.coopChainStep = 0;
+    state.coopChainFen = '';
     state.pvpWins = 0;
     state.pvpCode = '';
     state.duelIdx = 0;
@@ -2426,6 +2971,14 @@
      ДЕЙСТВИЯ ИНТЕРФЕЙСА
      ========================================================== */
   function bindActions() {
+    /* Ответы «Памяти на двоих» — отдельный делегированный слушатель,
+       чтобы он не дублировался при перерисовке экрана. */
+    dom.overlay.addEventListener('click', function (e) {
+      var mem = e.target.closest ? e.target.closest('[data-mem]') : null;
+      if (!mem || mem.disabled) return;
+      handleMemoryAnswer(mem);
+    });
+
     dom.overlay.addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('[data-act]') : null;
       if (!btn) return;
@@ -2503,11 +3056,19 @@
         Storm.click();
         state.coopCode = code;
         state.coopTest = (code === '0000');
-        state.coopTestHalf = 0;
         state.coopRole = btn.getAttribute('data-role') === 'B' ? 'B' : 'A';
-        state.coopOrder = coopHalf(code, state.coopRole);
-        state.coopStep = 0;
-        state.coopScore = [0, 0];
+
+        state.coopStage = 0;
+        state.coopMemIdx = 0;
+        state.coopMemPhase = 'show';
+        state.coopMemAnswers = [null, null];
+        state.coopBeams = [0, 0];
+        state.coopBridgeIdx = 0;
+        state.coopPending = false;
+        state.coopChainIdx = 0;
+        state.coopChainStep = 0;
+        state.coopChainFen = '';
+
         renderCoop();
         return;
       }
@@ -2515,6 +3076,15 @@
       if (act === 'coop-next') {
         Storm.click();
         renderCoop();
+        return;
+      }
+
+      if (act === 'bridge-secure') {
+        Storm.click();
+        stopCoopTicks();
+        state.coopPending = false;
+        say('Пролёт закреплён. Стройте дальше.');
+        renderCoopBridge();
         return;
       }
 
@@ -2545,22 +3115,6 @@
         }
 
         Storm.chime();
-        finishStage(2);
-        return;
-      }
-
-      if (act === 'coop-test-half') {
-        Storm.click();
-        state.coopRole = state.coopRole === 'A' ? 'B' : 'A';
-        state.coopOrder = coopHalf(state.coopCode, state.coopRole);
-        state.coopStep = 0;
-        state.coopTestHalf = 1;
-        renderCoop();
-        return;
-      }
-
-      if (act === 'coop-test-finish') {
-        Storm.click();
         finishStage(2);
         return;
       }
