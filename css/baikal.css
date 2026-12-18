@@ -120,6 +120,17 @@
 
 #bg-overlay .tmq-stakes b { color: #7de3ff; }
 
+/* Строка-вопрос под плашкой героя: «Это вы его выбрали…» */
+.bg-plate-note {
+  display: block;
+  margin-top: 6px;
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.3px;
+  color: #7f9db1;
+  font-style: italic;
+}
+
 /* Заголовки */
 #bg-overlay .tmq-chapter-num { color: #7de3ff; }
 #bg-overlay .tmq-chapter-title { color: #9fc4d8; }
