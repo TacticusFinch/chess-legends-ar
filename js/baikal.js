@@ -429,7 +429,7 @@
       ]
     },
     {
-      fen: 'r1bqkbnr/pppp1ppp/8/4n3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 0 4',
+      fen: 'r1bqkb1r/pppp1ppp/2n2n2/4N3/4P3/2N5/PPPP1PPP/R1BQKB1R b KQkq - 0 4',
       q: 'Белые отдают коня на e5, чтобы вывести второго коня с темпом. Назовите гамбит.',
       options: [
         { text: 'Гамбит Хэллоуина', correct: true,
