@@ -325,8 +325,8 @@
       },
       { type: 'auto', moves: [['c8', 'g4']],
         note: '10...Сg4 — слон связывает коня e2.' },
-      { type: 'auto', moves: [['c2', 'c4']],
-        note: '11. c4 — белые пытаются закрепиться в центре.' },
+      { type: 'auto', moves: [['c3', 'c4']],
+        note: '11. c4 — пешка с c3 идёт вперёд, белые закрепляются в центре.' },
       { type: 'auto', moves: [['c7', 'c6']],
         note: '11...c6 — чёрные подрывают пешку d5.' },
       { type: 'auto', moves: [['d5', 'c6']],
@@ -1926,6 +1926,34 @@
     }).join('');
   }
 
+  /* Если ход в данных нелегален, движок его не применит и доска
+     замрёт. Чтобы это не осталось незамеченным, показываем
+     предупреждение прямо на экране шага. */
+  function cradleBrokenWarning(step, fen) {
+    var moves = [];
+
+    if (step.moves && step.moves.length) {
+      moves = step.moves;
+    } else if (step.type === 'move') {
+      moves = [[step.from, step.to]];
+    } else if (step.type === 'quiz') {
+      var right = null;
+      for (var i = 0; i < step.options.length; i++) {
+        if (step.options[i].correct) right = step.options[i];
+      }
+      if (right && right.move) moves = [[right.move.from, right.move.to]];
+    }
+
+    for (var m = 0; m < moves.length; m++) {
+      if (applyUci(fen, moves[m][0], moves[m][1]) === fen) {
+        return '<div class="tmq-feedback is-bad">Ход ' + esc(moves[m][0]) + '–' +
+          esc(moves[m][1]) + ' в этой позиции невозможен. Проверьте данные шага.</div>';
+      }
+    }
+
+    return '';
+  }
+
   function renderCradle() {
     state.screen = 'cradle';
 
@@ -1953,7 +1981,8 @@
       sides +
       '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
       (isQuiz ? '<div class="tmq-options" id="bg-cradle">' + cradleButtons(step) + '</div>' : '') +
-      '<div id="bg-fb"></div>'
+      '<div id="bg-fb"></div>' +
+      cradleBrokenWarning(step, fen)
     );
 
     var host = dom.body.querySelector('#bg-board');
