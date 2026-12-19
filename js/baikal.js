@@ -213,6 +213,51 @@
      появляется вопрос с вариантами. Позиция собирается движком
      из списка ходов, поэтому FEN не расходится с партией.
      ========================================================== */
+  /* ----------------------------------------------------------
+     КАК ПРАВИТЬ ВОПРОСЫ
+
+     Ниже — объект CRADLE. Позиция НЕ пишется вручную: она
+     собирается из start и всех предыдущих ходов, поэтому FEN
+     всегда совпадает с партией.
+
+       CRADLE = {
+         title: '...',   заголовок в шапке этапа
+         place: '...',   подпись справа (город, год)
+         start: 'FEN',   начальная позиция
+         steps: [ ... ]  шаги партии по порядку
+       }
+
+     Шаг — объект одного из трёх видов.
+
+     1) ХОД САМ (фигуры идут по кнопке «Вперёд»)
+        { type: 'auto',
+          moves: [['e2', 'e4']],          один или несколько ходов подряд
+          note: '1. e4 — белые занимают центр.' }
+
+     2) ВОПРОС С ВАРИАНТАМИ
+        { type: 'quiz',
+          q: 'Ход белых. Что играют белые?',
+          options: [
+            { text: 'Сg5 — связать коня f6', correct: true,
+              move: { from: 'c1', to: 'g5' },   ход, который встанет на доску
+              comment: 'Сg5! — конь f6 скован.' },
+            { text: 'Сe3 — слон в центр', correct: false,
+              comment: 'Слон на e3 ничего не связывает.' }
+          ] }
+
+     3) ХОД ИГРОКА НА ДОСКЕ
+        { type: 'move',
+          from: 'c1', to: 'g5',
+          task: 'Найдите ход, который связывает коня.',
+          why: 'Сg5! — конь f6 скован.' }
+
+     Правила:
+     • Ходы записываются как from/to в координатах доски.
+     • Рокировка — ход короля: e1→g1 короткая, e1→c1 длинная.
+     • Взятие на проходе и превращение пешки движок обрабатывает сам.
+     • Нелегальный ход доска не сделает. Проверить данные целиком
+       можно из консоли: BaikalGambit.checkCradle().
+     ---------------------------------------------------------- */
   var CRADLE = {
     title: 'Партия-колыбель',
     place: 'Париж, 1858',
@@ -429,7 +474,7 @@
       ]
     },
     {
-      fen: 'r1bqkb1r/pppp1ppp/2n2n2/4N3/4P3/2N5/PPPP1PPP/R1BQKB1R b KQkq - 0 4',
+      fen: 'r1bqkbnr/pppp1ppp/8/4n3/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq - 0 4',
       q: 'Белые отдают коня на e5, чтобы вывести второго коня с темпом. Назовите гамбит.',
       options: [
         { text: 'Гамбит Хэллоуина', correct: true,
@@ -1807,6 +1852,13 @@
     var fen = cradleFenAt(state.cradleStep);
     var total = CRADLE.steps.length;
     var isQuiz = step.type === 'quiz';
+    var isMove = step.type === 'move';
+
+    var text = isQuiz ? step.q : (isMove ? step.task : step.note);
+    var sides = isMove
+      ? '<div class="tmq-sides">' + (String(fen).split(' ')[1] === 'b' ? 'Ход чёрных' : 'Ход белых') +
+        ' · нажмите фигуру, затем поле</div>'
+      : '';
 
     setBody(
       chapterFor('cradle', (state.cradleStep + 1) + ' / ' + total) +
@@ -1814,7 +1866,8 @@
         '<span class="tmq-badge">' + esc(CRADLE.title) + '</span>' +
         '<span class="tmq-sides">' + esc(CRADLE.place) + '</span>' +
       '</div>' +
-      '<div class="tmq-question">' + esc(isQuiz ? step.q : step.note) + '</div>' +
+      '<div class="tmq-question">' + esc(text) + '</div>' +
+      sides +
       '<div class="tmq-board-host"><div class="tmq-board-mount" id="bg-board"></div></div>' +
       (isQuiz ? '<div class="tmq-options" id="bg-cradle">' + cradleButtons(step) + '</div>' : '') +
       '<div id="bg-fb"></div>'
@@ -1823,9 +1876,35 @@
     var host = dom.body.querySelector('#bg-board');
 
     /* Доска всегда от белых: игрок смотрит партию глазами победителя. */
-    state.board = mountBoard(host, fen, { orientation: 'white' });
+    state.board = mountBoard(host, fen, {
+      /* Доска всегда от белых: игрок смотрит партию глазами победителя. */
+      orientation: 'white',
+      solution: isMove ? { from: step.from, to: step.to } : null,
+      onResult: function (ok) {
+        if (!isMove) return;
 
-    if (!isQuiz) {
+        if (!ok) {
+          Storm.wrong();
+          say('Не этот ход. Попробуйте другой.');
+          loseLife('Неверный ход в партии-колыбели');
+          return;
+        }
+
+        Storm.right();
+        state.cradleStep++;
+
+        var fb = dom.body.querySelector('#bg-fb');
+        if (fb) {
+          fb.innerHTML = '<div class="tmq-feedback is-ok"><b>Точно.</b> ' +
+            esc(step.why || '') + '</div>';
+        }
+
+        setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="cradle-continue">' +
+          (state.cradleStep < CRADLE.steps.length ? 'Дальше' : 'К бою') + '</button>');
+      }
+    });
+
+    if (!isQuiz && !isMove) {
       setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="cradle-next">Вперёд</button>');
     }
   }
@@ -1871,7 +1950,7 @@
 
     state.cradleStep++;
 
-    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="cradle-next">' +
+    setFoot('<button class="tmq-cta tmq-foot-cta" type="button" data-act="cradle-continue">' +
       (state.cradleStep < CRADLE.steps.length ? 'Дальше' : 'К бою') + '</button>');
   }
 
@@ -1884,6 +1963,49 @@
     }
 
     renderCradle();
+  }
+
+  /* Проверка данных партии: нелегальный ход в списке — это
+     предупреждение в консоли с номером шага. Вызов из консоли:
+     BaikalGambit.checkCradle() */
+  function validateCradle() {
+    var fen = CRADLE.start;
+    var problems = [];
+
+    for (var i = 0; i < CRADLE.steps.length; i++) {
+      var s = CRADLE.steps[i];
+      var list = [];
+
+      if (s.moves && s.moves.length) {
+        list = s.moves;
+      } else if (s.type === 'move') {
+        list = [[s.from, s.to]];
+      } else if (s.type === 'quiz') {
+        var right = null;
+        for (var k = 0; k < s.options.length; k++) {
+          if (s.options[k].correct) right = s.options[k];
+        }
+        if (!right) {
+          problems.push('шаг ' + (i + 1) + ': нет верного варианта');
+          continue;
+        }
+        if (right.move) list = [[right.move.from, right.move.to]];
+      }
+
+      for (var m = 0; m < list.length; m++) {
+        var next = applyUci(fen, list[m][0], list[m][1]);
+        if (next === fen) {
+          problems.push('шаг ' + (i + 1) + ': ход ' + list[m][0] + '-' + list[m][1] + ' нелегален');
+        }
+        fen = next;
+      }
+    }
+
+    if (problems.length && window.console) {
+      console.warn('[cradle] проверьте данные партии:\n' + problems.join('\n'));
+    }
+
+    return problems;
   }
 
   /* ==========================================================
@@ -2618,6 +2740,12 @@
         return;
       }
 
+      if (act === 'cradle-continue') {
+        Storm.click();
+        renderCradle();
+        return;
+      }
+
       if (act === 'boss-fight') {
         Storm.click();
         beginBossFight(btn.getAttribute('data-key'));
@@ -2822,6 +2950,10 @@
     state.hero = findHero(id);
     resetRun();
 
+    /* Проверяем данные «Колыбели» один раз при запуске: если в
+       списке ходов есть нелегальный, в консоли будет предупреждение. */
+    try { validateCradle(); } catch (e) {}
+
     var saved = load();
     if (saved && saved.stage > 0 && saved.stage <= STAGES.length && saved.lives > 0) {
       state.stage = Math.min(saved.stage, STAGES.length);
@@ -2843,6 +2975,7 @@
     stages: STAGES,
     state: state,
     storm: Storm,
+    checkCradle: validateCradle,
     setSound: function (on) {
       Storm.init();
       Storm.setEnabled(on);
